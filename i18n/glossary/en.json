@@ -1,0 +1,76 @@
+{
+  "locale": "en",
+  "sport": "Handball",
+  "positions": {
+    "goalkeeper": "Goalkeeper",
+    "left_wing": "Left Wing",
+    "right_wing": "Right Wing",
+    "left_back": "Left Back",
+    "center_back": "Center Back",
+    "right_back": "Right Back",
+    "pivot": "Pivot"
+  },
+  "abbreviations": {
+    "GK": "GK",
+    "LW": "LW",
+    "RW": "RW",
+    "LB": "LB",
+    "CB": "CB",
+    "RB": "RB",
+    "PV": "PV",
+    "FB": "FB",
+    "7m": "7m",
+    "2min": "2 min"
+  },
+  "actions": {
+    "shot": "Shot",
+    "jump_shot": "Jump shot",
+    "standing_shot": "Standing shot",
+    "lob": "Lob",
+    "spin_shot": "Spin shot",
+    "save": "Save",
+    "fast_break": "Fast break",
+    "first_wave": "1st wave",
+    "second_wave": "2nd wave",
+    "steal": "Steal",
+    "assist": "Assist",
+    "screen": "Screen",
+    "block": "Block"
+  },
+  "errors_and_penalties": {
+    "technical_fault": "Technical fault",
+    "steps": "Steps",
+    "offensive_foul": "Offensive foul",
+    "area_violation": "Area violation",
+    "free_throw_9m": "Free throw (9m)",
+    "penalty_7m": "7-meter throw",
+    "suspension_2min": "2-minute suspension",
+    "yellow_card": "Yellow card",
+    "red_card": "Red card",
+    "blue_card": "Blue card",
+    "timeout": "Timeout",
+    "passive_play": "Passive play"
+  },
+  "tactics_and_phases": {
+    "first_half": "1st half",
+    "second_half": "2nd half",
+    "overtime": "Overtime",
+    "offense": "Offense",
+    "defense": "Defense",
+    "power_play": "Power play",
+    "short_handed": "Short-handed",
+    "empty_goal_7v6": "Empty goal (7v6)"
+  },
+  "analytics_ui": {
+    "shooting_efficiency": "Shooting efficiency",
+    "goalkeeper_efficiency": "Goalkeeper efficiency",
+    "match_report": "Match report",
+    "possession": "Possession",
+    "turnovers": "Turnovers",
+    "goals": "Goals",
+    "missed_shots": "Missed shots",
+    "shot_chart": "Shot chart / Heatmap",
+    "live_tagging": "Live tagging",
+    "export_stats": "Export statistics"
+  }
+}

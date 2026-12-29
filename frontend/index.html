@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>DAVID 1.0 – Handball Video-Analyse &amp; Schnitt</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">D</div>
+      <span>DAVID <span class="muted">1.0</span></span>
+    </div>
+
+    <button id="btnOpenWelcome" class="role-pill" title="Rolle, Fokus oder Video wechseln">
+      <span id="rolePillIcon">🎯</span>
+      <span id="rolePillText">Modus wählen</span>
+      <span class="caret" aria-hidden="true">▾</span>
+    </button>
+
+    <div id="headerVideoTitle" class="video-title-bar">Kein Video geladen</div>
+    <button id="headerQualityBadge" type="button" class="quality-pill hidden" title="Video-Qualitäts-Ampel (klicken zum Neuprüfen)"></button>
+
+    <div class="bg-job-wrap">
+      <button id="bgJobPill" type="button" class="bg-job-pill hidden" title="Hintergrund-Aufträge anzeigen">
+        <span class="bg-job-spinner"></span>
+        <span id="bgJobPillText">Hintergrund-Jobs</span>
+      </button>
+      <div id="bgJobsPopover" class="bg-jobs-popover hidden">
+        <div class="bg-jobs-popover-header">
+          <span>Hintergrund-Aufträge</span>
+          <button id="btnCloseBgJobsPopover" type="button" class="ghost sm">✕</button>
+        </div>
+        <div id="bgJobsPopoverList" class="bg-jobs-list"></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="topbar-menu-wrap" data-menu="team">
+      <button id="btnMenuTeam" type="button" class="sm topbar-menu-trigger" data-menu-trigger="team" aria-haspopup="menu" aria-expanded="false">
+        <span data-i18n="topbar.menu_team">👥 Team</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="menuTeam" class="topbar-dropdown hidden" role="menu">
+        <button id="btnOpenTeams" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.team_roster">👥 Team &amp; Kader</span>
+          <span class="dropdown-hint" data-i18n="topbar.team_roster_hint">Kader &amp; Spielzüge</span>
+        </button>
+        <button id="btnOpenLineup" type="button" class="topbar-dropdown-item" role="menuitem" title="Spieltags-Trikotnummern, Aufstellung & Gastspieler">
+          <span data-i18n="topbar.lineup">👕 Aufstellung &amp; Nummern</span>
+          <span class="dropdown-hint" data-i18n="topbar.lineup_hint">Spieltag</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-menu-wrap" data-menu="analysis">
+      <button id="btnMenuAnalysis" type="button" class="sm topbar-menu-trigger" data-menu-trigger="analysis" aria-haspopup="menu" aria-expanded="false">
+        <span data-i18n="topbar.menu_analysis">⚡ Analyse</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="menuAnalysis" class="topbar-dropdown hidden" role="menu">
+        <button id="btnOpenAnalyze" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.auto_analyze">⚡ Auto-Analyse</span>
+          <span class="dropdown-hint" data-i18n="topbar.auto_analyze_hint">Szenen &amp; Tracking</span>
+        </button>
+        <button id="btnOpenSeason" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.season_stats">📊 Saison-Statistik</span>
+          <span class="dropdown-hint" data-i18n="topbar.season_stats_hint">Trends &amp; On/Off</span>
+        </button>
+        <button id="btnOpenLearning" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.learning_status">🧠 Lern-Status</span>
+          <span class="dropdown-hint" data-i18n="topbar.learning_status_hint">Modell-Qualität</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-menu-wrap" data-menu="kabine">
+      <button id="btnMenuKabine" type="button" class="sm topbar-menu-trigger" data-menu-trigger="kabine" aria-haspopup="menu" aria-expanded="false" title="Kabinen-Sessions, Live-Ansicht, QR-Code &amp; Offline-Pakete">
+        <span data-i18n="topbar.menu_kabine">📱 Kabine</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="menuKabine" class="topbar-dropdown hidden" role="menu">
+        <button id="btnKabineNew" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_new">➕ Neue Kabinen-Session</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_new_hint">Clips &amp; Notizen</span>
+        </button>
+        <button id="btnKabineList" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_list">📋 Gespeicherte Sessions</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_list_hint">Alle Besprechungen</span>
+        </button>
+        <button id="btnKabineLiveNow" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_live">▶ Sofort im Kabinen-Modus</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_live_hint">Ohne Export zeigen</span>
+        </button>
+        <button id="btnKabineTablet" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_tablet">📱 Tablet &amp; WLAN (QR)</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_tablet_hint">iPad &amp; Android</span>
+        </button>
+        <button id="btnKabineExports" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_exports">📦 Offline-Exporte</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_exports_hint">Pakete &amp; MP4s</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="btnOpenArchive" type="button" class="sm" data-i18n="topbar.btn.archive" title="Video-Archiv, Labels & Speicherplatz verwalten">📦 Archiv</button>
+
+    <div class="topbar-menu-wrap" data-menu="view">
+      <button id="btnMenuView" type="button" class="sm topbar-menu-trigger" data-menu-trigger="view" aria-haspopup="menu" aria-expanded="false">
+        <span data-i18n="topbar.menu_view">🔧 Ansicht</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="menuView" class="topbar-dropdown hidden" role="menu">
+        <div class="topbar-dropdown-section" data-i18n="topbar.view_extra_sections">Zusätzliche Bereiche</div>
+        <button type="button" class="topbar-dropdown-toggle" data-view-group="shotChart" role="menuitemcheckbox" aria-checked="false">
+          <span class="toggle-check">☐</span>
+          <span data-i18n="topbar.view_shot_chart">Wurfbild (3×3 Tor)</span>
+        </button>
+        <button type="button" class="topbar-dropdown-toggle" data-view-group="opponentNotes" role="menuitemcheckbox" aria-checked="false">
+          <span class="toggle-check">☐</span>
+          <span data-i18n="topbar.view_opponent_notes">Gegner-Scouting</span>
+        </button>
+        <button type="button" class="topbar-dropdown-toggle" data-view-group="instagram" role="menuitemcheckbox" aria-checked="false">
+          <span class="toggle-check">☐</span>
+          <span data-i18n="topbar.view_instagram">Instagram-Reel Studio</span>
+        </button>
+        <button type="button" class="topbar-dropdown-toggle" data-view-group="advancedFilters" role="menuitemcheckbox" aria-checked="false">
+          <span class="toggle-check">☐</span>
+          <span data-i18n="topbar.view_advanced_filters">Erweiterte Filter</span>
+        </button>
+        <div class="topbar-dropdown-divider"></div>
+        <button id="btnToggleAllOptions" type="button" class="topbar-dropdown-item toggle-all-btn" role="menuitem" title="Alle ausgeblendeten Werkzeuge vorübergehend zeigen">
+          <span>👁</span>
+          <span id="toggleAllLabel">Alle Optionen</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="btnOpenExport" type="button" class="primary sm" data-i18n="topbar.btn.export">⬇ Export</button>
+    <button id="btnOpenHelp" type="button" class="sm ghost" data-i18n="topbar.btn.help" data-i18n-title="topbar.help" title="Schritt-für-Schritt-Hilfe, alle Trainer- &amp; Instagram-Anleitungen &amp; Tastenkürzel">❓ Hilfe</button>
+    <select id="topbarLangSelect" class="topbar-lang-select" aria-label="Sprache / Language / Idioma" data-i18n-title="common.language" title="Sprache">
+      <option value="de">🇩🇪 DE</option>
+      <option value="en">🇬🇧 EN</option>
+      <option value="pt-PT">🇵🇹 PT-PT</option>
+      <option value="pt-BR">🇧🇷 PT-BR</option>
+    </select>
+    <button id="btnOpenSettings" type="button" class="icon-gear-btn ghost" data-i18n-title="topbar.settings" title="Einstellungen, PC-Check, Speicher &amp; Wartung" aria-label="Einstellungen öffnen">
+      <span aria-hidden="true">⚙</span>
+      <span id="settingsWarnDot" class="settings-warn-dot hidden" data-i18n-title="topbar.disk_warn_tooltip" title="Wenig freier Speicher (&lt; 25 GB)"></span>
+    </button>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="workspace">
+    <!-- Left / Center: Video + Canvas + Controls + Timeline -->
+    <section class="stage-col">
+      <!-- Unknown Player Detection Banner -->
+      <div id="unknownPlayersBanner" class="unknown-banner hidden">
+        <div class="row" style="flex:1;min-width:0">
+          <span class="unknown-banner-icon">👤</span>
+          <span id="unknownBannerText" class="unknown-banner-text">Neuer Spieler erkannt – Zuordnen?</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <button id="btnOpenUnknownPlayers" type="button" class="primary sm">Jetzt zuordnen</button>
+          <button id="btnDismissUnknownBanner" type="button" class="ghost sm" title="Später klären">Später</button>
+        </div>
+      </div>
+
+      <!-- Friendly Archive / Cloud Streaming Hint Banner -->
+      <div id="archiveStreamBanner" class="archive-stream-banner hidden">
+        <div class="row" style="flex:1;min-width:0">
+          <span>☁️</span>
+          <span class="small">Dieses Video liegt im Archiv/Cloud-Ordner. Spulen kann dort langsamer sein – für flüssiges Schneiden einfach lokal laden:</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <button id="btnBannerFetchLocal" type="button" class="primary sm">📥 Lokal laden</button>
+          <button id="btnDismissArchiveBanner" type="button" class="ghost sm">✕</button>
+        </div>
+      </div>
+
+      <!-- Guided 4-Point Court Calibration Banner (Homography) -->
+      <div id="courtCalibBanner" class="court-calib-banner hidden">
+        <div class="row" style="flex:1;min-width:0;gap:8px">
+          <span style="font-size:15px">📐</span>
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:12px;color:#ecfeff">4-Punkte-Spielfeld-Kalibrierung</div>
+            <div id="calibStepText" class="small" style="color:#a5f3fc">Punkt 1/4: Klicke die obere linke Ecke der Spielfeldhälfte an.</div>
+          </div>
+        </div>
+        <div class="row" style="gap:5px;flex-wrap:wrap">
+          <button id="btnCalibSave" type="button" class="success sm" disabled>✓ Speichern</button>
+          <button id="btnCalibReset" type="button" class="sm">↺ Neu</button>
+          <button id="btnCalibClear" type="button" class="danger sm hidden">🗑 Entfernen</button>
+          <button id="btnCalibCancel" type="button" class="ghost sm">✕ Abbrechen</button>
+        </div>
+      </div>
+
+      <!-- Persistent 2-Phase Quick / Deep Analysis Live Banner -->
+      <div id="deepAnalysisBanner" class="deep-analysis-banner hidden">
+        <div class="row" style="flex:1;min-width:0;gap:9px;align-items:center">
+          <span id="deepBannerIcon" style="font-size:16px">⚡</span>
+          <div class="col" style="flex:1;min-width:0;gap:3px">
+            <div id="deepBannerTitle" class="small" style="font-weight:700;color:#f1f5f9">Analyse läuft...</div>
+            <div id="deepBannerSub" class="small muted">Bitte kurz warten...</div>
+            <div id="deepBannerProgressWrap" class="progress-bar" style="height:5px;margin-top:2px">
+              <div id="deepBannerFill" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button id="btnDeepBannerReload" type="button" class="success sm hidden">📥 Ergebnisse laden</button>
+          <button id="btnDeepBannerCancel" type="button" class="danger sm hidden">Abbrechen</button>
+          <button id="btnDeepBannerDismiss" type="button" class="ghost sm" title="Banner ausblenden (Status bleibt oben rechts sichtbar)">✕</button>
+        </div>
+      </div>
+
+      <div id="videoViewport" class="video-viewport">
+        <div id="videoStage" class="video-stage">
+          <video id="videoEl" preload="metadata" playsinline webkit-playsinline x-webkit-airplay="allow"></video>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+
+        <div class="hud-overlay-top">
+          <span id="hudRoleBadge" class="badge blue hidden"></span>
+          <span id="hudFocusBadge" class="badge green hidden"></span>
+          <span id="hudZoomBadge" class="badge hidden">Zoom 1.0x</span>
+        </div>
+
+        <div id="freezeBanner" class="freeze-banner hidden">⏸ Standbild-Analyse</div>
+
+        <div id="videoEmptyState" class="video-empty">
+          <div style="font-size:40px">🤾</div>
+          <div style="font-size:16px;font-weight:700;color:#e2e8f0">Bereit für deine Handball-Analyse</div>
+          <div class="muted">Wähle im Eingangsbildschirm dein Ziel, dein Team und ein Spielvideo aus.</div>
+          <button id="btnEmptyOpenWelcome" class="primary lg">Eingangsbildschirm öffnen</button>
+        </div>
+
+        <div id="videoMissingOverlay" class="video-empty video-missing hidden">
+          <div id="videoMissingIcon" style="font-size:40px">🔌</div>
+          <div id="videoMissingTitle" style="font-size:16px;font-weight:700;color:#fde68a">Video gerade offline oder verschoben</div>
+          <div id="videoMissingDesc" class="muted" style="max-width:500px">
+            Falls das Video auf einer externen Festplatte oder in Google Drive liegt: einfach anschließen/verbinden und erneut prüfen. Deine Analysedaten bleiben sicher gespeichert!
+          </div>
+          <div id="videoMissingPath" class="mono small missing-path-box"></div>
+          <div class="row-wrap" style="justify-content:center;gap:6px">
+            <button id="btnRecheckVideoFile" type="button" class="primary sm">🔄 Erneut prüfen</button>
+            <button id="btnRelinkNative" type="button" class="sm">📂 Datei wählen</button>
+            <button id="btnOpenArchiveFromMissing" type="button" class="sm">📦 Archiv-Ordner prüfen</button>
+            <button id="btnMissingOpenSeason" type="button" class="success sm">📊 Nur Statistik ansehen</button>
+          </div>
+          <div class="row" style="width:min(480px,92%);flex-wrap:wrap;justify-content:center">
+            <input id="relinkVideoPathInput" type="text" placeholder="Oder neuen Dateipfad einfügen..." style="flex:1;min-width:200px">
+            <button id="btnRelinkPath" type="button" class="sm">Verknüpfen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Click On-Court Bar (Context Drawer for Stints / On/Off-Player Analysis) -->
+      <div id="onCourtBar" class="oncourt-bar context-drawer hidden">
+        <div class="oncourt-header">
+          <button id="btnToggleOnCourtBar" type="button" class="oncourt-toggle ghost sm" title="Leiste schließen">
+            <span id="onCourtToggleIcon">▾</span>
+            <span>Auf dem Feld</span>
+          </button>
+          <span id="onCourtCountBadge" class="badge green">0 auf dem Feld</span>
+          <span class="small muted oncourt-hint">1-Klick = Ein-/Auswechslung am aktuellen Videozeitpunkt</span>
+          <div class="spacer"></div>
+          <button id="btnOnCourtLineup" type="button" class="ghost sm" title="Spieltags-Nummern & Gastspieler bearbeiten">👕 Nummern</button>
+        </div>
+        <div id="onCourtPills" class="oncourt-pills"></div>
+      </div>
+
+      <!-- Mode-Adaptive Drawing Toolbar (1-Row Context Drawer) -->
+      <div id="drawToolbar" class="draw-toolbar context-drawer hidden">
+        <div class="draw-group">
+          <button data-tool="select" class="active sm" title="Auswählen / Verschieben (Esc)">↖ Auswahl</button>
+          <button data-tool="arrow" class="sm" title="Laufweg-Pfeil">➔ Pfeil</button>
+          <button data-tool="pass" class="sm" title="Passweg (gestrichelt)">⇢ Pass</button>
+          <button data-tool="line" class="sm" title="Linie / Abwehrabstand">╱ Linie</button>
+          <button data-tool="circle" class="sm" title="Kreis / Markierung">◯ Kreis</button>
+          <button data-tool="spotlight" class="sm" title="Spieler-Spotlight (Keyframe-fähig)">◎ Spotlight</button>
+          <button data-tool="crop" class="sm" title="Fokus-Ausschnitt für diesen Clip aufziehen">✂ Crop</button>
+          <button data-tool="freehand" class="sm" title="Freihand">✎ Stift</button>
+          <button data-tool="text" class="sm" title="Textnotiz">T Text</button>
+        </div>
+
+        <div class="draw-group">
+          <button class="draw-color active" data-color="#f59e0b" style="background:#f59e0b" title="Gelb/Amber"></button>
+          <button class="draw-color" data-color="#22c55e" style="background:#22c55e" title="Grün"></button>
+          <button class="draw-color" data-color="#ef4444" style="background:#ef4444" title="Rot"></button>
+          <button class="draw-color" data-color="#3b82f6" style="background:#3b82f6" title="Blau"></button>
+          <button class="draw-color" data-color="#ffffff" style="background:#ffffff" title="Weiß"></button>
+        </div>
+
+        <div class="draw-group">
+          <label class="row small muted" id="freezeControlWrap" title="Standbild-Pause in Sekunden beim Abspielen/Export" style="gap:4px">
+            <span>Freeze:</span>
+            <input id="freezeDurationInput" type="number" min="0" max="10" step="0.5" value="0" style="width:46px;padding:2px 4px">
+            <span>s</span>
+          </label>
+          <button id="btnZoomToCrop" type="button" class="sm hidden" title="Aktuellen Zoom/Schwenk als Clip-Crop speichern">🔍 Zoom→Crop</button>
+          <button id="btnClearCrop" type="button" class="sm ghost hidden" title="Fokus-Ausschnitt dieses Clips entfernen">✕ Crop</button>
+          <button id="btnCalibrateCourt" type="button" class="sm" title="4 Spielfeld-Ecken anklicken, damit Spielzüge aus jedem Kamerawinkel vergleichbar werden">📐 Spielfeld (4 Pkt.)</button>
+          <button id="btnAddKeyframe" class="sm hidden" title="Position des Spotlights zum aktuellen Zeitpunkt speichern">➕ Keyframe</button>
+          <button id="btnAutoSpotlight" class="sm hidden" title="YOLO-Bewegungsspur in Spotlight umwandeln">✨ Auto-Spotlight</button>
+        </div>
+
+        <div class="draw-group draw-group-end">
+          <button id="btnUndoDrawing" class="sm" title="Letzte Zeichnung löschen">↩ Rückgängig</button>
+          <button id="btnClearDrawings" class="sm ghost" title="Alle Zeichnungen im Clip löschen">🗑</button>
+          <button id="btnCloseDrawDrawer" type="button" class="sm ghost" title="Zeichenleiste schließen">✕</button>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="controls-bar">
+        <button id="btnPlayPause" class="primary sm" style="min-width:74px">▶ Play</button>
+        <button id="btnStepBack" class="sm" title="1 Bild zurück (←)">⏮</button>
+        <button id="btnStepFwd" class="sm" title="1 Bild vor (→)">⏭</button>
+        <button id="btnJumpBack" class="sm" title="5 Sekunden zurück">−5s</button>
+        <button id="btnJumpFwd" class="sm" title="5 Sekunden vor">+5s</button>
+
+        <span id="clockDisplay" class="clock-display mono">00:00 / 00:00</span>
+
+        <select id="speedSelect" style="width:auto;padding:4px 6px" title="Geschwindigkeit">
+          <option value="0.25">0.25× Zeitlupe</option>
+          <option value="0.5">0.5× Zeitlupe</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1.0× Normal</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2.0× Schnell</option>
+        </select>
+
+        <button id="btnLoop" class="sm" title="Aktuellen Clip in Endlosschleife abspielen (L)">🔁 Loop</button>
+        <button id="btnPlaylist" class="sm" title="Gefilterte Clips nacheinander abspielen">📋 Playlist</button>
+
+        <span class="controls-sep" aria-hidden="true"></span>
+
+        <button id="btnDrawerDraw" type="button" class="sm drawer-toggle-btn" data-drawer-toggle="draw" aria-controls="drawToolbar" aria-expanded="false" title="Zeichnen, Spotlight, Fokus-Crop &amp; Spielfeld-Kalibrierung ein-/ausklappen">🎨 Zeichnen &amp; Fokus</button>
+        <button id="btnDrawerOnCourt" type="button" class="sm drawer-toggle-btn hidden" data-drawer-toggle="oncourt" aria-controls="onCourtBar" aria-expanded="false" title="Ein-/Auswechslungen (Auf dem Feld) ein-/ausklappen">🏃 Auf dem Feld <span id="drawerOnCourtCount" class="drawer-count-pill">0</span></button>
+
+        <div class="spacer"></div>
+
+        <button id="btnZoomOut" class="sm" title="Herauszoomen">−</button>
+        <button id="btnZoomIn" class="sm" title="Hineinzoomen">+</button>
+        <button id="btnZoomReset" class="sm" title="Zoom zurücksetzen">1:1</button>
+        <button id="btnSetKickoff" class="sm ghost" title="Aktuelle Zeit als Anpfiff (00:00) setzen">⏱ Anpfiff</button>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-panel">
+        <div class="timeline-header">
+          <span style="font-weight:700;color:#cbd5e1">Timeline</span>
+          <span id="inOutStatus" class="mono">In: — | Out: —</span>
+          <button id="btnSetIn" class="sm" title="In-Punkt (I)">[ In</button>
+          <button id="btnSetOut" class="sm" title="Out-Punkt (O)">Out ]</button>
+          <button id="btnCreateClipRange" class="primary sm" title="Clip aus In/Out oder Vor-/Nachlauf erstellen (C)">+ Clip</button>
+          <button id="btnToggleTimelineAi" type="button" class="sm timeline-ai-toggle hidden" title="Unbestätigte KI-Vorschläge in der Timeline ein- oder ausblenden">
+            <span>🤖</span>
+            <span id="tlAiToggleLabel">KI-Clips</span>
+            <span>(<span id="tlAiCount">0</span>)</span>
+          </button>
+          <div class="spacer"></div>
+          <div class="timeline-legend">
+            <span><i class="legend-dot" style="background:#f59e0b"></i>Pfiff</span>
+            <span><i class="legend-dot" style="background:#22c55e"></i>Jubel</span>
+            <span><i class="legend-dot" style="background:#64748b"></i>Pause</span>
+            <span><i class="legend-dot" style="background:#06b6d4"></i>Links</span>
+            <span><i class="legend-dot" style="background:#a855f7"></i>Rechts</span>
+          </div>
+        </div>
+
+        <div id="timelineTrack" class="timeline-track">
+          <div id="tlRuler" class="tl-ruler"></div>
+          <div id="tlMarkersLayer" class="tl-markers-layer"></div>
+          <div id="tlClipsLayer" class="tl-clips-layer"></div>
+          <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar (Intent-Driven Tabbed Panels) -->
+    <aside class="sidebar">
+      <nav id="sidebarTabs" class="sidebar-tabs" role="tablist" aria-label="Seitenleisten-Bereiche">
+        <button id="tabBtnMark" type="button" class="sidebar-tab active" data-tab="mark" role="tab" aria-selected="true" aria-controls="sidebarPanels">
+          <span id="sidebarTabMarkLabel" class="tab-label">⚡ Markieren</span>
+        </button>
+        <button id="tabBtnClips" type="button" class="sidebar-tab" data-tab="clips" role="tab" aria-selected="false" aria-controls="sidebarPanels">
+          <span class="tab-label" data-i18n="sidebar.tab.clips">🎞 Clips</span>
+          <span id="sidebarClipsTabBadge" class="tab-badge">0</span>
+        </button>
+        <button id="tabBtnExtras" type="button" class="sidebar-tab hidden" data-tab="extras" role="tab" aria-selected="false" aria-controls="sidebarPanels">
+          <span id="sidebarTabExtrasLabel" class="tab-label">🎯 Taktik</span>
+        </button>
+        <button id="tabBtnStats" type="button" class="sidebar-tab" data-tab="stats" role="tab" aria-selected="false" aria-controls="sidebarPanels">
+          <span class="tab-label" data-i18n="sidebar.tab.stats">📊 Werte</span>
+        </button>
+      </nav>
+
+      <div id="sidebarPanels" class="sidebar-panels">
+        <!-- Focus Player Banner (for Eltern / Einzelspieler) -->
+        <div id="focusPlayerBanner" class="focus-player-banner hidden">
+          <div class="row" style="width:100%;justify-content:space-between">
+            <div>
+              <div class="small muted">Fokus-Spieler</div>
+              <div id="focusPlayerLabel" style="font-weight:800;font-size:14px">#—</div>
+            </div>
+            <button id="btnQuickMarkFocus" class="primary sm">★ Szene markieren</button>
+          </div>
+          <button id="btnOpenCrossTeamSeason" type="button" class="sm" style="width:100%">🌍 Saison über alle Teams</button>
+        </div>
+
+        <!-- Quick Tagging Panel -->
+        <div id="panelQuickTag" class="panel">
+          <div class="panel-title">
+            <span>Schnell-Tagging</span>
+            <span class="small muted">Tasten 1–9</span>
+          </div>
+          <div id="quickTagsGrid" class="quick-tags-grid"></div>
+        </div>
+
+        <!-- Last Tagged Quick Feedback Bar -->
+        <div id="lastTaggedQuickBar" class="last-tagged-bar hidden">
+          <div class="last-tagged-info">
+            <span class="last-tagged-icon" aria-hidden="true">✓</span>
+            <span class="small muted">Zuletzt:</span>
+            <span id="lastTaggedTitle" class="last-tagged-title">—</span>
+          </div>
+          <button id="btnEditLastTagged" type="button" class="sm ghost">Bearbeiten →</button>
+        </div>
+
+        <!-- Instagram / Promo-Reels Layout Template Panel (visible in instagram mode or view toggle) -->
+        <div id="panelInstagram" class="panel hidden">
+          <div class="panel-title">
+            <span>📱 Instagram Layout-Template</span>
+            <span id="igDurationBadge" class="badge">0 Clips (0s)</span>
+          </div>
+
+          <div class="row" style="gap:5px">
+            <select id="igTemplateSelect" style="flex:1;min-width:0"></select>
+            <button id="btnIgDeleteTemplate" type="button" class="danger sm" title="Template löschen">🗑</button>
+          </div>
+
+          <div class="ig-preview-wrap">
+            <div id="igPreviewBox" class="ig-preview-box style-matchday_clean aspect-916 framing-blur_fit"></div>
+          </div>
+
+          <input id="igTemplateName" type="text" placeholder="Template-Name (z. B. Herren 1 Matchday)">
+
+          <div class="row">
+            <div style="flex:1">
+              <div class="small muted">Format</div>
+              <select id="igAspectSelect">
+                <option value="9:16">9:16 Reels / Story</option>
+                <option value="4:5">4:5 Feed-Post</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <div class="small muted">Ausschnitt</div>
+              <select id="igFramingSelect">
+                <option value="blur_fit">Ganzes Feld (Blur)</option>
+                <option value="focus_crop">Fokus-Crop (Vollbild)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div style="flex:1">
+              <div class="small muted">Layout-Stil</div>
+              <select id="igStyleSelect">
+                <option value="matchday_clean">Matchday Clean</option>
+                <option value="neon_energy">Neon Energy</option>
+                <option value="club_classic">Club Classic</option>
+              </select>
+            </div>
+            <div style="width:118px">
+              <div class="small muted">Auflösung</div>
+              <select id="igResolutionSelect">
+                <option value="720" selected>720p (schnell)</option>
+                <option value="1080">1080p Full-HD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="row small muted" style="gap:4px">Primär <input id="igPrimaryColor" type="color" value="#1d4ed8" style="width:30px;height:24px;padding:1px"></label>
+            <label class="row small muted" style="gap:4px">Akzent <input id="igAccentColor" type="color" value="#f59e0b" style="width:30px;height:24px;padding:1px"></label>
+            <div class="spacer"></div>
+            <button id="btnIgUseTeamColors" type="button" class="sm">Teamfarben</button>
+          </div>
+
+          <input id="igHeaderText" type="text" placeholder="Überschrift (z. B. MATCHDAY HIGHLIGHTS)">
+          <div class="row">
+            <input id="igHandleInput" type="text" placeholder="@dein_handballverein" style="flex:1">
+            <input id="igCtaInput" type="text" placeholder="Call-to-Action (z. B. Folge uns!)" style="flex:1">
+          </div>
+
+          <div class="row-wrap small">
+            <label class="row"><input id="igShowPlayer" type="checkbox" checked> Spieler- &amp; Aktions-Badge</label>
+            <label class="row"><input id="igShowScore" type="checkbox" checked> Paarung &amp; Datum</label>
+          </div>
+
+          <div class="row" style="gap:5px">
+            <button id="btnIgSaveTemplate" type="button" class="sm" style="flex:1">💾 Speichern</button>
+            <button id="btnIgSaveNewTemplate" type="button" class="sm">Als neu</button>
+          </div>
+
+          <button id="btnIgExportReel" type="button" class="primary" style="width:100%;padding:9px">📱 Instagram-Reel exportieren</button>
+          <div class="small muted">Hinweis: Vereinslogo, Intro/Outro &amp; Hintergrundmusik sind im Template schon vorbereitet und können später ergänzt werden.</div>
+        </div>
+
+        <!-- Shot Chart Panel (Goalkeeper / Individual / Full / view toggle) -->
+        <div id="panelShotChart" class="panel hidden">
+          <div class="panel-title">
+            <span id="shotChartTitle">Wurfbild (3×3 Tor)</span>
+            <button id="btnClearShotChart" class="ghost sm">Zurücksetzen</button>
+          </div>
+          <div class="shotchart-wrap">
+            <svg id="goalSvg" class="goal-svg" viewBox="0 0 210 140"></svg>
+            <div id="shotOriginPills" class="origin-pills">
+              <div class="small muted" data-i18n="shotchart.origin_label">Wurfposition:</div>
+              <button data-origin="LA" class="sm" data-i18n="shotchart.origin_LA">LA (Außen L)</button>
+              <button data-origin="RL" class="sm" data-i18n="shotchart.origin_RL">RL (Rückraum)</button>
+              <button data-origin="RM" class="sm" data-i18n="shotchart.origin_RM">RM (Mitte)</button>
+              <button data-origin="RR" class="sm" data-i18n="shotchart.origin_RR">RR (Rückraum)</button>
+              <button data-origin="RA" class="sm" data-i18n="shotchart.origin_RA">RA (Außen R)</button>
+              <button data-origin="KM" class="sm" data-i18n="shotchart.origin_KM">KM (Kreis)</button>
+              <button data-origin="7m" class="sm" data-i18n="shotchart.origin_7m">7-Meter</button>
+            </div>
+          </div>
+          <div id="shotOutcomeRow" class="row">
+            <button data-outcome="save" class="sm success" style="flex:1" data-i18n="shotchart.outcome_save">Parade</button>
+            <button data-outcome="goal" class="sm danger" style="flex:1" data-i18n="shotchart.outcome_goal">Gegentor</button>
+            <button data-outcome="miss" class="sm" style="flex:1" data-i18n="shotchart.outcome_miss">Vorbei/Block</button>
+          </div>
+        </div>
+
+        <!-- Opponent & Match Metadata Panel (Gegner-Analyse / Vollmodus / view toggle) -->
+        <div id="panelOpponentNotes" class="panel hidden">
+          <div class="panel-title">
+            <span>🎯 Gegner-Scouting &amp; Spieldaten</span>
+            <button id="btnSaveVideoMeta" type="button" class="primary sm">Speichern</button>
+          </div>
+          <div class="row">
+            <div style="flex:1">
+              <div class="small muted">Gegner</div>
+              <input id="videoOpponentInput" type="text" placeholder="z. B. TV Musterstadt">
+            </div>
+            <div style="width:132px">
+              <div class="small muted">Spiel-Datum</div>
+              <input id="videoMatchDateInput" type="date">
+            </div>
+          </div>
+          <div>
+            <div class="small muted">Scouting-Notizen zum Gegner</div>
+            <textarea id="videoOpponentNotesInput" placeholder="Stärken, Schlüsselspieler, Abwehr-/TW-Schwächen, Rückzugverhalten..."></textarea>
+          </div>
+        </div>
+
+        <!-- Filter & Clip List (Tab: clips, compact on top) -->
+        <div id="panelClipsList" class="panel hidden">
+          <div class="panel-title">
+            <span>Clips (<span id="clipsCount">0</span>)</span>
+            <div class="row" style="gap:6px">
+              <span class="small muted" id="aiPendingBadge"></span>
+              <button id="btnQuickKabineFromClips" type="button" class="sm kabine-quick-btn" title="Aktuelle Clips als Kabinen-Session vorbereiten oder sofort zeigen">📱 Kabinen-Session</button>
+            </div>
+          </div>
+          <div class="row">
+            <select id="filterPlayerSelect" style="flex:1"></select>
+            <select id="filterTagSelect" style="flex:1"></select>
+          </div>
+          <div class="row" id="filterRowSecondary">
+            <select id="filterRatingSelect" style="flex:1">
+              <option value="">Alle Bewertungen</option>
+              <option value="good">✓ Stark</option>
+              <option value="neutral">• Neutral</option>
+              <option value="improve">! Verbessern</option>
+            </select>
+            <select id="filterSourceSelect" style="flex:1">
+              <option value="">Alle Quellen</option>
+              <option value="manual">Manuell</option>
+              <option value="ai_unconfirmed">KI (offen)</option>
+              <option value="ai_suggestion">KI (alle)</option>
+            </select>
+          </div>
+          <div id="clipsList" class="clips-list"></div>
+        </div>
+
+        <!-- Selected Clip Editor (Tab: clips, directly below list) -->
+        <div id="panelClipEditor" class="panel hidden">
+          <div class="panel-title">
+            <span id="clipEditorTitle">Aktiver Clip</span>
+            <span id="clipEditorMeta" class="small muted mono"></span>
+          </div>
+          <input id="clipTitleInput" type="text" placeholder="Titel der Szene (z. B. Tor nach Kreuzung)">
+
+          <div class="row" id="editorPlayerRow">
+            <div style="flex:1;min-width:0">
+              <div class="small muted">Spieler</div>
+              <div class="row" style="gap:4px">
+                <select id="clipPlayerSelect" style="flex:1;min-width:0"></select>
+                <button id="btnQuickAddPlayerInline" type="button" class="sm" title="Neuen Spieler sofort in den Kader aufnehmen">+</button>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0" id="editorPlayWrap">
+              <div class="small muted">Spielzug</div>
+              <select id="clipPlaySelect"></select>
+            </div>
+          </div>
+
+          <div id="editorDefenseRow" class="row">
+            <div style="flex:1">
+              <div class="small muted">Abwehrformation</div>
+              <select id="clipDefenseSelect">
+                <option value="">— keine —</option>
+                <option value="6:0">6:0</option>
+                <option value="5:1">5:1</option>
+                <option value="3:2:1">3:2:1</option>
+                <option value="4:2">4:2</option>
+                <option value="offen">Manndeckung / offen</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="playAssistBox" class="play-assist-box hidden">
+            <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center">
+              <button id="btnDetectPlaySetup" type="button" class="sm" style="flex:1" title="Analysiert den Umbau/Start vor der Ausführung – funktioniert auch direkt am Abspielpunkt ohne Clip">🔍 Vorbereitung erkennen</button>
+              <button id="btnDetectPlayFull" type="button" class="sm" style="flex:1" title="Analysiert den gesamten Clip inkl. Bewegung, Umbau, Abwehr &amp; Seitenwechsel">🎯 Spielzug erkennen</button>
+            </div>
+            <div class="row play-scope-toggle" style="gap:4px;margin-top:4px;align-items:center">
+              <span class="small muted" style="font-size:10.5px">Suche in:</span>
+              <button type="button" class="sm play-scope-pill active" data-play-scope="auto">Auto</button>
+              <button type="button" class="sm play-scope-pill" data-play-scope="own">🏠 Eigen</button>
+              <button type="button" class="sm play-scope-pill" data-play-scope="opponent">🎯 Gegner</button>
+              <button type="button" class="sm play-scope-pill" data-play-scope="all">Alle</button>
+            </div>
+            <div id="playSuggestionsBox" class="play-suggestions-box hidden"></div>
+          </div>
+
+          <div>
+            <div class="small muted">Bewertung</div>
+            <div class="rating-group" id="clipRatingGroup">
+              <button data-rating="good" class="sm">✓ Stark</button>
+              <button data-rating="neutral" class="sm">• Neutral</button>
+              <button data-rating="improve" class="sm">! Verbessern</button>
+            </div>
+          </div>
+
+          <textarea id="clipNotesInput" placeholder="Notiz / Coaching-Hinweis..."></textarea>
+
+          <div class="row">
+            <button id="btnSaveClip" class="primary sm" style="flex:1">Speichern</button>
+            <button id="btnConfirmAiClip" class="success sm hidden">✓ Bestätigen (Lernen)</button>
+            <button id="btnDeleteClip" class="danger sm">Löschen</button>
+          </div>
+        </div>
+
+        <!-- Compact Adaptive Stats (Tab: stats) -->
+        <div id="panelStats" class="panel hidden">
+          <div class="panel-title">
+            <span id="statsPanelTitle">Kompakt-Auswertung</span>
+          </div>
+          <div id="statsContent" class="stat-grid"></div>
+          <button id="btnStatsOpenSeason" type="button" class="sm sidebar-season-cta">📈 Große Saison-Statistik öffnen →</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= WELCOME WIZARD (EINGANGSBILDSCHIRM) ================= -->
+  <div id="welcomeOverlay" class="overlay-backdrop">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <div>
+          <h1 class="welcome-title" data-i18n="welcome.title">Willkommen bei DAVID 1.0</h1>
+          <div class="muted" data-i18n="welcome.subtitle">Wähle dein Ziel und ein Spielvideo – DAVID blendet alles Unnötige automatisch aus.</div>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <div class="lang-pills" role="group" aria-label="Sprache / Language / Idioma">
+            <button type="button" class="lang-pill active" data-lang-switch="de" aria-pressed="true">🇩🇪 DE</button>
+            <button type="button" class="lang-pill" data-lang-switch="en" aria-pressed="false">🇬🇧 EN</button>
+            <button type="button" class="lang-pill" data-lang-switch="pt-PT" aria-pressed="false">🇵🇹 PT-PT</button>
+            <button type="button" class="lang-pill" data-lang-switch="pt-BR" aria-pressed="false">🇧🇷 PT-BR</button>
+          </div>
+          <button id="btnWelcomeOpenSettings" type="button" class="icon-gear-btn ghost" data-i18n-title="topbar.settings" title="Einstellungen öffnen" aria-label="Einstellungen öffnen">
+            <span aria-hidden="true">⚙</span>
+          </button>
+          <button id="btnCloseWelcome" class="ghost sm hidden" data-i18n="common.btn.close">✕ Schließen</button>
+        </div>
+      </div>
+
+      <!-- Compact Active Status Bar (always visible; expands role cards on click) -->
+      <div id="welcomeStatusBar" class="welcome-status-bar">
+        <button id="btnWelcomeToggleRoles" type="button" class="welcome-status-pill" aria-expanded="true" aria-controls="welcomeRolesSection" title="Arbeitsmodus wechseln">
+          <span id="welcomeActiveRoleLabel">📋 Vollmodus</span>
+          <span class="caret" id="welcomeRoleCaret">▾</span>
+        </button>
+        <span class="welcome-status-sep" aria-hidden="true">•</span>
+        <span id="welcomeActiveTeamBadge" class="welcome-status-team">👥 —</span>
+        <div class="spacer"></div>
+        <button id="btnWelcomeToggleRolesHint" type="button" class="link-btn small">Modus wechseln ▾</button>
+      </div>
+
+      <!-- Step 1: Role / Goal (collapsible for returning users) -->
+      <div id="welcomeRolesSection">
+        <div class="welcome-step-label">1. Was ist dein Ziel?</div>
+        <div id="roleCards" class="role-cards">
+          <button type="button" class="role-card" data-mode="goalkeeper">
+            <div class="role-card-icon">🧤</div>
+            <div class="role-card-title">Torwart-Trainer</div>
+            <div class="role-card-desc">Nur Torwart-relevante Werkzeuge: Paraden, Gegentore, Wurfbild (3×3 Tor), Zeitlupe &amp; Fangquoten.</div>
+            <div class="role-card-tags">Blendet Spielzüge &amp; Abwehrsysteme aus</div>
+          </button>
+
+          <button type="button" class="role-card" data-mode="player_focus">
+            <div class="role-card-icon">⭐</div>
+            <div class="role-card-title">Eltern / Einzelspieler</div>
+            <div class="role-card-desc">Ein bestimmter Spieler im Mittelpunkt. 1-Klick-Szenen, Spotlight-Markierung &amp; Highlight-Video.</div>
+            <div class="role-card-tags">Super einfach &amp; übersichtlich</div>
+          </button>
+
+          <button type="button" class="role-card" data-mode="coach_topic">
+            <div class="role-card-icon">📋</div>
+            <div class="role-card-title">Trainer – Fokus-Thema</div>
+            <div class="role-card-desc">Konzentriere dich auf genau ein Hauptthema wie Spielzüge, Abwehr, Gegenstoß oder Überzahl.</div>
+            <div class="role-card-tags">Weniger Ablenkung bei der Analyse</div>
+          </button>
+
+          <button type="button" class="role-card" data-mode="full">
+            <div class="role-card-icon">🎬</div>
+            <div class="role-card-title">Vollmodus</div>
+            <div class="role-card-desc">Alle Funktionen sichtbar: Kader, Spielzüge, Abwehr, Wurfbild, Taktik-Zeichnungen &amp; Statistiken.</div>
+            <div class="role-card-tags">Kompletter Funktionsumfang</div>
+          </button>
+
+          <button type="button" class="role-card role-card-promo" data-mode="instagram">
+            <div class="role-card-icon">📱</div>
+            <div class="role-card-title">Instagram / Promo</div>
+            <div class="role-card-desc">Hochformat-Highlights (9:16 / 4:5) mit wiederverwendbarem Vereins-Layout für Reels &amp; Stories.</div>
+            <div class="role-card-tags">Separate Ansicht ohne Analyse-Ballast</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coach Subtopic Selector -->
+      <div id="welcomeSubtopicBox" class="subtopic-bar hidden">
+        <div class="small muted">Wähle dein Hauptthema:</div>
+        <div class="row-wrap" id="subtopicChips">
+          <button type="button" class="topic-chip" data-topic="spielzuege">Spielzüge &amp; Angriff</button>
+          <button type="button" class="topic-chip" data-topic="abwehr">Abwehr &amp; Rückzug</button>
+          <button type="button" class="topic-chip" data-topic="gegenstoss">Gegenstoß / Tempospiel</button>
+          <button type="button" class="topic-chip" data-topic="ueberzahl">Überzahl / Unterzahl / 7g6</button>
+          <button type="button" class="topic-chip" data-topic="individuell">Individuelle Technik (1g1 / Wurf)</button>
+          <button type="button" class="topic-chip" data-topic="gegner">🎯 Gegner-Analyse / Scouting</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Team / Labels & Video Archive -->
+      <div>
+        <div class="welcome-step-label">2. Team, 1-Klick-Labels &amp; Spielvideo</div>
+        <div class="setup-grid">
+          <div class="setup-box">
+            <div class="row">
+              <div style="flex:1">
+                <div class="small muted">Gespeichertes Team</div>
+                <select id="welcomeTeamSelect"></select>
+              </div>
+              <button id="btnWelcomeManageTeam" type="button" class="sm" style="margin-top:16px">Bearbeiten</button>
+            </div>
+            <div id="welcomeTeamInfo" class="small muted"></div>
+
+            <!-- Focus Player Picker (shown in player_focus / goalkeeper optional) -->
+            <div id="welcomePlayerFocusWrap" class="col hidden">
+              <div class="small muted" id="welcomePlayerLabel">Welchen Spieler möchtest du verfolgen?</div>
+              <label id="welcomeCrossTeamWrap" class="row small hidden" style="cursor:pointer;gap:6px;padding:4px 8px;border-radius:6px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35)">
+                <input id="chkWelcomeCrossTeam" type="checkbox">
+                <span>🌍 Spieler über alle Mannschaften (Verein + Auswahl)</span>
+              </label>
+              <div class="row">
+                <select id="welcomePlayerSelect" style="flex:1"></select>
+                <button id="btnWelcomeQuickAddPlayer" type="button" class="sm">+ Neu</button>
+              </div>
+            <div id="welcomeCrossTeamHint" class="small muted hidden"></div>
+              <div id="welcomeQuickPlayerForm" class="row hidden">
+                <input id="wqpNum" type="number" placeholder="Nr." style="width:60px">
+                <input id="wqpName" type="text" placeholder="Name" style="flex:1">
+                <select id="wqpPos" style="width:74px" data-pos-select="1">
+                  <option value="LA" data-pos-code="LA">LA</option><option value="RL" data-pos-code="RL">RL</option><option value="RM" data-pos-code="RM" selected>RM</option>
+                  <option value="RR" data-pos-code="RR">RR</option><option value="RA" data-pos-code="RA">RA</option><option value="KM" data-pos-code="KM">KM</option><option value="TW" data-pos-code="TW">TW</option>
+                </select>
+                <button id="btnSaveWqp" type="button" class="primary sm">OK</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-box">
+            <div class="row" style="gap:8px;align-items:stretch">
+              <button id="btnAddVideoMenu" type="button" class="primary lg" style="flex:1" title="Öffnet direkt deinen gespeicherten Standard-Importmodus">📂 Video hinzufügen</button>
+              <button id="btnWelcomeOpenArchive" type="button" class="sm" style="white-space:nowrap">📦 Archiv</button>
+            </div>
+            <div id="welcomeAltImportLine" class="welcome-alt-import small muted">
+              oder:
+              <button id="btnWelcomeAltUpload" type="button" class="link-btn">Kopie hochladen</button>
+              ·
+              <button id="btnWelcomeAltPath" type="button" class="link-btn">Pfad einfügen</button>
+            </div>
+
+            <div id="welcomeAddVideoChooser" class="welcome-video-chooser hidden">
+              <div class="video-chooser-grid">
+                <button id="btnPickNativeVideo" type="button" class="video-choice-card recommended">
+                  <div class="video-choice-head">
+                    <span>⚡ Direkt vom PC öffnen</span>
+                    <span class="badge green" style="font-size:10px;padding:1px 6px">Empfohlen</span>
+                  </div>
+                  <div class="video-choice-desc">Sofort startklar – kein Kopieren, kein doppelter Speicherplatz.</div>
+                </button>
+                <button id="btnTriggerFileUpload" type="button" class="video-choice-card">
+                  <div class="video-choice-head">
+                    <span>📥 Kopie in DAVID hochladen</span>
+                  </div>
+                  <div class="video-choice-desc">Ideal für USB-Stick / SD-Karte – speichert eine feste Kopie in DAVID.</div>
+                </button>
+              </div>
+              <input id="hiddenFileUpload" type="file" accept="video/*" class="hidden">
+              <div id="welcomePathFallback" class="row hidden" style="margin-top:6px">
+                <input id="welcomeVideoPathInput" type="text" placeholder="Lokalen Pfad einfügen (z. B. G:\Meine Ablage\spiel.mp4)">
+                <button id="btnLinkVideoPath" type="button" class="sm">Laden</button>
+              </div>
+            </div>
+
+            <div id="uploadProgressWrap" class="hidden col">
+              <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill" style="width:0%"></div></div>
+              <div id="uploadProgressText" class="small muted">Upload...</div>
+            </div>
+
+            <div id="welcomeRecentSection" class="col hidden" style="margin-top:2px;gap:6px">
+              <div id="welcomeRecentHeader" class="row" style="justify-content:space-between;flex-wrap:wrap">
+                <span class="small muted">Zuletzt / Video-Archiv:</span>
+                <div id="welcomeVideoLabelFilter" class="row-wrap" style="gap:4px"></div>
+              </div>
+              <div id="welcomeRecentVideos" class="recent-videos"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video-relevant details appear ONLY after a video is loaded or selected -->
+        <div id="welcomeVideoDetailsCard" class="welcome-video-details hidden">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <div class="row" style="gap:6px">
+              <span style="font-weight:700;color:#e2e8f0">🎬 Video-Details</span>
+              <span id="welcomeSelectedVideoName" class="badge blue"></span>
+            </div>
+            <span class="small muted">Alle Angaben sind optional und jederzeit änderbar.</span>
+          </div>
+          <div class="welcome-details-grid">
+            <div class="welcome-labels-box">
+              <div class="row" style="justify-content:space-between">
+                <span class="small" style="font-weight:700;color:#cbd5e1">🏷 Video-Labels (1-Klick)</span>
+                <button id="btnWelcomeManageLabels" type="button" class="link-btn small" title="Labels &amp; Standard-Sterne in den Einstellungen verwalten">⚙ Labels</button>
+              </div>
+              <div id="welcomeLabelChips" class="label-chips-bar is-compact"></div>
+              <div class="hidden">
+                <button id="btnToggleNewLabelForm" type="button" class="ghost sm">+ Label</button>
+                <div id="welcomeNewLabelForm" class="row-wrap hidden" style="gap:5px;padding-top:4px">
+                  <input id="newVideoLabelName" type="text" placeholder="z. B. Pokal / B-Jugend" style="flex:1;min-width:120px">
+                  <input id="newVideoLabelColor" type="color" value="#3b82f6" title="Label-Farbe" style="width:32px;height:28px;padding:1px">
+                  <label class="row small muted" style="gap:3px"><input id="newVideoLabelDefault" type="checkbox"> ★ Standard</label>
+                  <button id="btnSaveNewVideoLabel" type="button" class="primary sm">OK</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" style="justify-content:center;gap:8px">
+              <div id="welcomeOpponentWrap">
+                <div id="welcomeOpponentLabel" class="small muted">Gegner-Name (optional)</div>
+                <input id="welcomeOpponentInput" type="text" placeholder="z. B. SG Nachbarort">
+              </div>
+              <div>
+                <div class="small muted" id="welcomeMatchDateLabel">Spiel-Datum</div>
+                <input id="welcomeMatchDateInput" type="date" title="Wird beim Laden automatisch aus den Video-Metadaten vorgeschlagen und kann jederzeit geändert werden">
+              </div>
+              <details id="welcomeCameraAngleDetails" class="compact-details">
+                <summary class="small muted">📷 Kamera-Perspektive</summary>
+                <div class="col" style="gap:5px;padding-top:6px">
+                  <select id="welcomeCameraAngleSelect" title="Hilft der Erkennung, unterschiedliche Hallenwinkel sauber auszugleichen">
+                    <option value="auto">Auto (Standard)</option>
+                    <option value="mid_tribune">Tribüne Mitte</option>
+                    <option value="corner">Schräg / Ecke</option>
+                    <option value="behind_goal">Hinterm Tor</option>
+                    <option value="handheld">Handy / bewegt</option>
+                  </select>
+                  <button id="btnWelcomeCamSettingsLink" type="button" class="link-btn small" style="align-self:flex-start">⚙ Standard in KI &amp; Leistung ändern</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div id="welcomeQualityBox" class="welcome-quality-row">
+            <span id="welcomeQualityBadge" class="quality-pill">⏳ Qualität wird geprüft…</span>
+            <span id="welcomeQualityText" class="small muted" style="flex:1;min-width:180px">Wackler, Lichtflimmern &amp; schwarze Ränder werden automatisch geprüft.</span>
+            <button id="btnWelcomeCheckQuality" type="button" class="ghost sm" title="Video-Qualität erneut prüfen">🔄</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button id="btnWelcomeKabine" type="button" class="sm kabine-welcome-btn" title="Gespeicherte Besprechungen direkt in der Kabinen-Ansicht öffnen">📱 Kabinen-Sessions</button>
+        <button id="btnWelcomeOpenHelp" type="button" class="ghost sm">❓ Hilfe</button>
+        <div class="spacer"></div>
+        <button id="btnStartWorkspace" type="button" class="primary lg">Analyse starten →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TEAM / ROSTER / PLAYS MODAL ================= -->
+  <div id="teamModal" class="overlay-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>👥 Teams, Kader &amp; Spielzüge (dauerhaft gespeichert)</h3>
+        <div class="row" style="gap:6px">
+          <button id="btnTeamShareStarterPack" type="button" class="sm" title="Team-Starter-Paket (.davidteam) mit Co-Trainer teilen">📤 Team teilen (.davidteam)</button>
+          <button data-close="teamModal" class="ghost sm">✕</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="tabTeams" class="active sm">Teams</button>
+        <button id="tabPlayers" class="sm">Spieler / Kader</button>
+        <button id="tabPlays" class="sm">Spielzüge</button>
+      </div>
+
+      <div id="paneTeams" class="col">
+        <div class="row">
+          <input id="newTeamName" type="text" placeholder="Neuer Teamname (z. B. Herren 1 / C-Jugend)">
+          <input id="newTeamColor" type="color" value="#1d4ed8" title="Trikotfarbe Feld" style="width:42px;height:32px;padding:2px">
+          <input id="newTeamGkColor" type="color" value="#eab308" title="Torwartfarbe" style="width:42px;height:32px;padding:2px">
+          <button id="btnAddTeam" class="primary sm">+ Team</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Team</th><th>Farben (Feld/TW)</th><th>Kader</th><th>Spielzüge</th><th></th></tr></thead>
+          <tbody id="teamsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="panePlayers" class="col hidden">
+        <div class="row small muted">
+          <span>Team:</span>
+          <select id="manageTeamSelectPlayers" style="width:auto"></select>
+          <div class="spacer"></div>
+          <button id="btnToggleBulkPlayers" type="button" class="sm">📋 Mehrfach anlegen</button>
+        </div>
+        <div id="bulkPlayersBox" class="setup-box hidden" style="padding:10px">
+          <div class="small muted">Mehrere Spieler auf einmal einfügen (eine Zeile pro Spieler: <code>Nr, Name, Position, Wurfhand</code> – z. B. <code>7, Max Mustermann, RL, rechts</code>):</div>
+          <textarea id="bulkPlayersTextarea" rows="4" placeholder="7, Max Mustermann, RL, rechts&#10;12, Lukas Weber, TW, rechts&#10;9, Jonas Klein, LA, links"></textarea>
+          <div class="row">
+            <label class="row small muted" style="cursor:pointer"><input id="bulkSkipDuplicates" type="checkbox" checked> Doppelte Nummern überspringen</label>
+            <div class="spacer"></div>
+            <button id="btnBulkAddPlayers" type="button" class="primary sm">Alle speichern</button>
+          </div>
+        </div>
+        <div class="row">
+          <input id="newPlayerNum" type="number" placeholder="Nr." style="width:65px">
+          <input id="newPlayerName" type="text" placeholder="Vor- und Nachname" style="flex:1">
+          <select id="newPlayerPos" style="width:76px" data-pos-select="1">
+            <option value="TW" data-pos-code="TW">TW</option><option value="LA" data-pos-code="LA">LA</option><option value="RL" data-pos-code="RL">RL</option><option value="RM" data-pos-code="RM" selected>RM</option>
+            <option value="RR" data-pos-code="RR">RR</option><option value="RA" data-pos-code="RA">RA</option><option value="KM" data-pos-code="KM">KM</option>
+          </select>
+          <select id="newPlayerHand" style="width:86px">
+            <option value="rechts">Rechts</option>
+            <option value="links">Links</option>
+          </select>
+          <button id="btnAddPlayer" class="primary sm">+ Spieler</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Name</th><th>Position</th><th>Wurfhand</th><th>Notizen</th><th></th></tr></thead>
+          <tbody id="playersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="panePlays" class="col hidden">
+        <div class="row small muted" style="flex-wrap:wrap;gap:8px;align-items:center">
+          <span>Team: <select id="manageTeamSelectPlays" style="width:auto"></select></span>
+          <div class="play-side-tabs">
+            <button id="btnPlaySideOwn" type="button" class="sm active">🏠 Eigene Spielzüge (<span id="playCountOwn">0</span>)</button>
+            <button id="btnPlaySideOpponent" type="button" class="sm">🎯 Gegner-Playbook (<span id="playCountOpponent">0</span>)</button>
+          </div>
+        </div>
+        <div id="playOpponentBar" class="row hidden" style="gap:6px;align-items:center">
+          <span class="small muted">Gegner:</span>
+          <input id="playOpponentInput" type="text" list="knownOpponentsList" placeholder="z. B. SG Nachbarort (optional für Gegner-Playbook)" style="flex:1">
+          <datalist id="knownOpponentsList"></datalist>
+          <label class="row small muted" style="cursor:pointer;white-space:nowrap">
+            <input id="chkFilterOnlyOpponent" type="checkbox"> Nur diesen Gegner zeigen
+          </label>
+        </div>
+        <div class="play-add-box">
+          <div class="row" style="gap:6px">
+            <input id="newPlayName" type="text" placeholder="Spielzugname (z. B. Kreuzung RM–RR)" style="flex:1">
+            <select id="newPlayCat" style="width:120px">
+              <option value="angriff">Angriff</option>
+              <option value="gegenstoss">Gegenstoß</option>
+              <option value="ueberzahl">Überzahl</option>
+              <option value="standard">Standard</option>
+            </select>
+            <select id="newPlayDef" style="width:80px">
+              <option>6:0</option><option>5:1</option><option>3:2:1</option><option>4:2</option><option>offen</option>
+            </select>
+            <button id="btnAddPlay" type="button" class="primary sm">+ Spielzug</button>
+          </div>
+          <div class="row" style="gap:6px;margin-top:6px">
+            <input id="newPlaySetupCue" type="text" placeholder="⚡ Vorbereitung / Umbau (woran erkennt man ihn früh? z. B. LA rückt 2m ein, RM winkt ab)" style="flex:1.3">
+            <input id="newPlayDesc" type="text" placeholder="Kurzbeschreibung / Ablauf (optional)" style="flex:1">
+          </div>
+        </div>
+        <div class="small muted">
+          💡 Tipp: Sobald du Clips einem Spielzug zuweist, lernt DAVID <strong>automatisch ohne KI</strong> das Bewegungs- &amp; Umbau-Muster (inkl. Seitenwechsel 1./2. Halbzeit).
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Spielzug &amp; Vorbereitung</th><th>Kategorie</th><th>Abwehr</th><th>Muster</th><th style="text-align:right">Aktionen</th></tr></thead>
+          <tbody id="playsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUTO-ANALYSE MODAL (1-KLICK) ================= -->
+  <div id="analyzeModal" class="overlay-backdrop hidden">
+    <div class="modal-card modal-card-compact">
+      <div class="modal-header">
+        <h3>⚡ Auto-Analyse starten</h3>
+        <button data-close="analyzeModal" class="ghost sm">✕</button>
+      </div>
+
+      <div class="setup-box compact-rec-card">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div style="flex:1;min-width:200px">
+            <div id="analyzeRecTitle" style="font-weight:700;font-size:14px">⚡ Schnell-Start + 🔬 Tiefen-Analyse</div>
+            <div id="analyzeTimeEstimate" class="small muted" style="margin-top:3px">⏱ Geschätzte Dauer wird berechnet…</div>
+          </div>
+          <div style="min-width:190px">
+            <div class="small muted">Spieler-Fokus (optional)</div>
+            <select id="analyzeTargetPlayer"></select>
+          </div>
+        </div>
+        <div class="row-wrap compact-summary-line">
+          <span id="analyzeSummaryLine" class="small muted">⚖ Ausgewogen · 2.0 FPS</span>
+          <button id="btnAnalyzeCustomize" type="button" class="link-btn small">⚙ Anpassen</button>
+        </div>
+      </div>
+
+      <div id="analyzeStageBMissingHint" class="small muted hidden" style="padding:2px 4px">
+        🤖 KI-Spielererkennung optional in
+        <button id="btnAnalyzeOpenPerfSettings" type="button" class="link-btn small">⚙ KI &amp; Leistung installieren</button>
+      </div>
+
+      <details id="analyzeAdvancedBox" class="compact-details">
+        <summary class="small muted">Einmalig für dieses Video anpassen (Modus, CPU &amp; FPS)</summary>
+        <div class="col" style="gap:10px;padding-top:10px">
+          <div id="analyzeModeCards" class="analyze-mode-grid">
+            <button type="button" class="analyze-mode-card" data-amode="two_phase">
+              <div class="analyze-mode-title">⚡ Schnell-Start + 🔬 Tiefen-Analyse <span class="badge green" style="font-size:9.5px;padding:1px 5px">Empfohlen</span></div>
+              <div class="small muted">Zuerst Pfiffe, Jubel &amp; Pausen → sofort schneiden! Tracking &amp; OCR laufen leise im Hintergrund.</div>
+            </button>
+            <button type="button" class="analyze-mode-card selected" data-amode="quick">
+              <div class="analyze-mode-title">⚡ Nur Schnell-Analyse</div>
+              <div class="small muted">Ohne KI – erkennt Pfiffe, Jubel, Pausen &amp; Hälften in Sekunden.</div>
+            </button>
+            <button type="button" class="analyze-mode-card" data-amode="deep">
+              <div class="analyze-mode-title">🔬 Nur Tiefen-Analyse (KI)</div>
+              <div class="small muted">Nur YOLO + ByteTrack + OCR im Hintergrund.</div>
+            </button>
+          </div>
+
+          <div class="setup-box hidden" id="analyzeLegacyChecks">
+            <label class="row" style="cursor:pointer">
+              <input id="chkStageA" type="checkbox" checked>
+              <div>
+                <div style="font-weight:700">Stufe A – Sofort-Analyse (ohne KI / immer bereit)</div>
+                <div class="small muted">Schiedsrichterpfiffe, Jubel, Pausen &amp; Spielfeldseite.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="setup-box">
+            <label class="row" style="cursor:pointer">
+              <input id="chkStageB" type="checkbox">
+              <div>
+                <div style="font-weight:700">Stufe B – YOLO + ByteTrack + OCR (CPU)</div>
+                <div class="small muted" id="stageBCapabilityText">Prüfe installierte Pakete...</div>
+              </div>
+            </label>
+            <div id="stageBInstallBar" class="row-wrap hidden" style="gap:6px;padding:7px 9px;border-radius:8px;background:#0d1526;border:1px solid rgba(59,130,246,0.4)">
+              <span class="small" style="flex:1;min-width:220px;color:#cbd5e1">
+                Optionale CPU-KI-Pakete fehlen noch (kein NVIDIA nötig). Stufe A läuft sofort.
+              </span>
+              <button id="btnInstallStageB" type="button" class="primary sm">⬇ Stufe B installieren</button>
+              <button id="btnRecheckStageB" type="button" class="sm">🔄 Prüfen</button>
+            </div>
+            <label class="small muted">
+              Abtastrate (FPS auf CPU): <strong id="sampleFpsVal">2.0</strong>
+              <input id="sampleFpsSlider" type="range" min="1" max="8" step="0.5" value="2">
+            </label>
+          </div>
+
+          <div class="cpu-profile-grid" id="cpuProfileGrid">
+            <label class="cpu-profile-card">
+              <input type="radio" name="cpuProfile" value="eco">
+              <div>
+                <div class="cpu-profile-title">🌿 Schonend</div>
+                <div class="small muted">PC bleibt 100 % flüssig</div>
+              </div>
+            </label>
+            <label class="cpu-profile-card selected">
+              <input type="radio" name="cpuProfile" value="balanced" checked>
+              <div>
+                <div class="cpu-profile-title">⚖ Ausgewogen</div>
+                <div class="small muted">Standard-Mischung</div>
+              </div>
+            </label>
+            <label class="cpu-profile-card">
+              <input type="radio" name="cpuProfile" value="fast">
+              <div>
+                <div class="cpu-profile-title">🚀 Schnell</div>
+                <div class="small muted">Mehr CPU-Kerne nutzen</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <div id="analyzeJobBox" class="col hidden">
+        <div class="row">
+          <div id="analyzeJobMsg" class="small" style="flex:1">Läuft...</div>
+          <span id="analyzeJobEta" class="small muted mono"></span>
+          <span id="analyzeJobPct" class="mono small">0%</span>
+        </div>
+        <div class="progress-bar"><div id="analyzeJobFill" class="progress-fill" style="width:0%"></div></div>
+        <div class="row">
+          <button id="btnCancelAnalyze" class="danger sm">Abbrechen</button>
+          <div class="spacer"></div>
+          <button data-close="analyzeModal" type="button" class="sm">Im Hintergrund weiterlaufen lassen</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="spacer"></div>
+        <button id="btnStartAnalyze" class="primary">⚡ Analyse starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LEARNING STATUS MODAL ================= -->
+  <div id="learningModal" class="overlay-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🧠 Lern-Status (Was DAVID 1.0 bereits gelernt hat)</h3>
+        <button data-close="learningModal" class="ghost sm">✕</button>
+      </div>
+      <div id="learningSummaryContent" class="col"></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <span class="small muted">
+          Zurücksetzen unter
+          <button id="btnLearningOpenSystem" type="button" class="link-btn small">⚙ Einstellungen → System &amp; Wartung</button>
+        </span>
+        <div class="spacer"></div>
+        <button data-close="learningModal" class="primary sm">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXPORT MODAL (1-KLICK) ================= -->
+  <div id="exportModal" class="overlay-backdrop hidden">
+    <div class="modal-card modal-card-compact">
+      <div class="modal-header">
+        <h3>⬇ Video exportieren</h3>
+        <button data-close="exportModal" class="ghost sm">✕</button>
+      </div>
+
+      <div class="setup-grid">
+        <div class="setup-box">
+          <div class="small muted">Welche Clips?</div>
+          <label class="row"><input type="radio" name="exportScope" value="filtered" checked> Aktuell gefilterte Clips (<span id="expFilteredCount">0</span>)</label>
+          <label class="row"><input type="radio" name="exportScope" value="all"> Alle Clips dieses Videos (<span id="expAllCount">0</span>)</label>
+          <label class="row"><input type="radio" name="exportScope" value="selected"> Nur markierter Clip</label>
+        </div>
+
+        <div class="setup-box">
+          <div class="small muted">Format</div>
+          <label class="row"><input type="radio" name="exportMode" value="highlight_reel" checked> Ein Gesamt-Video (MP4)</label>
+          <label class="row"><input type="radio" name="exportMode" value="individual_clips"> Einzelclips als ZIP-Archiv</label>
+        </div>
+      </div>
+
+      <div class="row-wrap compact-summary-line">
+        <span id="exportSummaryLine" class="small muted">Standard: 720p · Info-Balken · Zeichnungen · Crop</span>
+        <button id="btnExportCustomize" type="button" class="link-btn small">⚙ Anpassen</button>
+      </div>
+
+      <details id="exportAdvancedBox" class="compact-details">
+        <summary class="small muted">Optionen für diesen Export anpassen</summary>
+        <div class="col" style="gap:8px;padding-top:8px">
+          <div class="row small muted">Auflösung:
+            <select id="exportMaxHeight" style="width:auto">
+              <option value="720" selected>720p (schnell auf CPU)</option>
+              <option value="1080">1080p Full-HD</option>
+            </select>
+          </div>
+          <div class="row-wrap" style="gap:10px">
+            <label class="row"><input id="expHud" type="checkbox" checked> Info-Balken (Spieler, Minute, Spielzug)</label>
+            <label class="row"><input id="expDrawings" type="checkbox" checked> Zeichnungen &amp; Spotlight</label>
+            <label class="row"><input id="expFreeze" type="checkbox" checked> Freeze-Frame-Pausen</label>
+            <label class="row"><input id="expApplyCrop" type="checkbox" checked> ✂ Clip-Fokus/Crop anwenden</label>
+          </div>
+        </div>
+      </details>
+
+      <div id="exportJobBox" class="col hidden">
+        <div class="row">
+          <div id="exportJobMsg" class="small" style="flex:1">Exportiert...</div>
+          <span id="exportJobPct" class="mono small">0%</span>
+        </div>
+        <div class="progress-bar"><div id="exportJobFill" class="progress-fill" style="width:0%"></div></div>
+        <div id="exportResultBox" class="row hidden"></div>
+      </div>
+
+      <div class="row">
+        <div class="spacer"></div>
+        <button id="btnStartExport" class="primary">Export starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= UNKNOWN PLAYERS RESOLUTION MODAL (TURBO + 6-FRAME GIF) ================= -->
+  <div id="unknownPlayerModal" class="overlay-backdrop hidden">
+    <div class="modal-card unknown-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0">⚡ Spieler-Turbo-Zuordnung</h3>
+          <div class="small muted">Erkannte Trikotnummern mit 6-Bilder-Bewegungsvorschau in Sekunden per 1-Klick oder Tastatur klären.</div>
+        </div>
+        <button data-close="unknownPlayerModal" type="button" class="ghost sm">✕</button>
+      </div>
+
+      <div class="unknown-turbo-header">
+        <div class="unknown-progress-wrap">
+          <div id="unknownProgressText" class="unknown-progress-text">Kandidat 0 von 0</div>
+          <div class="progress-bar unknown-progress-bar">
+            <div id="unknownProgressFill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="unknown-mode-switch" role="group" aria-label="Ansicht wechseln">
+          <button id="btnUnknownModeTurbo" type="button" class="sm active">⚡ Turbo (1 Karte)</button>
+          <button id="btnUnknownModeList" type="button" class="sm">📋 Liste</button>
+        </div>
+      </div>
+
+      <div id="unknownBulkBar" class="unknown-bulk-bar">
+        <button id="btnBulkIgnoreSingles" type="button" class="sm">🧹 Alle 1×-Ausreißer ignorieren (<span id="unknownSinglesCount">0</span>)</button>
+        <button id="btnBulkIgnoreOpponents" type="button" class="sm">👕 Gegner-Farben aussortieren (<span id="unknownOpponentsCount">0</span>)</button>
+        <div class="spacer"></div>
+        <span class="unknown-shortcut-hint">Tasten: <kbd>1</kbd>–<kbd>3</kbd> Vorschlag · <kbd>G</kbd> Ignorieren · <kbd>S</kbd>/<kbd>→</kbd> Weiter · <kbd>V</kbd> Video</span>
+      </div>
+
+      <div id="unknownPlayersList" class="col unknown-players-scroll" style="gap:10px"></div>
+
+      <div class="row">
+        <span class="small muted">Tipp: Klick auf ein Vorschaubild vergrößert die 6-Bilder-Bewegungsschleife.</span>
+        <div class="spacer"></div>
+        <button data-close="unknownPlayerModal" type="button" class="sm">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= UNKNOWN PLAYER GIF ZOOM LIGHTBOX ================= -->
+  <div id="unknownGifZoomModal" class="overlay-backdrop unknown-gif-lightbox hidden" role="dialog" aria-modal="true" aria-label="Bewegungs-GIF Vergrößerung">
+    <div class="unknown-gif-lightbox-card">
+      <div class="row" style="justify-content:space-between;width:100%">
+        <strong id="unknownGifZoomCaption" style="font-size:14px">Bewegungs-Vorschau</strong>
+        <button id="btnCloseGifZoom" type="button" class="ghost sm" title="Schließen (Esc)">✕</button>
+      </div>
+      <img id="unknownGifZoomImg" class="unknown-gif-lightbox-img" src="" alt="Vergrößerte 6-Bilder-Bewegungsvorschau">
+      <div class="small muted">Klick außerhalb oder <kbd>Esc</kbd> zum Schließen</div>
+    </div>
+  </div>
+
+  <!-- ================= QUICK ADD PLAYER MODAL (INLINE FROM CLIP EDITOR) ================= -->
+  <div id="quickPlayerModal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="width:min(440px,100%)">
+      <div class="modal-header">
+        <h3>+ Neuen Spieler in den Kader aufnehmen</h3>
+        <button data-close="quickPlayerModal" class="ghost sm">✕</button>
+      </div>
+      <div class="col" style="gap:10px">
+        <div class="row">
+          <div style="width:80px">
+            <div class="small muted">Trikot-Nr.</div>
+            <input id="qpNum" type="number" min="0" max="99" placeholder="z. B. 17">
+          </div>
+          <div style="flex:1">
+            <div class="small muted">Vor- und Nachname</div>
+            <input id="qpName" type="text" placeholder="z. B. Tim Beispiel">
+          </div>
+        </div>
+        <div class="row">
+          <div style="flex:1">
+            <div class="small muted">Position</div>
+            <select id="qpPos" data-pos-select="1">
+              <option value="TW" data-pos-code="TW">TW</option><option value="LA" data-pos-code="LA">LA</option><option value="RL" data-pos-code="RL">RL</option><option value="RM" data-pos-code="RM" selected>RM</option>
+              <option value="RR" data-pos-code="RR">RR</option><option value="RA" data-pos-code="RA">RA</option><option value="KM" data-pos-code="KM">KM</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <div class="small muted">Wurfhand</div>
+            <select id="qpHand">
+              <option value="rechts">Rechts</option>
+              <option value="links">Links</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="small muted">Notiz (optional)</div>
+          <input id="qpNotes" type="text" placeholder="z. B. Linkshänder, Jugend-Aushilfe...">
+        </div>
+      </div>
+      <div class="row">
+        <div class="spacer"></div>
+        <button data-close="quickPlayerModal" class="ghost sm">Abbrechen</button>
+        <button id="btnSaveQuickPlayer" class="primary sm">Speichern &amp; zuordnen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LINEUP & MATCH-DAY NUMBERS MODAL ================= -->
+  <div id="lineupModal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="width:min(840px,100%)">
+      <div class="modal-header">
+        <h3>👕 Spieltags-Aufstellung &amp; Trikotnummern</h3>
+        <button data-close="lineupModal" class="ghost sm">✕</button>
+      </div>
+      <div id="lineupSubtitle" class="small muted">
+        Lege für genau dieses Spiel die tatsächlichen Trikotnummern fest (z. B. heute #8 statt Standard #5). Dein Stammkader bleibt unverändert!
+      </div>
+      <div id="lineupDuplicateWarning" class="lineup-dup-warning hidden"></div>
+      <div class="setup-box" style="padding:10px">
+        <div class="small muted">Gast- / Zweitspielrecht-Spieler aus anderem Team für dieses Spiel hinzufügen:</div>
+        <div class="row">
+          <select id="lineupAddGuestSelect" style="flex:1"></select>
+          <input id="lineupAddGuestNum" type="number" min="0" max="99" placeholder="Nr." style="width:70px">
+          <button id="btnLineupAddGuest" type="button" class="sm">+ Gastspieler</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:74px">Eingesetzt</th>
+              <th style="width:108px">Nr. heute</th>
+              <th>Spieler</th>
+              <th>Position</th>
+              <th>Notiz für dieses Spiel</th>
+            </tr>
+          </thead>
+          <tbody id="lineupTableBody"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <div id="lineupSummaryInfo" class="small muted"></div>
+        <div class="spacer"></div>
+        <button data-close="lineupModal" type="button" class="ghost sm">Abbrechen</button>
+        <button id="btnSaveLineup" type="button" class="primary sm">Aufstellung speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PLAYER MULTI-TEAM MEMBERSHIPS MODAL ================= -->
+  <div id="membershipsModal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="width:min(600px,100%)">
+      <div class="modal-header">
+        <h3 id="membershipsModalTitle">🔗 Teams &amp; Trikotnummern des Spielers</h3>
+        <button data-close="membershipsModal" class="ghost sm">✕</button>
+      </div>
+      <div class="small muted">
+        Ordne denselben Spieler weiteren Mannschaften zu (z. B. Stadt- oder Landesauswahl) mit jeweils eigener Trikotnummer – so muss er niemals doppelt angelegt werden!
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Team</th><th>Trikot-Nr.</th><th>Position</th><th>Rolle</th><th></th></tr></thead>
+        <tbody id="membershipsTableBody"></tbody>
+      </table>
+      <div class="setup-box" style="padding:10px">
+        <div class="small" style="font-weight:600">Weiteres Team zuordnen</div>
+        <div class="row" style="flex-wrap:wrap">
+          <select id="memTeamSelect" style="flex:1;min-width:150px"></select>
+          <input id="memJerseyNum" type="number" min="0" max="99" placeholder="Nr." style="width:68px">
+          <select id="memPosition" style="width:74px" data-pos-select="1">
+            <option value="TW" data-pos-code="TW">TW</option><option value="LA" data-pos-code="LA">LA</option><option value="RL" data-pos-code="RL">RL</option><option value="RM" data-pos-code="RM" selected>RM</option>
+            <option value="RR" data-pos-code="RR">RR</option><option value="RA" data-pos-code="RA">RA</option><option value="KM" data-pos-code="KM">KM</option>
+          </select>
+          <input id="memRoleLabel" type="text" placeholder="z. B. Landesauswahl" style="width:140px">
+          <button id="btnAddMembership" type="button" class="primary sm">+ Zuordnen</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="spacer"></div>
+        <button data-close="membershipsModal" type="button" class="sm">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VIDEO ARCHIVE & STORAGE MANAGER MODAL ================= -->
+  <div id="archiveModal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="width:min(980px,96vw)">
+      <div class="modal-header">
+        <h3>📦 Video-Archiv, Labels &amp; Speicher-Manager</h3>
+        <button data-close="archiveModal" class="ghost sm">✕</button>
+      </div>
+
+      <div class="archive-status-bar">
+        <div id="archiveStorageSummary" class="row-wrap" style="gap:5px"></div>
+        <div class="spacer"></div>
+        <button id="btnReconnectArchive" type="button" class="primary sm hidden" title="Sucht Offline-Videos automatisch im gespeicherten Archiv-Ordner">🔍 Offline suchen</button>
+        <button id="btnArchiveOpenSettings" type="button" class="sm" title="Archiv-Ordner &amp; Komprimierungs-Standard in den Einstellungen öffnen">⚙ Ordner &amp; Qualität</button>
+      </div>
+
+      <div class="row-wrap" style="justify-content:space-between;gap:8px">
+        <div id="archiveLabelFilter" class="row-wrap" style="gap:5px"></div>
+        <div class="row" style="gap:6px">
+          <select id="archiveStatusFilter" style="width:auto">
+            <option value="">Alle Zustände</option>
+            <option value="local">🟢 Lokal bereit</option>
+            <option value="archived">☁️ Im Archiv</option>
+            <option value="offline">🔌 Offline</option>
+            <option value="stats_only">📊 Nur Statistik</option>
+          </select>
+          <input id="archiveSearchInput" type="text" placeholder="Suchen..." style="width:160px">
+        </div>
+      </div>
+
+      <div id="archiveVideosList" class="col" style="gap:8px;max-height:54vh;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- ================= SEASON STATISTICS MODAL ================= -->
+  <div id="seasonModal" class="overlay-backdrop hidden">
+    <div class="modal-card season-modal-card">
+      <div class="modal-header">
+        <h3>📊 Saison-Statistik &amp; Entwicklungsverlauf</h3>
+        <button id="btnCloseSeason" data-close="seasonModal" class="ghost sm">✕</button>
+      </div>
+      <div id="seasonModalContent" class="col" style="gap:14px"></div>
+    </div>
+  </div>
+
+  <!-- ================= HELP & USE-CASE CENTER MODAL ================= -->
+  <div id="helpModal" class="overlay-backdrop hidden">
+    <div class="modal-card help-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0">❓ Interaktives Hilfe-Center &amp; Wegweiser</h3>
+          <div class="small muted">Klicke auf einen einzelnen Schritt oder <strong>🎯 Zeig mir</strong> – DAVID führt dich direkt dorthin und markiert die Stelle!</div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <a href="/handbuch" target="_blank" rel="noopener" class="primary sm" style="text-decoration:none" title="Vollständiges illustriertes Handbuch mit Bildern (PDF-fähig) öffnen">📖 Handbuch mit Bildern</a>
+          <button id="btnHelpOpenImprint" type="button" class="sm">ℹ Impressum</button>
+          <button data-close="helpModal" class="ghost sm">✕</button>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <input id="helpSearchInput" type="search" placeholder="🔍 Suchen nach Thema, Funktion oder Problem (z. B. Spielzug, iPad, verklickt, Wurfbild, Backup)..." style="flex:1;min-width:220px">
+      </div>
+      <div id="helpCategoryTabs" class="help-tabs"></div>
+      <div id="helpContentArea" class="help-content-area"></div>
+      <div class="row" style="padding-top:4px;border-top:1px solid var(--border)">
+        <button id="btnHelpOpenDiagnostics" type="button" class="sm" title="System-Doktor, Backups &amp; Diagnose-Paket (.zip) öffnen">🐞 Diagnose-Paket</button>
+        <div class="spacer"></div>
+        <button data-close="helpModal" type="button" class="primary sm">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= IMPRINT / LEGAL NOTICE MODAL (DE / PT / EN) ================= -->
+  <div id="imprintModal" class="overlay-backdrop hidden">
+    <div class="modal-card imprint-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0">ℹ Impressum &amp; Rechtliche Hinweise – DAVID 1.0</h3>
+          <div class="small muted">Legal Notice • Ficha Técnica &amp; Aviso Legal</div>
+        </div>
+        <button data-close="imprintModal" type="button" class="ghost sm">✕</button>
+      </div>
+
+      <div class="imprint-lang-tabs" role="tablist" aria-label="Sprache / Idioma / Language">
+        <button type="button" class="sm active" data-imprint-lang="de">🇩🇪 Deutsch</button>
+        <button type="button" class="sm" data-imprint-lang="pt">🇵🇹 Português (PT)</button>
+        <button type="button" class="sm" data-imprint-lang="en">🇬🇧 English</button>
+      </div>
+
+      <div class="imprint-scroll-body">
+        <!-- Deutsch -->
+        <div id="imprintPaneDe" class="imprint-pane">
+          <div class="imprint-contact-card">
+            <div class="imprint-sub">Angaben gemäß § 5 DDG &amp; verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</div>
+            <div><strong>Carlos Lucas</strong><br>c/o MDC#2385<br>Welserstraße 3<br>87463 Dietmannsried<br>Deutschland</div>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Kostenlose Nutzung &amp; Mission</h4>
+            <p><strong>DAVID 1.0</strong> wird kostenlos zur Verfügung gestellt. Ziel dieses Projekts ist es, insbesondere den <strong>Amateurhandball weltweit</strong> zu fördern und Trainerinnen, Trainern, Vereinen, Spielerinnen, Spielern sowie Eltern ein praxisnahes Werkzeug für die Videoanalyse an die Hand zu geben.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-policy">
+            <h4>Nutzungsrechte &amp; Verbot kommerzieller Verwertung</h4>
+            <p>Die Nutzung dieser Software ist für private Zwecke sowie für gemeinnützige bzw. ehrenamtliche Zwecke im Amateurhandball kostenlos gestattet.</p>
+            <ul>
+              <li>Eine <strong>kostenpflichtige Weitergabe</strong>, Weiterveräußerung, Vermietung oder sonstige entgeltliche Verbreitung von DAVID 1.0 (ganz oder in Teilen) ist ausdrücklich <strong>untersagt</strong>.</li>
+              <li>Der <strong>Einbau, die Integration oder die Verwendung in kommerziellen Produkten oder kostenpflichtigen Dienstleistungen</strong> ist ohne vorherige, ausdrückliche <strong>schriftliche Erlaubnis</strong> von Carlos Lucas nicht gestattet.</li>
+            </ul>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Haftungsausschluss (Disclaimer)</h4>
+            <p>Diese Software wird kostenlos und <strong>„wie besehen“ (as is)</strong> bereitgestellt. Es wird keinerlei Gewährleistung für die Fehlerfreiheit, Vollständigkeit, ständige Verfügbarkeit, Genauigkeit der Analyse- oder Erkennungsergebnisse oder die Eignung für einen bestimmten Zweck übernommen.</p>
+            <p>Die Nutzung von DAVID 1.0 erfolgt vollständig auf eigene Verantwortung. Soweit gesetzlich zulässig, ist jegliche Haftung für direkte oder indirekte Schäden, Datenverlust, entgangene Vorteile oder Folgeschäden aus der Nutzung oder Nichtnutzbarkeit der Software ausgeschlossen (ausgenommen zwingende gesetzliche Haftungstatbestände, insbesondere bei Vorsatz oder grober Fahrlässigkeit).</p>
+            <p>Für die Einhaltung von Datenschutz-, Urheber- und Persönlichkeitsrechten (z. B. Einwilligungen bei Spielaufnahmen) ist die jeweilige Nutzerin bzw. der jeweilige Nutzer selbst verantwortlich.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-feedback">
+            <h4>Feedback, Feature-Anfragen &amp; Sponsoring</h4>
+            <p>Du hast Ideen für neue Funktionen, Feedback aus dem Trainingsalltag oder möchtest die Weiterentwicklung von <strong>DAVID 1.0</strong> durch ein <strong>Sponsoring</strong> unterstützen? Ich freue mich sehr über jede Nachricht und Unterstützung:</p>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Português (Europeu) -->
+        <div id="imprintPanePt" class="imprint-pane hidden">
+          <div class="imprint-contact-card">
+            <div class="imprint-sub">Responsável pela publicação e conteúdos</div>
+            <div><strong>Carlos Lucas</strong><br>c/o MDC#2385<br>Welserstraße 3<br>87463 Dietmannsried<br>Alemanha</div>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Utilização Gratuita &amp; Missão</h4>
+            <p>O <strong>DAVID 1.0</strong> é disponibilizado gratuitamente. Este projeto foi criado com a esperança e o objetivo de apoiar e promover em especial o <strong>andebol amador em todo o mundo</strong>, oferecendo a treinadores, clubes, jogadores e pais uma ferramenta prática e acessível de análise de vídeo.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-policy">
+            <h4>Condições de Utilização &amp; Restrição Comercial</h4>
+            <p>A utilização deste programa é gratuita para fins pessoais e para clubes ou atividades não comerciais de andebol amador.</p>
+            <ul>
+              <li>É expressamente <strong>proibida a redistribuição paga</strong>, venda, aluguer ou qualquer forma de comercialização do DAVID 1.0 (no todo ou em parte).</li>
+              <li>A <strong>integração, incorporação ou utilização em produtos comerciais ou serviços pagos</strong> não é permitida sem a <strong>autorização prévia e expressa por escrito</strong> de Carlos Lucas.</li>
+            </ul>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Exclusão de Responsabilidade</h4>
+            <p>Este software é fornecido gratuitamente e <strong>«tal como está» (<em>as is</em>)</strong>, sem garantias de qualquer natureza quanto à ausência de erros, exatidão dos resultados de análise ou reconhecimento, disponibilidade contínua ou adequação a um fim específico.</p>
+            <p>A utilização do DAVID 1.0 decorre inteiramente por conta e risco do utilizador. Na máxima extensão permitida por lei, fica excluída qualquer responsabilidade por danos diretos ou indiretos, perda de dados ou prejuízos decorrentes da utilização ou impossibilidade de utilização do programa (sem prejuízo da responsabilidade legal imperativa em caso de dolo ou negligência grave).</p>
+            <p>O utilizador é o único responsável pelo cumprimento das normas de proteção de dados, direitos de autor e direitos de imagem relativamente aos vídeos gravados e analisados.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-feedback">
+            <h4>Feedback, Sugestões de Funcionalidades &amp; Patrocínio</h4>
+            <p>Tens sugestões de novas funcionalidades, feedback a partir da prática no pavilhão ou gostarias de apoiar o desenvolvimento contínuo do <strong>DAVID 1.0</strong> através de um <strong>patrocínio</strong>? Ficarei muito grato por qualquer mensagem ou apoio:</p>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- English -->
+        <div id="imprintPaneEn" class="imprint-pane hidden">
+          <div class="imprint-contact-card">
+            <div class="imprint-sub">Responsible according to § 5 DDG &amp; § 18 (2) MStV (German law)</div>
+            <div><strong>Carlos Lucas</strong><br>c/o MDC#2385<br>Welserstraße 3<br>87463 Dietmannsried<br>Germany</div>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Free Use &amp; Mission</h4>
+            <p><strong>DAVID 1.0</strong> is provided free of charge. This project was created with the hope and goal of supporting and advancing <strong>amateur handball worldwide</strong>, giving coaches, clubs, players, and parents a practical and easy-to-use video analysis tool.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-policy">
+            <h4>License Restrictions &amp; Non-Commercial Policy</h4>
+            <p>Use of this software is free for personal use and non-commercial amateur handball activities.</p>
+            <ul>
+              <li>Any <strong>paid redistribution</strong>, resale, rental, or commercial distribution of DAVID 1.0 (in whole or in part) is strictly <strong>prohibited</strong>.</li>
+              <li><strong>Incorporating, bundling, or integrating</strong> this software into <strong>commercial products or paid services</strong> is prohibited without the prior express <strong>written permission</strong> of Carlos Lucas.</li>
+            </ul>
+          </div>
+
+          <div class="imprint-section">
+            <h4>Disclaimer of Liability</h4>
+            <p>This software is provided free of charge and <strong>“as is”</strong>, without any warranty of any kind, whether express or implied, including but not limited to accuracy of analysis/recognition results, uninterrupted availability, freedom from defects, or fitness for a particular purpose.</p>
+            <p>Use of DAVID 1.0 is entirely at your own risk. To the fullest extent permitted by applicable law, no liability is assumed for any direct or indirect damages, data loss, or consequential damages arising from the use of or inability to use this software (mandatory statutory liability, in particular for intent or gross negligence, remains unaffected).</p>
+            <p>Users remain solely responsible for complying with applicable data protection, copyright, and image-rights regulations for any match videos they record or process.</p>
+          </div>
+
+          <div class="imprint-section imprint-highlight-box is-feedback">
+            <h4>Feedback, Feature Requests &amp; Sponsoring</h4>
+            <p>Do you have feedback from real-world coaching, ideas for new features, or would you like to support the ongoing development of <strong>DAVID 1.0</strong> through <strong>sponsoring</strong>? I truly appreciate any feedback, feature requests, or support:</p>
+            <div class="imprint-links">
+              📧 <a href="mailto:scrum@carloslucas.de">scrum@carloslucas.de</a>
+              &nbsp;·&nbsp;
+              🌐 <a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">https://carloslucas.de</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="small muted">DAVID 1.0 — für den Amateurhandball weltweit 🤾</div>
+        <div class="spacer"></div>
+        <button data-close="imprintModal" type="button" class="primary sm">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KABINE / TRAINERSESSION HUB MODAL ================= -->
+  <div id="sessionHubModal" class="overlay-backdrop hidden">
+    <div class="modal-card session-hub-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0">📱 Kabine &amp; Trainersessions (iPad / Android / PC)</h3>
+          <div class="small muted">Clips blitzschnell für die Mannschaftsbesprechung zusammenstellen – sofort live zeigen oder als Offline-Paket speichern.</div>
+        </div>
+        <button data-close="sessionHubModal" type="button" class="ghost sm">✕</button>
+      </div>
+
+      <div class="tabs session-hub-tabs" role="tablist" aria-label="Kabinen-Bereiche">
+        <button id="sessTabBtnSessions" type="button" class="sm active" data-sess-tab="sessions" role="tab" aria-selected="true">📋 Sessions</button>
+        <button id="sessTabBtnBuilder" type="button" class="sm" data-sess-tab="builder" role="tab" aria-selected="false">➕ Neue / Bearbeiten</button>
+        <button id="sessTabBtnTablet" type="button" class="sm" data-sess-tab="tablet" role="tab" aria-selected="false">📱 Tablet &amp; WLAN</button>
+        <button id="sessTabBtnExports" type="button" class="sm" data-sess-tab="exports" role="tab" aria-selected="false">📦 Offline-Exporte</button>
+      </div>
+
+      <!-- Tab 1: Saved Sessions -->
+      <div id="sessPaneSessions" class="col session-hub-pane">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+          <div class="small muted">Alle gespeicherten Kabinen-Besprechungen. „Live“ funktioniert sofort ohne Export-Wartezeit!</div>
+          <div class="row" style="gap:6px">
+            <button id="btnSessRefreshList" type="button" class="sm">🔄 Aktualisieren</button>
+            <button id="btnSessGoNew" type="button" class="primary sm">➕ Neue Session</button>
+          </div>
+        </div>
+        <div id="sessListContainer" class="col session-list-scroll"></div>
+      </div>
+
+      <!-- Tab 2: New / Edit Session Builder -->
+      <div id="sessPaneBuilder" class="col session-hub-pane hidden">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+          <span id="sessBuilderModeLabel" class="badge blue">Neue Kabinen-Session</span>
+          <button id="btnSessResetBuilder" type="button" class="ghost sm">↺ Leeren / Neu</button>
+        </div>
+
+        <div class="sess-form-grid sess-form-grid-clean">
+          <div>
+            <div class="small muted">Session-Name *</div>
+            <input id="sessTitleInput" type="text" placeholder="z. B. Halbzeit vs. TV Musterstadt (29.12.)">
+          </div>
+          <div>
+            <div class="small muted">Untertitel / Fokus (optional)</div>
+            <input id="sessDescInput" type="text" placeholder="z. B. Rückzug &amp; Überzahl 6g5">
+          </div>
+          <div class="sess-pin-cell">
+            <button id="btnSessTogglePin" type="button" class="sm" title="Optionale 4–8-stellige PIN setzen">🔒 <span id="sessPinBadgeText">PIN</span></button>
+          </div>
+        </div>
+        <div id="sessPinWrap" class="row hidden" style="gap:8px;padding:6px 10px;border-radius:8px;background:#0d1526;border:1px solid var(--border)">
+          <span class="small muted">Session-PIN (4–8 Ziffern, leer = ohne PIN):</span>
+          <input id="sessPinInput" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]*" placeholder="z. B. 1234" style="width:130px">
+          <button id="btnSessPinResetDefault" type="button" class="link-btn small">Standard-PIN übernehmen</button>
+        </div>
+
+        <div class="setup-box sess-quick-add-box">
+          <div class="row-wrap" style="justify-content:space-between;gap:8px">
+            <div class="row-wrap" style="gap:6px">
+              <button id="btnSessTakeFiltered" type="button" class="sm">⚡ Aktuelle Clips übernehmen</button>
+              <button id="btnSessTakeAllVideo" type="button" class="sm">🎞 Alle Clips dieses Videos</button>
+            </div>
+            <div class="row" style="gap:5px;flex:1;min-width:220px;justify-content:flex-end">
+              <select id="sessAddOtherVideoSelect" style="flex:1;max-width:240px"></select>
+              <button id="btnSessAddOtherClips" type="button" class="sm">+ Video-Clips</button>
+            </div>
+          </div>
+          <div id="sessItemsSummary" class="small muted">0 Clips ausgewählt</div>
+        </div>
+
+        <div id="sessItemsList" class="col sess-items-scroll"></div>
+
+        <!-- Builder Save & Launch Action Bar -->
+        <div class="sess-action-bar">
+          <button id="btnSessSaveOnly" type="button" class="sm">💾 Speichern</button>
+          <button id="btnSessSaveAndLive" type="button" class="primary sm">▶ Speichern &amp; Sofort öffnen (ohne Export)</button>
+          <button id="btnSessSaveAndQr" type="button" class="success sm">📱 Speichern &amp; QR-Code zeigen</button>
+          <div class="spacer"></div>
+          <button id="btnSessPrepare720p" type="button" class="sm" title="Erzeugt kurze optimierte Clips im Cache für ruckelfreie Wiedergabe auf älteren iPads">⚡ Für Tablet optimieren</button>
+        </div>
+
+        <div id="sessPrepProgressWrap" class="sess-progress-box hidden">
+          <div class="row">
+            <span id="sessPrepProgressText" class="small" style="flex:1">720p-Clips werden vorbereitet...</span>
+            <span id="sessPrepProgressPct" class="mono small">0%</span>
+          </div>
+          <div class="progress-bar"><div id="sessPrepProgressFill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Optional Named Export Block -->
+        <details id="sessExportDetails" class="sess-export-box">
+          <summary>📦 Offline-Export erstellen (.davidpack / MP4-ZIP / Gesamt-MP4)</summary>
+          <div class="col" style="gap:9px;padding-top:10px">
+            <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
+              <div style="flex:1;min-width:220px">
+                <div class="small muted">Export-Name / Dateiname</div>
+                <input id="sessExportNameInput" type="text" placeholder="Wird automatisch aus dem Session-Namen übernommen">
+                <div id="sessExportNamePreview" class="small muted mono hidden" style="margin-top:3px"></div>
+              </div>
+              <button id="btnSessCreateExport" type="button" class="primary sm" style="height:34px">⬇ Export erstellen</button>
+            </div>
+            <div class="row-wrap compact-summary-line">
+              <span id="sessExportSummaryLine" class="small muted">Format: .davidpack · ☁ Auto-Archiv</span>
+              <button id="btnSessToggleExportOpts" type="button" class="link-btn small">⚙ Anpassen</button>
+            </div>
+            <div id="sessExportAdvancedOpts" class="col hidden" style="gap:8px;padding:8px 10px;border-radius:8px;background:#0b1323;border:1px solid var(--border)">
+              <div>
+                <div class="small muted">Format</div>
+                <select id="sessExportFormatSelect">
+                  <option value="davidpack">📦 .davidpack (Offline-PWA fürs iPad/Android, empfohlen)</option>
+                  <option value="mp4_zip">🗜 MP4-ZIP (nummerierte Clips für Dateien/VLC)</option>
+                  <option value="merged_mp4">🎬 1 Gesamt-MP4 (durchlaufend)</option>
+                </select>
+              </div>
+              <div class="row-wrap" style="gap:14px">
+                <label class="row small" style="cursor:pointer"><input id="sessExportBurnDrawings" type="checkbox"> Zeichnungen fest ins Video einbrennen (für MP4)</label>
+                <label class="row small" style="cursor:pointer"><input id="sessExportCopyArchive" type="checkbox"> Zusätzlich in meinen Archiv-/Cloud-Ordner kopieren</label>
+              </div>
+            </div>
+            <div id="sessExportProgressWrap" class="sess-progress-box hidden">
+              <div class="row">
+                <span id="sessExportProgressText" class="small" style="flex:1">Export läuft...</span>
+                <span id="sessExportProgressPct" class="mono small">0%</span>
+              </div>
+              <div class="progress-bar"><div id="sessExportProgressFill" class="progress-fill" style="width:0%"></div></div>
+              <div id="sessExportDownloadWrap" class="row hidden" style="margin-top:4px"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Tab 3: Tablet & WLAN (QR) -->
+      <div id="sessPaneTablet" class="col session-hub-pane hidden">
+        <div id="sessNetStatusBox" class="sess-net-banner">
+          <span>⏳ Prüfe Netzwerk-Status...</span>
+        </div>
+
+        <div class="sess-qr-grid">
+          <div class="sess-qr-preview-card">
+            <img id="sessQrImg" class="sess-qr-img hidden" alt="QR-Code für Kabinen-Session">
+            <div id="sessQrPlaceholder" class="sess-qr-placeholder muted small">Wähle eine Session aus, um den QR-Code anzuzeigen.</div>
+          </div>
+
+          <div class="col" style="gap:10px;min-width:0">
+            <div>
+              <div class="small muted">Session für QR-Code</div>
+              <select id="sessNetSessionSelect"></select>
+            </div>
+            <div id="sessNetHostWrap">
+              <div class="small muted">WLAN-Adresse (IP)</div>
+              <select id="sessNetHostSelect"></select>
+            </div>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button id="btnSessQrModeLive" type="button" class="sm active">▶ QR für Live-Ansicht (/session/...)</button>
+              <button id="btnSessQrModePack" type="button" class="sm">📦 QR für Direkt-Download (.davidpack)</button>
+            </div>
+            <div>
+              <div class="small muted">Link zum Teilen / Öffnen</div>
+              <div class="row" style="gap:6px">
+                <input id="sessQrUrlInput" type="text" readonly class="mono small">
+                <button id="btnSessCopyUrl" type="button" class="sm">📋 Kopieren</button>
+                <button id="btnSessOpenUrl" type="button" class="primary sm">↗ Öffnen</button>
+              </div>
+            </div>
+            <div class="sess-tips-box sess-tips-compact small muted">
+              <div><strong>WLAN-Tipp:</strong> Port <code>8765</code> in der Firewall erlauben. Blockiert das Hallen-WLAN? Einfach Handy-Hotspot nutzen!</div>
+              <button id="btnSessNetOpenSettings" type="button" class="link-btn small" style="margin-top:3px">⚙ Kabine &amp; WLAN-Autostart anpassen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Offline Exports -->
+      <div id="sessPaneExports" class="col session-hub-pane hidden">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+          <div class="small muted">Gespeicherte Offline-Pakete (<code>.davidpack</code>), MP4-ZIPs und Gesamt-MP4s.</div>
+          <button id="btnSessRefreshExports" type="button" class="sm">🔄 Aktualisieren</button>
+        </div>
+        <div id="sessExportsList" class="col session-list-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 60-SEK.-ERSTSTART-ASSISTENT ================= -->
+  <div id="setupWizardModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="DAVID in 60 Sekunden einrichten">
+    <div class="modal-card wizard-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0" data-i18n="wizard.title">🪄 DAVID in 60 Sekunden einrichten</h3>
+          <div class="small muted" data-i18n="wizard.subtitle">Wir prüfen deinen PC und richten alles passend für deinen Handball-Alltag ein.</div>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <div class="lang-pills" role="group" aria-label="Sprache / Language / Idioma">
+            <button type="button" class="lang-pill active" data-lang-switch="de" aria-pressed="true">🇩🇪 DE</button>
+            <button type="button" class="lang-pill" data-lang-switch="en" aria-pressed="false">🇬🇧 EN</button>
+            <button type="button" class="lang-pill" data-lang-switch="pt-PT" aria-pressed="false">🇵🇹 PT-PT</button>
+            <button type="button" class="lang-pill" data-lang-switch="pt-BR" aria-pressed="false">🇧🇷 PT-BR</button>
+          </div>
+          <button id="btnWizardSkip" type="button" class="ghost sm" data-i18n="wizard.skip">Überspringen</button>
+        </div>
+      </div>
+      <div id="setupWizardStepper" class="wizard-stepper"></div>
+      <div id="setupWizardBody" class="wizard-body"></div>
+      <div class="row wizard-footer">
+        <button id="btnWizardPrev" type="button" class="sm">← Zurück</button>
+        <div class="spacer"></div>
+        <button id="btnWizardNext" type="button" class="primary">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ZENTRALES EINSTELLUNGEN-MODAL ================= -->
+  <div id="settingsModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0" data-i18n="settings.title">⚙ Einstellungen &amp; Wartung</h3>
+          <div class="small muted" data-i18n="settings.subtitle">Alle Standardwerte, PC-Optimierung, Speicher, Kabine &amp; Diagnose-Werkzeuge an einem Ort.</div>
+        </div>
+        <button data-close="settingsModal" type="button" class="ghost sm" aria-label="Einstellungen schließen">✕</button>
+      </div>
+      <div class="tabs settings-tabs" role="tablist" aria-label="Einstellungs-Bereiche">
+        <button type="button" class="sm active" data-settings-tab="profile" role="tab" aria-selected="true" data-i18n="settings.tab.profile">👤 Profil &amp; Start</button>
+        <button type="button" class="sm" data-settings-tab="performance" role="tab" aria-selected="false" data-i18n="settings.tab.performance">⚡ KI &amp; Leistung</button>
+        <button type="button" class="sm" data-settings-tab="storage" role="tab" aria-selected="false" data-i18n="settings.tab.storage">💾 Speicher &amp; Archiv</button>
+        <button type="button" class="sm" data-settings-tab="kabine" role="tab" aria-selected="false" data-i18n="settings.tab.kabine">📱 Kabine &amp; Export</button>
+        <button type="button" class="sm" data-settings-tab="system" role="tab" aria-selected="false" data-i18n="settings.tab.system">🛠 System &amp; Wartung</button>
+      </div>
+      <div id="settingsModalBody" class="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= GUIDED TOUR FLOATING BAR ================= -->
+  <div id="guidedTourBar" class="guided-tour-bar hidden" role="region" aria-label="Interaktiver Wegweiser">
+    <div class="guide-bar-top">
+      <div class="row" style="gap:8px;flex-wrap:wrap;min-width:0;flex:1">
+        <span id="guideStepBadge" class="badge amber">Schritt 1 / 4</span>
+        <strong id="guideUseCaseTitle" class="guide-bar-title">Anleitung</strong>
+      </div>
+      <div class="row" style="gap:4px">
+        <button id="btnGuideBackHelp" type="button" class="ghost sm" title="Zurück ins Hilfe-Center">❓ Hilfe</button>
+        <button id="btnGuideClose" type="button" class="ghost sm" title="Wegweiser beenden (Esc)">✕</button>
+      </div>
+    </div>
+    <div id="guideStepText" class="guide-bar-text"></div>
+    <div id="guideStatusNote" class="guide-bar-note hidden"></div>
+    <div class="guide-bar-actions">
+      <button id="btnGuidePrev" type="button" class="sm">← Zurück</button>
+      <button id="btnGuideRefocus" type="button" class="sm" title="Stelle erneut markieren und hervorheben">🎯 Zeigen</button>
+      <div class="spacer"></div>
+      <button id="btnGuideNext" type="button" class="primary sm">Weiter →</button>
+    </div>
+  </div>
+
+  <!-- ================= HELP SCREENSHOT PREVIEW MODAL ================= -->
+  <div id="helpImgPreviewModal" class="overlay-backdrop hidden" style="z-index:9600">
+    <div class="modal-card help-img-preview-card">
+      <div class="modal-header">
+        <strong id="helpImgPreviewCaption" class="small">Vorschau</strong>
+        <button data-close="helpImgPreviewModal" type="button" class="ghost sm">✕</button>
+      </div>
+      <div class="help-img-preview-body">
+        <img id="helpImgPreviewEl" src="" alt="Handbuch-Screenshot">
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/resilience.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/profiles.js"></script>
+  <script src="/static/js/player.js"></script>
+  <script src="/static/js/draw-renderer.js"></script>
+  <script src="/static/js/canvas.js"></script>
+  <script src="/static/js/timeline.js"></script>
+  <script src="/static/js/shotchart.js"></script>
+  <script src="/static/js/welcome.js"></script>
+  <script src="/static/js/modals.js"></script>
+  <script src="/static/js/archive.js"></script>
+  <script src="/static/js/instagram.js"></script>
+  <script src="/static/js/season.js"></script>
+  <script src="/static/js/help.js"></script>
+  <script src="/static/js/session-builder.js"></script>
+  <script src="/static/js/setup-wizard.js"></script>
+  <script src="/static/js/settings.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

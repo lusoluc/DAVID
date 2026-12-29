@@ -1,0 +1,32 @@
+# Personal local data, SQLite databases, backups, logs & exports
+data/
+*.db
+*.db-wal
+*.db-shm
+*.davidpack
+*.davidteam
+
+# Large video & AI model binaries
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.pt
+*.onnx
+
+# Python / Virtualenvs / Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs, temp files & OS/Editor metadata
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

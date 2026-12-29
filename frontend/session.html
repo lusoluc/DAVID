@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DAVID Kabine">
+  <meta name="theme-color" content="#0b1220">
+  <title data-i18n="tablet.app_title">DAVID Kabine</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="/static/css/session.css">
+</head>
+<body>
+
+  <!-- ================= VIEW 1: SESSION OVERVIEW ================= -->
+  <section id="overviewView" class="overview-view">
+    <header class="ov-header">
+      <div class="ov-brand">
+        <div class="ov-logo">D</div>
+        <div class="ov-title-wrap">
+          <h1 data-i18n="tablet.app_title">DAVID Kabine</h1>
+          <div class="ov-subtitle" data-i18n="tablet.subtitle">iPad &amp; Android · Live &amp; Offline</div>
+        </div>
+      </div>
+      <div class="ov-header-actions">
+        <select id="sessionLangSelect" class="lang-select" data-i18n-aria="common.language" aria-label="Sprache">
+          <option value="de">🇩🇪 DE</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="pt-PT">🇵🇹 PT-PT</option>
+          <option value="pt-BR">🇧🇷 PT-BR</option>
+        </select>
+        <span id="networkStatusBadge" class="badge live" data-i18n="tablet.connecting">📶 Verbinde…</span>
+        <button id="btnRefreshOverview" class="btn sm ghost" type="button" data-i18n="common.btn.refresh">↻ Aktualisieren</button>
+      </div>
+    </header>
+
+    <main class="ov-scroll">
+      <div class="ov-import-card">
+        <div class="ov-import-text">
+          <strong data-i18n="tablet.import_title">Offline-Paket für die Kabine importieren</strong>
+          <span data-i18n="tablet.import_desc">Öffne eine .davidpack-Datei direkt vom Tablet — funktioniert 100 % ohne WLAN &amp; ohne Laptop.</span>
+          <div id="storageInfoLine" class="ov-storage-line" data-tab-i18n="storage_checking">Speicher wird geprüft…</div>
+        </div>
+        <div>
+          <input id="packFileInput" type="file" accept=".davidpack,.zip" class="hidden">
+          <button id="btnImportPack" class="btn primary" type="button" data-i18n="tablet.import_btn">📦 .davidpack öffnen (Offline importieren)</button>
+        </div>
+      </div>
+
+      <div id="importProgressBox" class="import-progress-box hidden">
+        <div id="importProgressLabel" style="font-size:14px;font-weight:700;" data-tab-i18n="importing_pack">Importiere Paket…</div>
+        <div class="progress-bar-track">
+          <div id="importProgressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <section class="ov-section">
+        <div class="ov-section-head">
+          <h2 data-i18n="tablet.offline_heading">🟢 Offline auf diesem Gerät</h2>
+          <span id="offlineCountBadge" class="badge offline">0</span>
+        </div>
+        <div id="offlineSessionsGrid" class="session-grid"></div>
+        <div id="offlineEmptyMsg" class="ov-empty hidden" data-i18n="tablet.offline_empty">Noch keine Offline-Session gespeichert. Importiere oben eine .davidpack-Datei oder tippe in einer Online-Session auf Offline.</div>
+      </section>
+
+      <section class="ov-section">
+        <div class="ov-section-head">
+          <h2 data-i18n="tablet.online_heading">📶 WLAN-Sessions vom PC</h2>
+          <span id="onlineCountBadge" class="badge live">0</span>
+        </div>
+        <div id="onlineSessionsGrid" class="session-grid"></div>
+        <div id="onlineEmptyMsg" class="ov-empty hidden" data-i18n="tablet.online_empty">Keine Online-Sessions erreichbar. Prüfe das WLAN oder nutze eine gespeicherte Offline-Session.</div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= VIEW 2: KABINEN-PLAYER ================= -->
+  <section id="playerView" class="player-view hidden">
+    <!-- Slim 48px Header -->
+    <header class="player-header">
+      <div class="ph-left">
+        <button id="btnBackSessions" class="btn sm ghost" type="button" data-i18n="tablet.back_sessions">← Sessions</button>
+        <div class="ph-titles">
+          <span id="phSessionName" class="ph-session-name">Session</span>
+          <span id="phSceneTitle" class="ph-scene-title">Szene</span>
+        </div>
+      </div>
+      <div class="ph-right">
+        <span id="modeBadge" class="badge live">Live</span>
+        <select id="playerLangSelect" class="lang-select compact" data-i18n-aria="common.language" aria-label="Sprache">
+          <option value="de">🇩🇪 DE</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="pt-PT">🇵🇹 PT-PT</option>
+          <option value="pt-BR">🇧🇷 PT-BR</option>
+        </select>
+        <button id="btnSaveOffline" class="btn sm ghost hidden" type="button" data-tab-i18n-title="save_offline_title" title="Session offline speichern" data-i18n="tablet.save_offline">⬇ Offline</button>
+        <button id="btnToggleNote" class="btn sm ghost active" type="button" data-tab-i18n-title="toggle_note_title" title="Coaching-Notiz anzeigen">📝 <span class="hide-narrow" data-i18n="tablet.note">Notiz</span></button>
+        <button id="btnToggleTv" class="btn sm ghost" type="button" data-tab-i18n-title="toggle_tv_title" title="TV / Beamer Vollbild">📺 <span class="hide-narrow" data-i18n="tablet.tv">TV</span></button>
+        <button id="btnToggleDrawer" class="btn sm ghost" type="button" data-tab-i18n-title="toggle_drawer_title" title="Szenenliste">☰ <span class="hide-narrow" data-i18n="tablet.scenes">Szenen</span></button>
+      </div>
+    </header>
+
+    <!-- Main Stage (~80-84% viewport in Landscape) -->
+    <div id="stageWrap" class="stage-wrap">
+      <div id="zoomLayer" class="zoom-layer">
+        <video id="sessionVideo" playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto"></video>
+        <canvas id="sessionCanvas"></canvas>
+      </div>
+
+      <button id="btnExitTv" class="tv-exit-btn" type="button" data-i18n="tablet.exit_tv">✕ TV beenden</button>
+      <button id="zoomResetBadge" class="zoom-badge hidden" type="button">1.0×</button>
+      <div id="freezeBanner" class="freeze-banner hidden" data-i18n="tablet.freeze">⏸ Standbild</div>
+      <div id="stagePlayFlash" class="stage-play-flash">▶</div>
+      <div id="stageToast" class="stage-status-toast"></div>
+
+      <!-- Floating Taktik-Stift Palette (only visible when ✏️ Stift active) -->
+      <div id="drawPalette" class="draw-palette hidden">
+        <button class="pal-btn active" data-tool="freehand" type="button" data-i18n="tablet.draw_free">✎ Frei</button>
+        <button class="pal-btn" data-tool="arrow" type="button" data-i18n="tablet.draw_arrow">➔ Pfeil</button>
+        <button class="pal-btn" data-tool="circle" type="button" data-i18n="tablet.draw_circle">◯ Kreis</button>
+        <div class="pal-sep"></div>
+        <button class="color-dot active" data-color="#f59e0b" type="button" data-i18n-aria="draw.color_amber" aria-label="Gelb"><span style="background:#f59e0b"></span></button>
+        <button class="color-dot" data-color="#22c55e" type="button" data-i18n-aria="draw.color_green" aria-label="Grün"><span style="background:#22c55e"></span></button>
+        <button class="color-dot" data-color="#ef4444" type="button" data-i18n-aria="draw.color_red" aria-label="Rot"><span style="background:#ef4444"></span></button>
+        <button class="color-dot" data-color="#22d3ee" type="button" data-i18n-aria="draw.color_blue" aria-label="Cyan"><span style="background:#22d3ee"></span></button>
+        <div class="pal-sep"></div>
+        <button id="btnTogglePrepared" class="pal-btn active" type="button" data-i18n="tablet.pc_graphics">👁 PC-Grafik</button>
+        <button id="btnToggleAutoFade" class="pal-btn active" type="button" data-i18n="tablet.auto_fade">✨ Bei Play ausblenden</button>
+        <div class="pal-sep"></div>
+        <button id="btnUndoLive" class="pal-btn" type="button" disabled data-tab-i18n="undo_btn">↩ Undo</button>
+        <button id="btnClearLive" class="pal-btn" type="button" disabled data-i18n="tablet.clear_live">🧹 Wegwischen</button>
+      </div>
+
+      <!-- Floating Coaching-Note Pill -->
+      <div id="notePill" class="note-pill hidden"></div>
+
+      <!-- Collapsible Right-Hand Clip Drawer (closed by default) -->
+      <aside id="clipDrawer" class="clip-drawer" data-i18n-aria="tablet.scenes" aria-label="Szenenliste">
+        <div class="drawer-head">
+          <span id="drawerTitle">Szenen (0)</span>
+          <button id="btnCloseDrawer" class="btn sm icon-only ghost" type="button" data-i18n-aria="common.close" aria-label="Schließen">✕</button>
+        </div>
+        <div id="drawerList" class="drawer-list"></div>
+      </aside>
+    </div>
+
+    <!-- 52px Thumb Scrub Bar -->
+    <div class="scrub-bar">
+      <span id="timeCurrent" class="time-label">00:00</span>
+      <div id="scrubTrackWrap" class="scrub-track-wrap">
+        <div class="scrub-track">
+          <div id="scrubFill" class="scrub-fill"></div>
+          <div id="scrubMarkers" class="scrub-markers"></div>
+          <div id="scrubThumb" class="scrub-thumb"></div>
+        </div>
+        <div id="scrubBubble" class="scrub-bubble hidden">00:00</div>
+      </div>
+      <span id="timeDuration" class="time-label right">00:00</span>
+    </div>
+
+    <!-- 64px Finger Dock -->
+    <div class="finger-dock">
+      <div class="dock-group">
+        <button id="btnPrevClip" class="dock-btn" type="button" data-tab-i18n-title="prev_clip_title" title="Vorherige Szene">⏮</button>
+        <button id="btnBack2s" class="dock-btn" type="button" data-tab-i18n-title="back_2s_title" title="2 Sekunden zurück">−2s</button>
+        <button id="btnStepBack" class="dock-btn" type="button" data-tab-i18n-title="step_back_title" title="1 Bild zurück">◀1f</button>
+        <button id="btnPlayPause" class="dock-btn play-big" type="button" data-tab-i18n-title="play_pause_title" title="Abspielen / Pause">▶</button>
+        <button id="btnStepFwd" class="dock-btn" type="button" data-tab-i18n-title="step_fwd_title" title="1 Bild vor">1f▶</button>
+        <button id="btnFwd2s" class="dock-btn" type="button" data-tab-i18n-title="fwd_2s_title" title="2 Sekunden vor">+2s</button>
+        <button id="btnNextClip" class="dock-btn" type="button" data-tab-i18n-title="next_clip_title" title="Nächste Szene">⏭</button>
+      </div>
+      <div class="dock-group">
+        <div class="speed-seg" role="group" data-i18n-aria="controls.speed" aria-label="Geschwindigkeit">
+          <button class="speed-pill" data-speed="0.25" type="button">0.25×</button>
+          <button class="speed-pill" data-speed="0.5" type="button">0.5×</button>
+          <button class="speed-pill active" data-speed="1" type="button">1.0×</button>
+        </div>
+        <button id="btnLoop" class="dock-btn" type="button" data-tab-i18n-title="loop_title" title="Szene wiederholen" data-i18n="controls.loop">🔁 Loop</button>
+        <button id="btnToggleDraw" class="dock-btn" type="button" data-tab-i18n-title="pen_title" title="Live Taktik-Stift" data-i18n="tablet.pen">✏️ Stift</button>
+      </div>
+    </div>
+
+    <!-- Portrait Responsive Clip List -->
+    <div id="portraitClips" class="portrait-clips"></div>
+  </section>
+
+  <!-- ================= PIN MODAL ================= -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <form id="pinForm" class="modal-card">
+      <h2 data-i18n="tablet.pin_title">🔒 PIN erforderlich</h2>
+      <p data-i18n="tablet.pin_desc">Diese Kabinen-Session ist geschützt. Bitte gib die Session-PIN ein.</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="12">
+      <div id="pinError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button id="btnPinCancel" class="btn ghost" type="button" data-i18n="common.back">Zurück</button>
+        <button class="btn primary" type="submit" data-i18n="tablet.unlock">Entsperren</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ================= DOWNLOAD PROGRESS MODAL ================= -->
+  <div id="downloadModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 data-i18n="tablet.download_title">⬇ Offline speichern</h2>
+      <p id="downloadStatusText" data-i18n="tablet.download_progress">Lade .davidpack Paket herunter…</p>
+      <div class="progress-bar-track">
+        <div id="downloadProgressFill" class="progress-bar-fill"></div>
+      </div>
+      <div id="downloadError" class="modal-error" style="margin-top:8px;"></div>
+      <div class="modal-actions" style="margin-top:10px;">
+        <button id="btnDownloadClose" class="btn ghost hidden" type="button" data-i18n="common.close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/draw-renderer.js"></script>
+  <script src="/static/js/session-canvas.js"></script>
+  <script src="/static/js/session.js"></script>
+</body>
+</html>
