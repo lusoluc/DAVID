@@ -8,6 +8,7 @@ data/
 
 # Large video & AI model binaries
 *.mp4
+!website/assets/media/*.mp4
 *.mkv
 *.avi
 *.mov

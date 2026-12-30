@@ -415,6 +415,38 @@ def generate_og_image(dst: Path) -> None:
 
     img = Image.new("RGBA", (w, h), BRAND_CARBON)  # #0A0B0E Studio Carbon
 
+    # Optional photorealistic arena jump-shot blend on the right half
+    arena_jpg = OUT_ASSETS / "media" / "arena-jumpshot.jpg"
+    if arena_jpg.is_file():
+        photo = Image.open(arena_jpg).convert("RGBA")
+        # Crop/fit nicely into the right 68% of the card
+        ph_w, ph_h = int(w * 0.72), h
+        pw, ph = photo.size
+        target_ratio = ph_w / ph_h
+        cur_ratio = pw / ph
+        if cur_ratio > target_ratio:
+            crop_w = int(ph * target_ratio)
+            offset_x = int((pw - crop_w) * 0.48)
+            photo = photo.crop((offset_x, 0, offset_x + crop_w, ph))
+        else:
+            crop_h = int(pw / target_ratio)
+            offset_y = int((ph - crop_h) * 0.35)
+            photo = photo.crop((0, offset_y, pw, offset_y + crop_h))
+        photo = photo.resize((ph_w, ph_h), resample=Image.Resampling.LANCZOS)
+
+        # Horizontal alpha fade: solid carbon left -> 62% vivid dramatic action right
+        mask = Image.new("L", (ph_w, ph_h), 0)
+        md = ImageDraw.Draw(mask)
+        fade_end = int(ph_w * 0.56)
+        for x in range(ph_w):
+            if x <= fade_end:
+                val = int(165 * (x / max(1, fade_end)) ** 1.65)
+            else:
+                val = 165
+            md.line([(x, 0), (x, ph_h)], fill=val)
+        photo.putalpha(mask)
+        img.alpha_composite(photo, dest=(w - ph_w, 0))
+
     # Restrained Broadcast studio lighting (subtle Vermilion left accent + Gold right court halo)
     glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
@@ -424,11 +456,7 @@ def generate_og_image(dst: Path) -> None:
     )
     gd.ellipse(
         [680 * scale, 10 * scale, 1340 * scale, 660 * scale],
-        fill=(212, 163, 89, 26),
-    )
-    gd.ellipse(
-        [340 * scale, 260 * scale, 980 * scale, 780 * scale],
-        fill=(20, 23, 30, 140),
+        fill=(212, 163, 89, 20),
     )
     glow = glow.filter(ImageFilter.GaussianBlur(radius=95 * scale))
     img.alpha_composite(glow)

@@ -1181,13 +1181,344 @@
   }
 
   /* =========================================================================
-   * 3. BEFORE / AFTER TACTICAL VISION CANVAS
-   *    (#visionBeforeCanvas raw hall perspective & #visionAfterCanvas calibrated)
+   * 3. REAL-PHOTO BEFORE / AFTER TACTICAL VISION CANVAS
+   *    Uses ./assets/media/tribune-match.{webp,jpg} with live-aligned DAVID
+   *    4-point homography grid, tracking ellipses, pass arrow, shot arc & 3x3
+   *    goal matrix (gracefully falls back to synthetic court if photo missing).
    * ========================================================================= */
   var visionCanvases = {
     before: null,
-    after: null
+    after: null,
+    img: null,
+    imgReady: false,
+    imgFailed: false,
+    rafId: null,
+    visible: true,
+    phase: 0,
+    lastTs: 0
   };
+
+  function drawCoverImage(ctx, img, w, h) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return { ox: 0, oy: 0, dw: w, dh: h };
+    var ir = iw / ih;
+    var cr = w / h;
+    var dw = w;
+    var dh = h;
+    var ox = 0;
+    var oy = 0;
+    if (ir > cr) {
+      dh = h;
+      dw = h * ir;
+      ox = (w - dw) * 0.5;
+    } else {
+      dw = w;
+      dh = w / ir;
+      oy = (h - dh) * 0.5;
+    }
+    ctx.drawImage(img, ox, oy, dw, dh);
+    return { ox: ox, oy: oy, dw: dw, dh: dh };
+  }
+
+  function mapNorm(fit, nx, ny) {
+    return { x: fit.ox + nx * fit.dw, y: fit.oy + ny * fit.dh };
+  }
+
+  function drawVisionPhotoScene(canvas, calibrated, animT) {
+    if (!canvas || !canvas.getContext) return;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(280, Math.round(rect.width));
+    var h = Math.max(180, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var fit = drawCoverImage(ctx, visionCanvases.img, w, h);
+    var copy = getCopy();
+    var p = mapNorm;
+
+    if (!calibrated) {
+      // Raw uncalibrated tribune footage look (zero tactical UI)
+      ctx.fillStyle = "rgba(10, 12, 16, 0.16)";
+      ctx.fillRect(0, 0, w, h);
+      var rVig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
+      rVig.addColorStop(0, "rgba(0,0,0,0)");
+      rVig.addColorStop(1, "rgba(0,0,0,0.40)");
+      ctx.fillStyle = rVig;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+
+    // Broadcast color grade tint over the calibrated half
+    ctx.fillStyle = "rgba(6, 14, 28, 0.24)";
+    ctx.fillRect(0, 0, w, h);
+
+    // 4-Point perspective court boundary (aligned to real tribune-match photo)
+    var p1 = p(fit, 0.135, 0.398);
+    var p2 = p(fit, 0.842, 0.448);
+    var p3 = p(fit, 0.865, 0.868);
+    var p4 = p(fit, 0.045, 0.728);
+
+    function bilerpQuad(u, v) {
+      var topX = lerp(p1.x, p2.x, u);
+      var topY = lerp(p1.y, p2.y, u);
+      var botX = lerp(p4.x, p3.x, u);
+      var botY = lerp(p4.y, p3.y, u);
+      return { x: lerp(topX, botX, v), y: lerp(topY, botY, v) };
+    }
+
+    // Subtle homography grid inside the real court
+    ctx.save();
+    ctx.strokeStyle = "rgba(212, 163, 89, 0.34)";
+    ctx.lineWidth = 1;
+    for (var gi = 1; gi <= 5; gi += 1) {
+      var gu = gi / 6;
+      var g0 = bilerpQuad(gu, 0);
+      var g1 = bilerpQuad(gu, 1);
+      ctx.beginPath();
+      ctx.moveTo(g0.x, g0.y);
+      ctx.lineTo(g1.x, g1.y);
+      ctx.stroke();
+    }
+    for (var gj = 1; gj <= 3; gj += 1) {
+      var gv = gj / 4;
+      var h0 = bilerpQuad(0, gv);
+      var h1 = bilerpQuad(1, gv);
+      ctx.beginPath();
+      ctx.moveTo(h0.x, h0.y);
+      ctx.lineTo(h1.x, h1.y);
+      ctx.stroke();
+    }
+    // Crisp outer boundary
+    ctx.strokeStyle = "rgba(212, 163, 89, 0.88)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y);
+    ctx.lineTo(p4.x, p4.y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Real player tracking ellipses (exact foot positions in tribune-match)
+    var lang = getLang();
+    var lblAtk = lang === "pt-PT"
+      ? ["LE", "CE", "LD", "PV"]
+      : lang === "pt-BR"
+        ? ["AE", "AC", "AD", "PV"]
+        : lang === "en"
+          ? ["LB", "CB", "RB", "PV"]
+          : ["RL", "RM", "RR", "KM"];
+    var lblGk = lang === "pt-PT" ? "GR" : lang === "pt-BR" ? "GOL" : lang === "en" ? "GK" : "TW";
+
+    var trackers = [
+      { pt: p(fit, 0.246, 0.678), label: lblAtk[0], color: PALETTE.white, rx: 19, ry: 7 },
+      { pt: p(fit, 0.308, 0.580), label: lblAtk[1], color: PALETTE.white, rx: 17, ry: 6.5 },
+      { pt: p(fit, 0.378, 0.570), label: lblAtk[2], color: PALETTE.vermilion, rx: 19, ry: 7, key: true },
+      { pt: p(fit, 0.464, 0.625), label: lblAtk[3], color: PALETTE.white, rx: 17, ry: 6.5 },
+      { pt: p(fit, 0.770, 0.635), label: lblGk, color: PALETTE.gold, rx: 22, ry: 8, gk: true }
+    ];
+
+    var pulse = 1 + 0.14 * Math.sin(animT * Math.PI * 2);
+
+    trackers.forEach(function (tr) {
+      var scaleW = fit.dw / 1200;
+      var rx = tr.rx * scaleW * (tr.key ? pulse : 1);
+      var ry = tr.ry * scaleW * (tr.key ? pulse : 1);
+      ctx.save();
+      ctx.strokeStyle = tr.color;
+      ctx.lineWidth = tr.key || tr.gk ? 2.4 : 1.7;
+      ctx.beginPath();
+      ctx.ellipse(tr.pt.x, tr.pt.y, Math.max(8, rx), Math.max(3, ry), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Subtle inner spotlight wash for shooter & GK
+      if (tr.key || tr.gk) {
+        ctx.fillStyle = tr.gk ? "rgba(212, 163, 89, 0.20)" : "rgba(255, 68, 25, 0.22)";
+        ctx.fill();
+      }
+
+      // Crisp micro label pill
+      var ly = tr.pt.y + Math.max(8, ry) + 9;
+      ctx.fillStyle = tr.gk ? PALETTE.gold : tr.key ? PALETTE.vermilion : "rgba(10,11,14,0.88)";
+      drawRoundedRectPath(ctx, tr.pt.x - 16, ly - 8, 32, 15, 2);
+      ctx.fill();
+      ctx.fillStyle = tr.gk || tr.key ? "#0A0B0E" : PALETTE.white;
+      ctx.font = "800 8.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tr.label, tr.pt.x, ly - 0.5);
+      ctx.restore();
+    });
+
+    // Pass vector RL/RM -> RR (dashed gold)
+    var passA = p(fit, 0.308, 0.515);
+    var passB = p(fit, 0.376, 0.505);
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(passA.x, passA.y);
+    ctx.lineTo(passB.x, passB.y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Animated Vermilion shot trajectory soaring over the real 6:0 wall into upper corner
+    var s0 = p(fit, 0.382, 0.495);
+    var sCtrl = p(fit, 0.625, 0.355);
+    var s1 = p(fit, 0.885, 0.468);
+    var arcDrawU = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(animT * Math.PI * 2));
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 68, 25, 0.26)";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(s0.x, s0.y);
+    ctx.quadraticCurveTo(sCtrl.x, sCtrl.y, s1.x, s1.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = PALETTE.vermilion;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    var steps = 28;
+    var maxI = Math.max(2, Math.round(steps * arcDrawU));
+    for (var i = 0; i <= maxI; i += 1) {
+      var u = i / steps;
+      var qx = (1 - u) * (1 - u) * s0.x + 2 * (1 - u) * u * sCtrl.x + u * u * s1.x;
+      var qy = (1 - u) * (1 - u) * s0.y + 2 * (1 - u) * u * sCtrl.y + u * u * s1.y;
+      if (i === 0) ctx.moveTo(qx, qy);
+      else ctx.lineTo(qx, qy);
+    }
+    ctx.stroke();
+
+    // Moving glowing ball marker along arc
+    var bu = arcDrawU;
+    var bxPt = (1 - bu) * (1 - bu) * s0.x + 2 * (1 - bu) * bu * sCtrl.x + bu * bu * s1.x;
+    var byPt = (1 - bu) * (1 - bu) * s0.y + 2 * (1 - bu) * bu * sCtrl.y + bu * bu * s1.y;
+    ctx.fillStyle = "#FFF5E4";
+    ctx.strokeStyle = PALETTE.vermilion;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(bxPt, byPt, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Goal corner impact reticle
+    ctx.strokeStyle = PALETTE.vermilion;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(s1.x, s1.y, 7 + 4 * (0.5 + 0.5 * Math.sin(animT * Math.PI * 4)), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Real goal mouth 3x3 overlay frame
+    var gTL = p(fit, 0.858, 0.422);
+    var gTR = p(fit, 0.916, 0.428);
+    var gBL = p(fit, 0.860, 0.585);
+    var gBR = p(fit, 0.920, 0.600);
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.60)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(gTL.x, gTL.y);
+    ctx.lineTo(gTR.x, gTR.y);
+    ctx.lineTo(gBR.x, gBR.y);
+    ctx.lineTo(gBL.x, gBL.y);
+    ctx.closePath();
+    ctx.stroke();
+    // Highlight struck top-right cell
+    ctx.fillStyle = "rgba(255, 68, 25, 0.48)";
+    ctx.beginPath();
+    ctx.moveTo(lerp(gTL.x, gTR.x, 0.35), lerp(gTL.y, gTR.y, 0.35));
+    ctx.lineTo(gTR.x, gTR.y);
+    ctx.lineTo(lerp(gTR.x, gBR.x, 0.36), lerp(gTR.y, gBR.y, 0.36));
+    ctx.lineTo(lerp(lerp(gTL.x, gTR.x, 0.35), lerp(gBL.x, gBR.x, 0.35), 0.36), lerp(lerp(gTL.y, gTR.y, 0.35), lerp(gBL.y, gBR.y, 0.35), 0.36));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Gold 4-Point Calibration Pins (P1-P4)
+    [
+      { pt: p1, label: "P1" },
+      { pt: p2, label: "P2" },
+      { pt: p3, label: "P3" },
+      { pt: p4, label: "P4" }
+    ].forEach(function (pin) {
+      ctx.save();
+      ctx.fillStyle = PALETTE.gold;
+      ctx.strokeStyle = "#0A0B0E";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(pin.pt.x, pin.pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(10,11,14,0.90)";
+      drawRoundedRectPath(ctx, pin.pt.x + 7, pin.pt.y - 8, 22, 14, 2);
+      ctx.fill();
+      ctx.fillStyle = PALETTE.gold;
+      ctx.font = "800 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pin.label, pin.pt.x + 18, pin.pt.y - 1);
+      ctx.restore();
+    });
+
+    // Bottom-right compact Broadcast 3x3 Telemetry HUD
+    if (w >= 340) {
+      var bw = 178;
+      var bh = 62;
+      var bx = w - bw - 16;
+      var by = h - bh - 16;
+      ctx.save();
+      drawRoundedRectPath(ctx, bx, by, bw, bh, 4);
+      ctx.fillStyle = "rgba(10,11,14,0.88)";
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.gold;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Mini 3x3 goal grid
+      var mgx = bx + 10;
+      var mgy = by + 12;
+      var cell = 11;
+      for (var mr = 0; mr < 3; mr += 1) {
+        for (var mc = 0; mc < 3; mc += 1) {
+          ctx.fillStyle = (mr === 0 && mc === 2) ? PALETTE.vermilion : "rgba(247,247,245,0.14)";
+          ctx.fillRect(mgx + mc * (cell + 2), mgy + mr * (cell + 2), cell, cell);
+        }
+      }
+
+      ctx.fillStyle = PALETTE.gold;
+      ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(copy.calibratedTag, bx + 58, by + 10);
+
+      ctx.fillStyle = PALETTE.white;
+      ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText("108 km/h · xG 0.68", bx + 58, by + 25);
+
+      ctx.fillStyle = "rgba(247,247,245,0.68)";
+      ctx.font = "600 8.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText(copy.errLabel + " < 0.14 m", bx + 58, by + 44);
+      ctx.restore();
+    }
+  }
+
+  // Fallback synthetic tilted court (used only if tribune-match photo hasn't loaded yet)
+  var visionCanvasesLegacyFallback = null;
 
   // Tilted elevated balcony homography mapping normalized court coords:
   // u: 0 (left sideline) -> 1 (right sideline)
@@ -1642,8 +1973,35 @@
   }
 
   function redrawVisionCanvases() {
+    if (visionCanvases.imgReady && visionCanvases.img) {
+      if (visionCanvases.before) drawVisionPhotoScene(visionCanvases.before, false, visionCanvases.phase);
+      if (visionCanvases.after) drawVisionPhotoScene(visionCanvases.after, true, visionCanvases.phase);
+      return;
+    }
     if (visionCanvases.before) renderVisionScene(visionCanvases.before, false);
     if (visionCanvases.after) renderVisionScene(visionCanvases.after, true);
+  }
+
+  function animateVision(ts) {
+    if (!visionCanvases.visible || document.hidden || !visionCanvases.imgReady) {
+      visionCanvases.rafId = null;
+      return;
+    }
+    if (!visionCanvases.lastTs) visionCanvases.lastTs = ts;
+    var dt = Math.min((ts - visionCanvases.lastTs) / 1000, 0.05);
+    visionCanvases.lastTs = ts;
+    visionCanvases.phase = (visionCanvases.phase + dt * 0.42) % 1;
+    if (visionCanvases.after) {
+      drawVisionPhotoScene(visionCanvases.after, true, visionCanvases.phase);
+    }
+    visionCanvases.rafId = window.requestAnimationFrame(animateVision);
+  }
+
+  function ensureVisionLoop() {
+    if (prefersReducedMotion() || !visionCanvases.imgReady || !visionCanvases.visible || document.hidden) return;
+    if (visionCanvases.rafId !== null) return;
+    visionCanvases.lastTs = 0;
+    visionCanvases.rafId = window.requestAnimationFrame(animateVision);
   }
 
   function initVisionCanvases() {
@@ -1652,6 +2010,38 @@
     if (!visionCanvases.before && !visionCanvases.after) return;
 
     redrawVisionCanvases();
+
+    // Load real photorealistic tribune photograph (WebP first, JPG fallback)
+    var img = new Image();
+    img.decoding = "async";
+    img.onload = function () {
+      visionCanvases.img = img;
+      visionCanvases.imgReady = true;
+      redrawVisionCanvases();
+      ensureVisionLoop();
+    };
+    img.onerror = function () {
+      if (!visionCanvases.imgFailed) {
+        visionCanvases.imgFailed = true;
+        img.src = "./assets/media/tribune-match.jpg";
+      }
+    };
+    img.src = "./assets/media/tribune-match.webp";
+
+    if (typeof IntersectionObserver !== "undefined") {
+      var target = visionCanvases.after || visionCanvases.before;
+      var vio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          visionCanvases.visible = entry.isIntersecting;
+          if (entry.isIntersecting) ensureVisionLoop();
+        });
+      }, { threshold: 0.05 });
+      vio.observe(target);
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) ensureVisionLoop();
+    });
 
     if (typeof ResizeObserver !== "undefined") {
       var vro = new ResizeObserver(function () {

@@ -72,7 +72,7 @@
     <!-- 1. Full-Bleed Cinema Hero -->
     <section class="cinema-hero">
       <div class="cinema-hero-media">
-        <video class="cinema-hero-video" data-cinema-bg autoplay muted loop playsinline preload="metadata">
+        <video class="cinema-hero-video" data-cinema-bg autoplay muted loop playsinline preload="metadata" poster="./assets/media/hero-arena-poster.webp">
           <source src="./assets/media/hero-arena.mp4" type="video/mp4">
         </video>
         <div class="cinema-hero-scrim" aria-hidden="true"></div>
@@ -244,12 +244,55 @@
       </div>
     </section>
 
-    <!-- 5. David vs. Goliath Editorial Story Band -->
-    <section class="section-sm">
+    <!-- 5. Photorealistic Handball Atmosphere Strip -->
+    <section aria-labelledby="atmosphere-heading" data-reveal>
+      <div class="container" style="padding-bottom: 26px;">
+        <span class="section-eyebrow" data-s18n="home.atmo_eyebrow">Echte Hallen-Atmosphäre</span>
+        <h2 id="atmosphere-heading" class="section-title" data-s18n="home.atmo_title">Gebaut für den Moment, in dem das Spiel kippt</h2>
+      </div>
+      <div class="atmosphere-grid">
+        <article class="atmosphere-card">
+          <img src="./assets/media/arena-jumpshot.webp" alt="Handball-Sprungwurf am 6-Meter-Kreis über einen Zweierblock" data-s18n-alt="home.atmo_1_alt" loading="lazy">
+          <div class="atmosphere-scrim" aria-hidden="true"></div>
+          <div class="atmosphere-body">
+            <span class="atmosphere-tag" data-s18n="home.atmo_1_tag">01 · Sprungwurf &amp; Angriff</span>
+            <h3 data-s18n="home.atmo_1_title">Jede Kreuzung &amp; jeder Abschluss im Griff</h3>
+            <p data-s18n="home.atmo_1_desc">Erkenne Laufwege, Sperren und Wurfentscheidungen schon beim ersten Durchlauf.</p>
+          </div>
+        </article>
+        <article class="atmosphere-card">
+          <img src="./assets/media/goalkeeper-save.webp" alt="Handball-Torwart in spektakulärer Parade im oberen Winkel" data-s18n-alt="home.atmo_2_alt" loading="lazy">
+          <div class="atmosphere-scrim" aria-hidden="true"></div>
+          <div class="atmosphere-body">
+            <span class="atmosphere-tag" data-s18n="home.atmo_2_tag">02 · Torwart &amp; 3×3-Wurfbild</span>
+            <h3 data-s18n="home.atmo_2_title">Paraden lesen, bevor der Gegner wirft</h3>
+            <p data-s18n="home.atmo_2_desc">Kompakte 3×3-Torzonen zeigen auf einen Blick, wohin jeder Werfer bevorzugt zielt.</p>
+          </div>
+        </article>
+        <article class="atmosphere-card">
+          <img src="./assets/media/sideline-phone.webp" alt="Co-Trainer am Spielfeldrand mit Smartphone beim Live-Tagging" data-s18n-alt="home.atmo_3_alt" loading="lazy">
+          <div class="atmosphere-scrim" aria-hidden="true"></div>
+          <div class="atmosphere-body">
+            <span class="atmosphere-tag" data-s18n="home.atmo_3_tag">03 · Seitenlinie &amp; Halbzeit</span>
+            <h3 data-s18n="home.atmo_3_title">Mit dem Daumen taggen, in der Pause liefern</h3>
+            <p data-s18n="home.atmo_3_desc">Live-Tagging direkt am Spielfeldrand und sofortige Heatmap auf dem Tablet in der Kabine.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. Full-Bleed Locker-Room Cinema Story Band -->
+    <section class="story-cinema-band" data-reveal>
+      <div class="story-bg-media">
+        <video class="story-bg-video" data-cinema-bg autoplay muted loop playsinline preload="metadata" poster="./assets/media/locker-room-poster.webp">
+          <source src="./assets/media/locker-room.mp4" type="video/mp4">
+        </video>
+        <div class="story-bg-scrim" aria-hidden="true"></div>
+      </div>
       <div class="container">
-        <div class="story-box">
+        <div class="story-cinema-content">
           <span class="badge badge-gold mb-2" data-s18n="home.story_badge">Die Idee hinter DAVID</span>
-          <h3 data-s18n="home.story_title">David gegen Goliath — Profi-Werkzeuge für die Halle von nebenan</h3>
+          <h2 data-s18n="home.story_title">David gegen Goliath — Profi-Werkzeuge für die Halle von nebenan</h2>
           <p data-s18n="home.story_text">Bundesliga-Clubs geben tausende Euro im Jahr für Videoanalyse-Abos und Kamerasysteme aus. Amateur- und Jugendvereine stehen mit Stativ, Handy-Video und viel Herzblut in der Halle. Genau für sie wurde DAVID gebaut: Kostenlose Profi-Videoanalyse ohne Abo, ohne Cloud-Zwang und ohne teure Grafikkarte.</p>
         </div>
       </div>

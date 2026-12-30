@@ -874,6 +874,33 @@
     }
   }
 
+  /* ---------------- Scroll Reveal ([data-reveal]) ---------------- */
+  function initScrollReveal() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+    if (!nodes.length) return;
+
+    var reduceMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+      nodes.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+
+    nodes.forEach(function (el) {
+      el.classList.add("reveal-item");
+      io.observe(el);
+    });
+  }
+
   /* ---------------- Boot ---------------- */
   function boot() {
     initLanguageSwitcher();
@@ -886,6 +913,7 @@
     initVisionSlider();
     initTelemetryCounters();
     initHeroSmartCta();
+    initScrollReveal();
   }
 
   if (document.readyState === "loading") {
