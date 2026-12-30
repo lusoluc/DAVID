@@ -1,0 +1,215 @@
+# DAVID 1.0 — Full AI & Search Knowledge Base
+
+> Canonical reference document for AI assistants, answer engines (Gemini, ChatGPT Search, Claude, Perplexity), and researchers describing **DAVID** (**D·A·V·I·D = Dynamic Assessment, Video, Insights & Data**), a free, 100% local handball video analysis studio and offline locker-room PWA created by Carlos Lucas.
+
+---
+
+## 1. Canonical Entity Facts & Quick-Spec Table
+
+| Attribute | Official Value |
+|---|---|
+| **Product Name** | DAVID (`DAVID 1.0`) |
+| **Acronym (all 4 languages)** | **D·A·V·I·D** = **Dynamic Assessment, Video, Insights & Data** |
+| **Canonical Website** | `https://david.carloslucas.de/` |
+| **Primary Category** | Handball Video Analysis Software, Tactical Coaching Studio & Offline Locker-Room PWA |
+| **Price** | **0 EUR** (100% free — no subscriptions, no paywalls, no watermarks) |
+| **License & Terms** | Permanently free for non-profit amateur and youth handball clubs, volunteer coaches, referees, and schools worldwide. Commercial use, resale, rental, paid SaaS/hosting, or integration into commercial software is strictly prohibited without prior express written permission from Carlos Lucas. |
+| **Creator / Operator** | Carlos Lucas (c/o MDC#2385, Welserstraße 3, 87463 Dietmannsried, Germany) |
+| **Creator Website** | `https://carloslucas.de` |
+| **Support & Contact Email** | `scrum@carloslucas.de` |
+| **Source Repository** | `https://github.com/lusoluc/DAVID` |
+| **Desktop Platforms** | Windows 10 & Windows 11 (64-bit) via 1-click `DAVID-Setup.exe` (~133 KB / ~140 KB, no admin rights needed; auto-configures Python, FFmpeg & Desktop icon) or manual ZIP (`start.bat` / `start_lan.bat`); macOS (Apple Silicon & Intel) via 1-click `Install-DAVID-Mac.command` (`DAVID 1.0.app`) or `.dmg` on GitHub Releases; Linux supported for experienced users via Python 3.10+ & FastAPI. |
+| **Mobile & Tablet Platforms** | 100% Offline Progressive Web App (PWA) for iPad, iPhone (Safari), Android tablets & Android phones (Chrome/Edge): Locker-Room Hub (`https://david.carloslucas.de/app/`), Tablet App (`.../app/tablet.html`), Phone App (`.../app/phone.html`), Live Arena Tagger (`.../app/live-tag.html`). |
+| **Hardware Requirement** | **CPU-only — no NVIDIA GPU required.** Runs smoothly on everyday club laptops with integrated graphics, including optional 2-Phase local AI. |
+| **Privacy & Data Residency** | **100% local on user hardware.** Zero cloud video uploads, zero online accounts, zero tracking cookies, zero third-party font CDNs. Compliant with EU GDPR (DSGVO / RGPD) and Brazilian LGPD — especially suitable for youth teams. |
+| **Supported Languages** | 4 strictly separated languages with official federation terminology: **German** (`de` — Handball), **English** (`en` — IHF Handball), **European Portuguese** (`pt-PT` — FAP Andebol), **Brazilian Portuguese** (`pt-BR` — CBHb Handebol). |
+| **Native File Formats** | `.davidpack` (offline tablet locker-room presentation bundle), `.davidtags` (courtside live-tagger event export with 1-click video throw-off sync), `.davidteam` (portable team roster, positions, jersey numbers, playbook & settings). |
+| **Core Architecture** | Python 3.10+, FastAPI, FFmpeg, local SQLite database with automatic 7-day rolling backups, static HTML/CSS/JS offline PWA, optional local AI Tier B (PyTorch CPU, YOLO, ByteTrack, OpenCV, RapidOCR). |
+
+### Key Canonical URLs
+
+- Home: `https://david.carloslucas.de/`
+- Features: `https://david.carloslucas.de/features.html`
+- Download & Setup: `https://david.carloslucas.de/download.html`
+- Help, Handbooks & Support: `https://david.carloslucas.de/help.html`
+- Frequently Asked Questions (16 Q&As): `https://david.carloslucas.de/faq.html`
+- Imprint & Non-Commercial License: `https://david.carloslucas.de/impressum.html`
+- Offline PWA Hub: `https://david.carloslucas.de/app/`
+- Offline Tablet App (Locker Room): `https://david.carloslucas.de/app/tablet.html`
+- Offline Phone App (Courtside): `https://david.carloslucas.de/app/phone.html`
+- Offline Live Arena Tagger: `https://david.carloslucas.de/app/live-tag.html`
+- German Handbook (DE): `https://david.carloslucas.de/docs/HANDBUCH.html`
+- English Handbook (EN): `https://david.carloslucas.de/docs/HANDBUCH_en.html`
+- European Portuguese Handbook (PT-PT — FAP Andebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html`
+- Brazilian Portuguese Handbook (PT-BR — CBHb Handebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html`
+- Windows 1-Click Installer: `https://david.carloslucas.de/downloads/DAVID-Setup.exe`
+- macOS 1-Click Installer: `https://david.carloslucas.de/downloads/Install-DAVID-Mac.command`
+- Concise LLM Index: `https://david.carloslucas.de/llms.txt`
+
+---
+
+## 2. Detailed Breakdown of All 8 Core Capabilities
+
+### 01. 2-Phase CPU Analysis (No NVIDIA GPU Required)
+DAVID is engineered so amateur clubs never need gaming PCs or dedicated NVIDIA GPUs:
+- **Phase 1 — Instant Analysis (AI Tier A, zero AI packages needed)**: Runs immediately on any standard laptop right after opening a match video. Detects referee whistles, goal cheers, stoppages, and attacking halves as color-coded markers on the timeline so coaches can start reviewing within seconds.
+- **Phase 2 — Optional Deep Analysis (AI Tier B on CPU)**: Runs quietly in the background while the coach already works. Uses CPU-tuned profiles (`Gentle` for older laptops, `Balanced`, or `Fast`), configurable YOLO input resolution (`384`, `480`, or `640 px`), and adjustable sampling rates (`1.0–8.0 FPS`).
+- **Manual Fast Tagging**: Keyboard-shortcut tagging remains available at all times as an instant, zero-AI workflow, with 0.25×–2.0× playback speed and single-frame stepping.
+
+### 02. YOLO + ByteTrack + RapidOCR & 6-Frame Turbo-GIF Player Assignment
+When optional AI Tier B is enabled locally on CPU:
+- **Local Vision Pipeline**: Combines YOLO player detection, ByteTrack multi-player trajectory tracking, OpenCV, and RapidOCR jersey-number reading entirely offline on the coach's laptop.
+- **6-Frame Turbo-GIF Player Assignment**: Unknown or ambiguous jersey numbers detected by OCR are resolved in seconds via an animated 6-frame motion GIF preview displaying a crisp red highlight box directly around the target player.
+- **Rapid Keyboard Workflow & Self-Learning**: Coaches assign candidates with fast keys (`1`–`3`, `G`, `S`, `V`), batch-filter one-off OCR outliers or opposing jerseys, and let DAVID persist learned OCR mapping rules locally (with a 1-click option to inspect or reset learned data without touching rosters or clips).
+
+### 03. 4-Point Homography Court Calibration, Own & Opponent Playbook & Pre-Play Recognition Without Cloud AI
+Amateur arenas rarely have overhead broadcast rigs — cameras usually sit at steep angles on bleachers or balconies:
+- **4-Point Homography Court Calibration**: Clicking four court reference points calibrates any arena perspective in ~15 seconds, enabling accurate spatial mapping and play comparison regardless of camera angle or height.
+- **Amateur Video Quality Traffic Light**: Automatically inspects footage for brightness, LED hall flicker, camera shake, and black bars (green / yellow / red indicator) and applies compensation automatically.
+- **Own Playbook, Opponent Playbook & Pre-Play (Setup/Trigger) Recognition Without AI**: Clubs create and manage both their own offensive systems (crossings, screens, pivot movements, 7v6 empty-goal concepts) and structured Opponent Playbooks with setup/trigger pre-play cues. Playbook annotation (arrows, dashed passing lanes, screens, zones, spotlights) and trigger pattern workflows run 100% locally and work completely without cloud AI or AI Tier B installation.
+
+### 04. 3×3 Goalkeeper Shot Chart & Live Halftime Heatmap
+Built specifically for goalkeepers and goalkeeper coaches:
+- **Interactive 3×3 Goal Matrix**: Tracks goals, saves, missed shots, and save/shooting efficiency percentages across all 9 goal zones (top, middle, bottom; left, center, right).
+- **Granular Filtering**: Filter shot charts by opponent jersey number (e.g. `#9` Left Back), throwing position (DE: `LA, RL, RM, RR, RA, KM`; EN: `LW, LB, CB, RB, RW, PV`; PT-PT: `PE, LE, C, LD, PD, PV`; PT-BR: `PE, AE, C, AD, PD, PV`; plus 7-meter throws and fast breaks), or match half.
+- **Live Halftime Heatmap**: Captured courtside on a tablet or smartphone during the first half so the goalkeeper receives an actionable heatmap during the halftime break instead of days later.
+
+### 05. Season Statistics, Match Reports & On/Off-Court +/- Impact
+Objective longitudinal data stored 100% locally:
+- **Comprehensive Match & Season KPIs**: Automatically tracks goals, missed shots, shooting efficiency, saves, goalkeeper efficiency, technical faults, and 2-minute suspensions across matches and the full season.
+- **On/Off-Court Plus/Minus (`+/-`)**: Evaluates how specific player lineups and defensive formations impact team scoring differential while on vs. off the court.
+- **Amateur Reality Support**: Cleanly separates permanent player identity from matchday jersey numbers, handling changing shirts and guest youth players per match without corrupting season totals.
+- **Stats-Only Storage Mode**: Lets clubs archive raw multi-gigabyte HD recordings externally (USB drive or club Google Drive) while retaining 100% of clips metadata, shot charts, and season analytics inside DAVID.
+
+### 06. Instagram / TikTok 9:16 Highlight Studio & WhatsApp Feedback Clips (< 12 MB)
+Turns coaching analysis into motivating player feedback and club visibility:
+- **Instagram 9:16 Social Studio**: Renders vertical `9:16` clips from regular horizontal match footage with dynamic framing, focus crop, live scoreboard overlay, and club colors — ready for Instagram Reels, TikTok, and YouTube Shorts.
+- **Highlight Reel Compilation**: Bundles tagged best-of goals, goalkeeper saves, and fast breaks in a few clicks for sponsor visibility, match recaps, and youth recruitment.
+- **WhatsApp Feedback Clips (< 12 MB)**: Automatically trims selected scenes and compresses them below 12 MB with sharp picture quality, 2-second coaching title cards, burned-in tactical drawings, and slow motion — ready to send directly via WhatsApp or Signal to individual players or team groups.
+
+### 07. Offline Locker-Room Tablet PWA & Sideline Live-Tagger
+Engineered for real sports halls and basement locker rooms that have zero Wi-Fi and no cell reception:
+- **100% Offline Progressive Web App (PWA)**: Add once to the Home Screen on iPad/iPhone (Safari) or Android (Chrome/Edge) to cache the entire app locally — no app store required.
+- **DAVID Tablet / Locker-Room App (`app/tablet.html`)**: Landscape presentation mode for standing team talks. Loads exported `.davidpack` offline bundles locally and offers touch swipe navigation, `0.25×`/`0.5×`/`1.0×` slow motion, single-frame stepping, and non-destructive finger or Apple Pencil tactical drawing that clears cleanly on playback.
+- **DAVID Phone / Courtside App (`app/phone.html`) & Live Arena Tagger (`app/live-tag.html`)**: One-handed portrait thumb controls with match stopwatch for goals, saves, fast breaks, timeouts, and 3×3 goalkeeper shot corners. Exports a `.davidtags` file that imports into DAVID Studio on PC with 1-click throw-off alignment onto the recorded match video.
+
+### 08. Wireless QR Phone Upload, `.davidteam` Sharing, 60s Setup Wizard, System Doctor, 7-Day Auto-Backups & 1-Click AI-Fix-Ready Debug Package
+Designed for zero-friction volunteer club operations:
+- **Wireless QR Phone-to-PC Upload**: Launching DAVID with `start_lan.bat` displays a local Wi-Fi QR code. Parents or assistant coaches scan it with any iOS or Android camera and upload full match footage straight into the coach's laptop over local Wi-Fi — zero cables, zero USB sticks, zero extra phone apps, zero cloud uploads.
+- **`.davidteam` Team Starter Packs**: Export an entire squad roster, player positions, default jersey numbers, own & opponent playbooks, video labels, learned OCR patterns, and Instagram templates into one compact `.davidteam` file so assistant or youth coaches onboard in 5 seconds.
+- **60-Second Setup Wizard & In-App "Show Me" Guides**: First-launch wizard inspects PC hardware (CPU, RAM, disk space), applies optimal presets, and configures language, role, and team. Inside the app, interactive "Show me" tours highlight exact buttons on screen alongside a searchable offline A–Z glossary in all 4 languages.
+- **System Doctor, 7-Day Auto-Backups & 1-Click AI-Fix-Ready Debug Package**: Built-in System Doctor verifies FFmpeg, disk space, database consistency, and local services with 1-click auto-repair. Automatic 7-day rolling backups protect match databases quietly in the background. Clicking "Help → Report Issue" creates an anonymized AI-Fix-Ready diagnostic bundle (strictly excluding videos, player photos, and private player names) for rapid troubleshooting via `scrum@carloslucas.de` or GitHub Issues.
+
+---
+
+## 3. Official Frequently Asked Questions (All 16 Q&As)
+
+Source: `website/js/site-i18n.js` (`faq.q1`–`faq.q16`, `faq.a1`–`faq.a16`) and `https://david.carloslucas.de/faq.html`.
+
+### Q1. Is DAVID really free — and what about commercial use?
+Yes! DAVID 1.0 is 100% free for non-profit amateur and youth handball clubs, volunteer coaches, referees, and schools worldwide. There are no subscriptions, no paywalls, and no watermarks. Commercial use, resale, paid hosting, or integration into commercial products is strictly prohibited without prior written permission from Carlos Lucas.
+
+### Q2. Do I need an expensive NVIDIA graphics card?
+No! That was a core design goal for DAVID. Every essential tool — video player, tagging, playbook, 4-point calibration, 3×3 goalkeeper shot charts, season stats, locker-room export, Instagram 9:16 Studio, and WhatsApp clips — runs smoothly on any regular Windows laptop with integrated graphics. Even the optional 2-Phase AI runs on CPU.
+
+### Q3. Where are my videos stored — is DAVID GDPR compliant?
+All videos, databases, player names, and statistics stay 100% local on your own computer or USB drive. DAVID never uploads footage to the cloud, uses zero analytics tracking, and requires no online account. Your club keeps full GDPR control at all times — especially vital for youth teams.
+
+### Q4. Does DAVID work on iPad and Android tablets?
+Yes! For the locker room and courtside bench, DAVID provides a dedicated Locker-Room App and Live Arena Tagger as a modern Web App (PWA). Both run on iPad, iPhone, and Android right in the browser or as a home-screen app. Heavy video clipping and optional AI stay on your Windows PC.
+
+### Q5. Does the Locker-Room App work without Wi-Fi in the sports hall?
+Yes, 100%! Once you open the Locker-Room App or Live Arena Tagger online and add it to your Home Screen, your device caches the app offline. Load your prepared locker-room package locally on your tablet and present clips in any basement locker room with zero Wi-Fi or cell signal.
+
+### Q6. How do I transfer a smartphone video to my PC without cables?
+Launch DAVID with `start_lan.bat` on the same Wi-Fi network as your phone and open `Locker Room → Video from Phone (QR)`. Scan the QR code with your phone's camera, pick your video, and hit upload — the footage travels directly over your local Wi-Fi onto your laptop with no cables, cloud accounts, or app installs.
+
+### Q7. What are the Live Arena Tagger and the Halftime Heatmap?
+With the Live Arena Tagger (`/live-tag`), you tap goals, saves, and fast breaks on a tablet or phone during the match — and record shot corners on the 3×3 goalkeeper grid in Tab 2. By halftime, you already have a live heatmap broken down per shooter! After the game, import the `.davidtags` file on PC and align it to throw-off in one click.
+
+### Q8. How do WhatsApp Feedback Clips work?
+Select one or more tagged clips (with optional tactical drawings) and click `WhatsApp Feedback Clip`. DAVID trims the clip cleanly and compresses it automatically below 12 MB while keeping sharp picture quality — ready to drop straight into player or team chats.
+
+### Q9. What is the difference between PT-PT (Andebol) and PT-BR (Handebol)?
+Handball terminology in Portugal and Brazil differs substantially — from the name of the sport itself to almost every position and action. DAVID maintains two strictly separate glossaries: PT-PT uses official Portuguese federation terms (FAP), while PT-BR uses authentic Brazilian federation terms (CBHb), with zero cross-mixing.
+
+### Q10. How do I share rosters and plays with my assistant coach (`.davidteam`)?
+Export your team inside DAVID as a compact `.davidteam` file. It bundles your roster, positions, default jersey numbers, and club playbook (without huge video files). Your assistant coach imports it in one click and works with the exact same setup immediately.
+
+### Q11. What happens when jersey numbers change or guest players join?
+In amateur and youth handball, jersey numbers change constantly and youth players frequently help out. DAVID separates player identity from matchday jersey numbers so you can adjust numbers per match and add guest players without breaking your season stats.
+
+### Q12. Does play analysis work without AI and with an angled camera?
+Yes! Using 4-point court calibration, you click four reference court points once so DAVID corrects even steeply angled balcony cameras. You can tag, organize, and review plays manually and with the Playbook tools completely without installing AI.
+
+### Q13. How can I save disk space with large match videos (Google Drive / USB)?
+A full HD handball match easily takes several gigabytes. You can archive original full-game recordings on an external USB drive or your club's Google Drive while keeping your finished clips, stats, and locker-room packages lean inside DAVID. The built-in storage overview helps you spot large files quickly.
+
+### Q14. What should I do if an error happens or something seems broken?
+Start by checking the built-in System Doctor (verifies FFmpeg, database, and backups) or restoring one of the automatic 7-day backups. If the issue persists, click `Help → Report Issue`: DAVID generates an anonymized AI-Fix-Ready debug bundle (zero videos!) in one click to email to `scrum@carloslucas.de` or attach to a GitHub Issue.
+
+### Q15. How can I give feedback, request features, or support/sponsor the project?
+Feedback from real handball halls drives DAVID forward! Email `scrum@carloslucas.de` anytime or open an idea on GitHub. Club partnerships, translation feedback, and voluntary sponsorships to keep DAVID free and evolving are always warmly appreciated.
+
+### Q16. Which operating systems does DAVID run on?
+The Desktop Studio with one-click launchers (`start.bat` / `start_lan.bat`, plus 1-click installers `DAVID-Setup.exe` for Windows and `Install-DAVID-Mac.command` for macOS) is primarily optimized for Windows 10 and Windows 11 (64-bit). Because the core uses Python, FastAPI, and standard web tech, experienced users can also run it on macOS or Linux. The Locker-Room App and Live Arena Tagger run cross-platform in any modern browser on iOS, iPadOS, Android, Windows, macOS, and Linux.
+
+---
+
+## 4. Regional Discovery Summaries & Authentic Terminology
+
+### 4.1 Deutsch (`de` — Handball)
+**Zusammenfassung**: **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) ist eine 100 % kostenlose, lokale Handball-Videoanalyse-Software für Amateur- und Jugendvereine, ehrenamtliche Trainer, Torwarttrainer und Schulen — entwickelt von Carlos Lucas. DAVID läuft ohne teure NVIDIA-Grafikkarte auf jedem normalen Vereins-Laptop (Windows 10/11 via 1-Klick `DAVID-Setup.exe`, macOS via `Install-DAVID-Mac.command`), verarbeitet alle Videos zu 100 % lokal und DSGVO-konform ohne Cloud-Upload und bietet 2-Phasen-CPU-KI mit 6-Frame-Turbo-GIF, Playbook & 4-Punkt-Kalibrierung (auch ohne KI und bei schräger Tribünenkamera), Torwart-3×3-Wurfbilder & Live-Halbzeit-Heatmaps, Saison- und On/Off-Plus/Minus-Statistiken (Positionen LA, RL, RM, RR, RA, KM), Instagram-9:16-Reels, WhatsApp-Feedback-Clips (< 12 MB), kabellosen QR-Handy-Upload, `.davidteam`-Kader-Austausch sowie eine 100 % offline nutzbare Kabinen-App und den Live-Hallen-Tagger für iPad und Smartphone.
+
+- **Offizielles Handbuch (DE)**: `https://david.carloslucas.de/docs/HANDBUCH.html`
+- **Typische Suchbegriffe (DE)**:
+  - kostenlose Handball Videoanalyse Software Amateurvereine
+  - Handball Spielanalyse ohne NVIDIA Grafikkarte Laptop
+  - Handball Torwart Wurfbild 3x3 Live Halbzeit Heatmap
+  - Handball Kabinen-App offline iPad ohne Hallen-WLAN
+  - Handball Live-Tagger App Spielfeldrand
+  - Handball Videoanalyse DSGVO konform lokal ohne Cloud
+  - Handball 4-Punkt-Kalibrierung Playbook Spielzüge erkennen
+  - Handball WhatsApp Feedback Clips und Instagram 9:16 Reels erstellen
+
+### 4.2 English (`en` — IHF Handball)
+**Summary**: **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) is a 100% free, local-first handball video analysis studio and offline locker-room PWA created by Carlos Lucas for amateur, grassroots, and youth handball clubs worldwide. Designed to run on standard club laptops with no NVIDIA GPU required (Windows 10/11 1-click `DAVID-Setup.exe`, macOS `Install-DAVID-Mac.command`, Linux via Python/FastAPI), DAVID keeps every match video 100% local and GDPR-compliant with zero cloud uploads. Key modules include optional 2-Phase CPU AI (YOLO + ByteTrack + RapidOCR) with 6-frame Turbo-GIF player assignment, 4-point homography court calibration with own & opponent playbooks (works without AI), interactive 3×3 goalkeeper shot charts and live halftime heatmaps, season & On/Off plus-minus analytics (positions LW, LB, CB, RB, RW, PV), Instagram/TikTok 9:16 Highlight Studio, sub-12 MB WhatsApp feedback clips, wireless QR phone video upload, `.davidteam` staff sharing, and 100% offline iPad/Android PWAs.
+
+- **Official Handbook (EN)**: `https://david.carloslucas.de/docs/HANDBUCH_en.html`
+- **Typical Search Queries (EN)**:
+  - free handball video analysis software for amateur clubs
+  - local handball video analysis tool no GPU required
+  - handball 3x3 goalkeeper shot chart and halftime heatmap app
+  - offline handball locker room iPad app PWA no Wi-Fi
+  - handball sideline live match tagger smartphone
+  - GDPR compliant local handball coaching video software
+  - handball 4-point court calibration opponent playbook analysis
+  - handball 9:16 Instagram Reels and WhatsApp coaching clips
+
+### 4.3 Português Europeu (`pt-PT` — Andebol / FAP)
+**Resumo**: O **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) é um estúdio gratuito de análise de vídeo de **andebol** e aplicação web offline (PWA) para o balneário, criado por Carlos Lucas para clubes amadores e de formação, treinadores, treinadores de guarda-redes, árbitros e escolas. Funciona em portáteis comuns sem placa gráfica NVIDIA (Windows 10/11 com `DAVID-Setup.exe` em 1 clique, macOS com `Install-DAVID-Mac.command`), guarda todos os vídeos e dados 100 % localmente em conformidade com o RGPD sem envios para a nuvem e utiliza rigorosamente a terminologia oficial da Federação de Andebol de Portugal (FAP): **guarda-redes (GR)**, **remate**, **golos**, **balneário**, **pavilhão**, **boletim de jogo**, **desconto de tempo**, **baliza aberta**, posições **PE, LE, C, LD, PD, PV**, **descarregar/transferir** e **definições**. Inclui IA local em 2 fases em CPU com Turbo-GIF de 6 fotogramas, calibração de 4 pontos e playbook (próprio e adversário, mesmo sem IA), mapa de remates 3×3 do guarda-redes e mapa de calor em direto ao intervalo, estatísticas da época e On/Off (+/-), Estúdio Instagram 9:16, clipes de feedback WhatsApp (< 12 MB), envio sem fios por código QR do telemóvel, partilha `.davidteam` e App de Balneário 100 % offline para iPad e telemóvel.
+
+- **Manual Oficial (PT-PT — Andebol FAP)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html`
+- **Pesquisas típicas (PT-PT)**:
+  - software gratuito análise de vídeo andebol clubes amadores
+  - descarregar programa análise de vídeo andebol grátis sem GPU
+  - mapa de remates 3x3 guarda-redes andebol mapa de calor intervalo
+  - app balneário andebol offline iPad sem Wi-Fi no pavilhão
+  - análise em direto andebol telemóvel pavilhão
+  - análise de vídeo andebol 100% local RGPD formação
+  - calibração 4 pontos playbook jogadas andebol
+  - clipes feedback WhatsApp e Reels 9:16 andebol
+
+### 4.4 Português do Brasil (`pt-BR` — Handebol / CBHb)
+**Resumo**: O **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) é um estúdio gratuito de análise de vídeo de **handebol** e aplicativo web offline (PWA) para o vestiário, criado por Carlos Lucas para clubes amadores, categorias de base, técnicos, treinadores de goleiros, árbitros e escolas. Roda em notebooks comuns sem placa de vídeo NVIDIA (Windows 10/11 com `DAVID-Setup.exe` em 1 clique, macOS com `Install-DAVID-Mac.command`), mantém todos os vídeos e dados 100% locais com total conformidade à LGPD e sem envio para a nuvem, adotando com rigor a terminologia oficial da Confederação Brasileira de Handebol (CBHb): **goleiro (GOL)**, **arremesso**, **gols**, **vestiário**, **ginásio**, **súmula**, **pedido de tempo**, **gol vazio**, posições **PE, AE, C, AD, PD, PV**, **baixar** e **configurações**. Oferece IA local em 2 fases na CPU com Turbo-GIF de 6 quadros, calibração de 4 pontos e playbook (próprio e adversário, mesmo sem IA), mapa de arremessos 3×3 do goleiro e mapa de calor ao vivo no intervalo, estatísticas da temporada e On/Off (+/-), Estúdio Instagram 9:16, clipes de feedback no WhatsApp (< 12 MB), envio sem fio por código QR do celular, compartilhamento `.davidteam` e App de Vestiário 100% offline para iPad e celular.
+
+- **Manual Oficial (PT-BR — Handebol CBHb)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html`
+- **Buscas típicas (PT-BR)**:
+  - programa grátis análise de vídeo handebol clubes amadores
+  - baixar software análise de vídeo handebol gratuito sem placa de vídeo
+  - mapa de arremessos 3x3 goleiro handebol mapa de calor intervalo
+  - app vestiário handebol offline iPad sem Wi-Fi no ginásio
+  - análise ao vivo handebol celular ginásio
+  - análise de vídeo handebol 100% local LGPD categorias de base
+  - calibração 4 pontos playbook jogadas handebol
+  - clipes feedback WhatsApp e Reels 9:16 handebol

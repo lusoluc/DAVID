@@ -16,7 +16,9 @@ Zero backend required, zero external CDNs, and ZERO user videos leave a device.
 """
 from __future__ import annotations
 
+import html
 import importlib.util
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -36,12 +38,116 @@ OUT_DOWNLOADS = WEBSITE / "downloads"
 CNAME_PATH = WEBSITE / "CNAME"
 
 SITE_DOMAIN = "david.carloslucas.de"
+SITE_URL = f"https://{SITE_DOMAIN}"
+SEO_LASTMOD = "2026-12-30"
+OG_IMAGE_URL = f"{SITE_URL}/assets/og-david.png"
+INDEXNOW_KEY_FILE = "7d4a9e2b5c1f8043a6e2d9c0b1f7483a.txt"
+PRESERVED_WEBSITE_FILES = (
+    "robots.txt",
+    "sitemap.xml",
+    "llms.txt",
+    "llms-full.txt",
+    "_headers",
+    INDEXNOW_KEY_FILE,
+)
 HANDBUCH_FILES = (
     ("HANDBUCH.html", "de"),
     ("HANDBUCH_en.html", "en"),
     ("HANDBUCH_pt-PT.html", "pt-PT"),
     ("HANDBUCH_pt-BR.html", "pt-BR"),
 )
+HANDBUCH_SEO = {
+    "de": {
+        "filename": "HANDBUCH.html",
+        "title": "DAVID 1.0 – Illustriertes Handbuch (Trainer, Torwart, Eltern & Ehrenamt)",
+        "headline": "DAVID 1.0 – Illustriertes Handbuch für Handball",
+        "description": (
+            "Offizielles Handbuch für DAVID (Dynamic Assessment, Video, Insights & Data): "
+            "100 % lokale Handball-Videoanalyse, Torwart 3×3, Taktik und Offline-Kabinen-App."
+        ),
+        "og_locale": "de_DE",
+        "image_alt": "DAVID — 100 % lokale Handball-Videoanalyse für Amateurvereine",
+        "about": "Handball-Videoanalyse",
+        "crumb_home": "Startseite",
+        "crumb_help": "Hilfe & Handbücher",
+        "crumb_doc": "Handbuch (Deutsch)",
+    },
+    "en": {
+        "filename": "HANDBUCH_en.html",
+        "title": "DAVID 1.0 – Illustrated Manual (Coaches, Goalkeepers, Parents & Volunteers)",
+        "headline": "DAVID 1.0 – Illustrated Handball Manual",
+        "description": (
+            "Official manual for DAVID (Dynamic Assessment, Video, Insights & Data): "
+            "100% local IHF handball video analysis, goalkeeper 3×3 shot maps, tactics and offline locker-room PWA."
+        ),
+        "og_locale": "en_US",
+        "image_alt": "DAVID — 100% local handball video analysis for amateur clubs",
+        "about": "IHF Handball video analysis",
+        "crumb_home": "Home",
+        "crumb_help": "Help & Manuals",
+        "crumb_doc": "Manual (English)",
+    },
+    "pt-PT": {
+        "filename": "HANDBUCH_pt-PT.html",
+        "title": "DAVID 1.0 – Manual Ilustrado de Andebol (Treinadores, Guarda-redes, Pais e Voluntários)",
+        "headline": "DAVID 1.0 – Manual Ilustrado de Andebol",
+        "description": (
+            "Manual oficial do DAVID (Dynamic Assessment, Video, Insights & Data): "
+            "análise de vídeo de andebol (FAP) 100 % local, guarda-redes 3×3, tática e app de balneário offline. Transferir grátis."
+        ),
+        "og_locale": "pt_PT",
+        "image_alt": "DAVID — Análise de vídeo de andebol 100 % local para clubes amadores",
+        "about": "Análise de vídeo de andebol (FAP)",
+        "crumb_home": "Início",
+        "crumb_help": "Ajuda e Manuais",
+        "crumb_doc": "Manual (Português)",
+    },
+    "pt-BR": {
+        "filename": "HANDBUCH_pt-BR.html",
+        "title": "DAVID 1.0 – Manual Ilustrado de Handebol (Técnicos, Goleiros, Pais e Voluntários)",
+        "headline": "DAVID 1.0 – Manual Ilustrado de Handebol",
+        "description": (
+            "Manual oficial do DAVID (Dynamic Assessment, Video, Insights & Data): "
+            "análise de vídeo de handebol (CBHb) 100 % local, goleiro 3×3, tática e app de vestiário offline. Baixar grátis."
+        ),
+        "og_locale": "pt_BR",
+        "image_alt": "DAVID — Análise de vídeo de handebol 100 % local para clubes amadores",
+        "about": "Análise de vídeo de handebol (CBHb)",
+        "crumb_home": "Início",
+        "crumb_help": "Ajuda e Manuais",
+        "crumb_doc": "Manual (Português do Brasil)",
+    },
+}
+PWA_SEO = {
+    "index.html": {
+        "canonical": f"{SITE_URL}/app/",
+        "description": (
+            "DAVID Kabine — 100 % lokale Offline-PWA für iPad und Android: "
+            ".davidpack-Pakete öffnen, Szenen im Spiel pausieren und ohne WLAN in der Kabine analysieren."
+        ),
+    },
+    "tablet.html": {
+        "canonical": f"{SITE_URL}/app/tablet.html",
+        "description": (
+            "DAVID Kabine (Tablet-Profil) — Offline-Videoanalyse und Taktikboard für iPad und Android-Tablets "
+            "im Handball-Vereinsalltag. 100 % lokal ohne Cloud."
+        ),
+    },
+    "phone.html": {
+        "canonical": f"{SITE_URL}/app/phone.html",
+        "description": (
+            "DAVID Halle (Smartphone-Profil) — Live-Hallen-Tagger und Torwart-3×3-Erfassung direkt von der "
+            "Seitenlinie, offline nutzbar und kostenlos für Amateurhandball."
+        ),
+    },
+    "live-tag.html": {
+        "canonical": f"{SITE_URL}/app/live-tag.html",
+        "description": (
+            "DAVID Live-Hallen-Tagger (Offline) — Spielzeit, Aktionen und Torwart-Würfe live am Spielfeldrand "
+            "markieren und später direkt in die Desktop-Analyse übernehmen."
+        ),
+    },
+}
 ICON_FILES = (
     "icon-192.png",
     "icon-512.png",
@@ -214,8 +320,26 @@ def reset_dir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
 
 
+def inject_pwa_seo(doc_html: str, filename: str) -> str:
+    """Inject canonical, robots, and description tags into synced website/app/*.html only."""
+    meta = PWA_SEO.get(filename)
+    if meta is None or "DAVID-PWA-SEO" in doc_html:
+        return doc_html
+    desc = html.escape(meta["description"], quote=True)
+    canonical = html.escape(meta["canonical"], quote=True)
+    seo_block = (
+        "  <!-- DAVID-PWA-SEO -->\n"
+        f'  <meta name="description" content="{desc}">\n'
+        '  <meta name="robots" content="index, follow">\n'
+        f'  <link rel="canonical" href="{canonical}">\n'
+    )
+    if "</head>" in doc_html:
+        return doc_html.replace("</head>", f"{seo_block}</head>", 1)
+    return doc_html
+
+
 def sync_pwa_to_app() -> int:
-    """Cleanly mirror pwa-static/ into website/app/."""
+    """Cleanly mirror pwa-static/ into website/app/ (never touching root SEO files or assets/media/)."""
     reset_dir(OUT_APP)
     count = 0
     for src in sorted(PWA_STATIC.rglob("*")):
@@ -225,9 +349,145 @@ def sync_pwa_to_app() -> int:
             dst.mkdir(parents=True, exist_ok=True)
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
+            if rel.parent == Path(".") and src.name in PWA_SEO:
+                raw = src.read_text(encoding="utf-8")
+                patched = inject_pwa_seo(raw, src.name)
+                dst.write_text(patched, encoding="utf-8", newline="\n")
+            else:
+                shutil.copy2(src, dst)
             count += 1
     return count
+
+
+def build_handbook_seo_head(lang: str) -> str:
+    """Build localized SEO meta tags, 4-way hreflang, OG/Twitter tags, and TechArticle JSON-LD."""
+    info = HANDBUCH_SEO[lang]
+    canonical = f"{SITE_URL}/docs/{info['filename']}"
+    title_esc = html.escape(info["title"], quote=True)
+    desc_esc = html.escape(info["description"], quote=True)
+    img_alt_esc = html.escape(info["image_alt"], quote=True)
+
+    lines = [
+        "  <!-- DAVID-DOCS-SEO -->",
+        f'  <meta name="description" content="{desc_esc}">',
+        '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">',
+        '  <meta name="author" content="Carlos Lucas">',
+        f'  <link rel="canonical" href="{canonical}">',
+    ]
+    for alt_file, alt_lang in HANDBUCH_FILES:
+        lines.append(
+            f'  <link rel="alternate" hreflang="{alt_lang}" href="{SITE_URL}/docs/{alt_file}">'
+        )
+    lines.append(
+        f'  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/docs/HANDBUCH_en.html">'
+    )
+    lines.extend([
+        '  <meta property="og:type" content="article">',
+        '  <meta property="og:site_name" content="DAVID">',
+        f'  <meta property="og:title" content="{title_esc}">',
+        f'  <meta property="og:description" content="{desc_esc}">',
+        f'  <meta property="og:url" content="{canonical}">',
+        f'  <meta property="og:locale" content="{info["og_locale"]}">',
+    ])
+    for _, alt_lang in HANDBUCH_FILES:
+        if alt_lang != lang:
+            lines.append(
+                f'  <meta property="og:locale:alternate" content="{HANDBUCH_SEO[alt_lang]["og_locale"]}">'
+            )
+    lines.extend([
+        f'  <meta property="og:image" content="{OG_IMAGE_URL}">',
+        '  <meta property="og:image:width" content="1200">',
+        '  <meta property="og:image:height" content="630">',
+        f'  <meta property="og:image:alt" content="{img_alt_esc}">',
+        '  <meta name="twitter:card" content="summary_large_image">',
+        f'  <meta name="twitter:title" content="{title_esc}">',
+        f'  <meta name="twitter:description" content="{desc_esc}">',
+        f'  <meta name="twitter:image" content="{OG_IMAGE_URL}">',
+        f'  <meta name="twitter:image:alt" content="{img_alt_esc}">',
+    ])
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "TechArticle",
+                "@id": f"{canonical}#article",
+                "headline": info["headline"],
+                "name": info["title"],
+                "description": info["description"],
+                "inLanguage": lang,
+                "url": canonical,
+                "mainEntityOfPage": canonical,
+                "image": OG_IMAGE_URL,
+                "dateModified": SEO_LASTMOD,
+                "license": f"{SITE_URL}/impressum.html",
+                "about": {
+                    "@type": "Thing",
+                    "name": info["about"],
+                },
+                "author": {
+                    "@type": "Person",
+                    "name": "Carlos Lucas",
+                    "url": "https://carloslucas.de",
+                    "email": "scrum@carloslucas.de",
+                    "sameAs": [
+                        "https://carloslucas.de",
+                        "https://github.com/lusoluc/DAVID",
+                    ],
+                },
+                "publisher": {
+                    "@type": "Person",
+                    "name": "Carlos Lucas",
+                    "url": "https://carloslucas.de",
+                },
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "DAVID",
+                    "alternateName": "DAVID — Dynamic Assessment, Video, Insights & Data",
+                    "url": f"{SITE_URL}/",
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": f"{canonical}#breadcrumb",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": info["crumb_home"],
+                        "item": f"{SITE_URL}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": info["crumb_help"],
+                        "item": f"{SITE_URL}/help.html",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": info["crumb_doc"],
+                        "item": canonical,
+                    },
+                ],
+            },
+        ],
+    }
+    json_text = json.dumps(json_ld, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    lines.append('  <script type="application/ld+json">')
+    lines.append(json_text)
+    lines.append("  </script>")
+    return "\n".join(lines) + "\n"
+
+
+def inject_docs_seo(doc_html: str, lang: str) -> str:
+    """Inject localized SEO head tags into synced website/docs/HANDBUCH*.html copies only."""
+    if "DAVID-DOCS-SEO" in doc_html:
+        return doc_html
+    seo_block = build_handbook_seo_head(lang)
+    if "</head>" in doc_html:
+        return doc_html.replace("</head>", f"{seo_block}</head>", 1)
+    return doc_html
 
 
 def inject_site_backlink(html: str, lang: str) -> str:
@@ -265,7 +525,8 @@ def sync_docs() -> tuple[int, int]:
         if not src.is_file():
             raise FileNotFoundError(f"Missing handbook HTML: {src}")
         raw = src.read_text(encoding="utf-8")
-        patched = inject_site_backlink(raw, lang)
+        patched = inject_docs_seo(raw, lang)
+        patched = inject_site_backlink(patched, lang)
         (OUT_DOCS / filename).write_text(patched, encoding="utf-8", newline="\n")
         html_count += 1
 
@@ -674,13 +935,18 @@ def main() -> None:
     total_bytes = sum(p.stat().st_size for p in all_files)
     total_mb = total_bytes / (1024 * 1024)
 
+    preserved_present = [name for name in PRESERVED_WEBSITE_FILES if (WEBSITE / name).is_file()]
+    media_dir = OUT_ASSETS / "media"
+    media_count = len([p for p in media_dir.iterdir() if p.is_file() and p.name != ".gitkeep"]) if media_dir.is_dir() else 0
+
     print("")
     print("=== DAVID Website Build Summary ===")
-    print(f"  website/app/       : {app_files} files (static offline PWA + tablet/phone profiles)")
-    print(f"  website/docs/      : {doc_html} HTML handbooks + {doc_imgs} PNG screenshots")
-    print(f"  website/assets/    : {asset_files} files (og-david.png 1200x630 + 3 PNG icons + 5 SVGs + media/)")
+    print(f"  website/app/       : {app_files} files (static offline PWA + tablet/phone profiles + SEO head)")
+    print(f"  website/docs/      : {doc_html} HTML handbooks (SEO + 4-way hreflang + JSON-LD) + {doc_imgs} PNG screenshots")
+    print(f"  website/assets/    : {asset_files} files (og-david.png 1200x630 + 3 PNG icons + 5 SVGs + media/ {media_count} preserved)")
     print(f"  website/downloads/ : {dl_files} installer files")
     print(f"  website/CNAME      : {SITE_DOMAIN}")
+    print(f"  Preserved SEO      : {len(preserved_present)}/{len(PRESERVED_WEBSITE_FILES)} ({', '.join(preserved_present)})")
     print(f"  TOTAL website/     : {len(all_files)} files, {total_mb:.2f} MB")
 
 

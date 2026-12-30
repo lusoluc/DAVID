@@ -1,0 +1,60 @@
+# DAVID — Dynamic Assessment, Video, Insights & Data
+# Canonical site: https://david.carloslucas.de/
+# LLMs / AI Context: https://david.carloslucas.de/llms.txt
+
+User-agent: *
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: Googlebot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: Bingbot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: GPTBot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: Applebot
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /downloads/*.exe
+Disallow: /app/sw.js
+
+Sitemap: https://david.carloslucas.de/sitemap.xml

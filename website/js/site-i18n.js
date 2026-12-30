@@ -19,6 +19,13 @@
     "pt-BR": "./docs/HANDBUCH_pt-BR.html",
   };
 
+  const OG_LOCALES = {
+    de: "de_DE",
+    en: "en_US",
+    "pt-PT": "pt_PT",
+    "pt-BR": "pt_BR",
+  };
+
   const FAQ_CATEGORIES = {
     q1: "general",
     q2: "tech",
@@ -40,13 +47,19 @@
 
   const MESSAGES = {
     de: {
-      // --- Meta Titles ---
+      // --- Meta Titles & Descriptions ---
       "meta.title_home": "DAVID 1.0 — Handball-Videoanalyse kostenlos für Amateurvereine",
       "meta.title_features": "Funktionen — DAVID 1.0 Handball-Videoanalyse",
       "meta.title_download": "Download & Installation — DAVID 1.0",
       "meta.title_help": "Hilfe, Handbücher & Support — DAVID 1.0",
       "meta.title_faq": "Häufige Fragen (FAQ) — DAVID 1.0",
       "meta.title_imprint": "Impressum & Lizenz — DAVID 1.0",
+      "meta.desc_home": "DAVID bringt kostenlose Profi-Handball-Videoanalyse mit Spielzug-Erkennung, Torwart-3×3-Wurfbildern, Offline-Kabinen-App, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop.",
+      "meta.desc_features": "Alle 8 Funktionsbereiche von DAVID: 2-Phasen-KI, Turbo-GIF, Playbook & 4-Punkt-Kalibrierung, Torwart-3×3-Wurfbild, Instagram 9:16 Studio, Saison-Statistiken, Offline-Kabinen-App, QR-Upload und System-Doktor.",
+      "meta.desc_download": "DAVID kostenlos für Windows herunterladen oder die Offline-Kabinen-App und den Live-Hallen-Tagger direkt auf iPad & Smartphone öffnen.",
+      "meta.desc_help": "Offizielle DAVID Handbücher in 4 Sprachen (DE, EN, PT-PT, PT-BR) mit 15 echten Screenshots, interaktiver Zeig-mir-Hilfe und 1-Klick AI-Debug-Paket.",
+      "meta.desc_faq": "Antworten zu Kosten, NVIDIA-GPU, DSGVO, iPad-Kabinen-App, Offline-Betrieb in der Halle, QR-Handy-Upload, Live-Tagger, WhatsApp-Clips und mehr.",
+      "meta.desc_imprint": "Impressum gemäß § 5 DDG, Nutzungsbedingungen für den Amateurhandball, Verbot kommerzieller Weitervermarktung, Datenschutz und Kontakt für Feedback & Sponsoring.",
 
       // --- Common ---
       "common.close": "Schließen",
@@ -589,13 +602,19 @@
     },
 
     en: {
-      // --- Meta Titles ---
+      // --- Meta Titles & Descriptions ---
       "meta.title_home": "DAVID 1.0 — Free Handball Video Analysis for Amateur Clubs",
       "meta.title_features": "Features — DAVID 1.0 Handball Video Analysis",
       "meta.title_download": "Download & Setup — DAVID 1.0",
       "meta.title_help": "Help, Handbooks & Support — DAVID 1.0",
       "meta.title_faq": "Frequently Asked Questions (FAQ) — DAVID 1.0",
       "meta.title_imprint": "Imprint & License — DAVID 1.0",
+      "meta.desc_home": "Free handball video analysis for amateur clubs: play recognition, 3×3 goalkeeper shot charts, offline locker-room PWA, live tagger & 9:16 reels — 100% local.",
+      "meta.desc_features": "All 8 DAVID 1.0 tools: 2-phase CPU AI, Turbo-GIF, 4-point court calibration, 3×3 goalkeeper shot charts, 9:16 reels, season stats, offline PWA & QR upload.",
+      "meta.desc_download": "Download DAVID 1.0 free for Windows or Mac, or open the offline Locker-Room App and Live Arena Tagger directly on iPad, Android tablets, and smartphones.",
+      "meta.desc_help": "Official DAVID 1.0 handbooks in 4 languages (DE, EN, PT-PT, PT-BR) with 15 real screenshots, interactive 'Show me' guides, and 1-click AI debug support.",
+      "meta.desc_faq": "16 answers on DAVID 1.0 pricing, CPU-only performance, GDPR privacy, offline iPad locker-room app, QR phone upload, live tagger, WhatsApp clips & OS support.",
+      "meta.desc_imprint": "Legal notice (§ 5 DDG), free non-commercial amateur handball license, commercial resale ban, zero-tracking privacy policy, and contact details for Carlos Lucas.",
 
       // --- Common ---
       "common.close": "Close",
@@ -1138,13 +1157,19 @@
     },
 
     "pt-PT": {
-      // --- Meta Titles ---
+      // --- Meta Titles & Descriptions ---
       "meta.title_home": "DAVID 1.0 — Análise de Vídeo de Andebol gratuita para clubes amadores",
       "meta.title_features": "Funcionalidades — DAVID 1.0 Análise de Vídeo de Andebol",
       "meta.title_download": "Descarregar e Instalar — DAVID 1.0",
       "meta.title_help": "Ajuda, Manuais e Suporte — DAVID 1.0",
       "meta.title_faq": "Perguntas Frequentes (FAQ) — DAVID 1.0",
       "meta.title_imprint": "Aviso Legal e Licença — DAVID 1.0",
+      "meta.desc_home": "Análise de vídeo de andebol gratuita para clubes amadores: jogadas, mapa de remates 3×3 do guarda-redes, app de balneário offline, análise em direto e Reels.",
+      "meta.desc_features": "As 8 funcionalidades do DAVID: IA em 2 fases, Turbo-GIF, calibração 4 pontos, mapa 3×3 do guarda-redes, Estúdio 9:16, estatísticas, app de balneário e envio QR.",
+      "meta.desc_download": "Descarrega o DAVID 1.0 gratuitamente para Windows ou Mac, ou abre a App de Balneário offline e a Análise em Direto no iPad, tablet Android e telemóvel.",
+      "meta.desc_help": "Manuais oficiais do DAVID em 4 idiomas (DE, EN, PT-PT, PT-BR) com 15 capturas de ecrã reais, guia interativo «Mostra-me» e pacote de diagnóstico 1-clique.",
+      "meta.desc_faq": "16 respostas sobre o DAVID: custos, CPU sem NVIDIA, RGPD, App de Balneário offline no iPad, envio QR por telemóvel, análise em direto e clipes WhatsApp.",
+      "meta.desc_imprint": "Aviso legal (§ 5 DDG), licença gratuita para o andebol amador sem fins lucrativos, proibição de uso comercial, privacidade sem rastreamento e contacto.",
 
       // --- Common ---
       "common.close": "Fechar",
@@ -1687,13 +1712,19 @@
     },
 
     "pt-BR": {
-      // --- Meta Titles ---
+      // --- Meta Titles & Descriptions ---
       "meta.title_home": "DAVID 1.0 — Análise de Vídeo de Handebol gratuita para clubes amadores",
       "meta.title_features": "Recursos — DAVID 1.0 Análise de Vídeo de Handebol",
       "meta.title_download": "Download e Instalação — DAVID 1.0",
       "meta.title_help": "Ajuda, Manuais e Suporte — DAVID 1.0",
       "meta.title_faq": "Perguntas Frequentes (FAQ) — DAVID 1.0",
       "meta.title_imprint": "Aviso Legal e Licença — DAVID 1.0",
+      "meta.desc_home": "Análise de vídeo de handebol gratuita para clubes amadores: jogadas, mapa de arremessos 3×3 do goleiro, app de vestiário offline, análise ao vivo e Reels.",
+      "meta.desc_features": "Os 8 recursos do DAVID 1.0: IA em 2 fases, Turbo-GIF, calibração 4 pontos, mapa 3×3 do goleiro, Estúdio 9:16, estatísticas, app de vestiário e envio QR.",
+      "meta.desc_download": "Baixe o DAVID 1.0 gratuitamente para Windows ou Mac, ou abra o App de Vestiário offline e a Análise ao Vivo no iPad, tablet Android e celular.",
+      "meta.desc_help": "Manuais oficiais do DAVID em 4 idiomas (DE, EN, PT-PT, PT-BR) com 15 capturas de tela reais, guia interativo “Mostre-me” e pacote de diagnóstico 1-clique.",
+      "meta.desc_faq": "16 respostas sobre o DAVID: gratuidade, CPU sem NVIDIA, LGPD, App de Vestiário offline no iPad, envio QR pelo celular, análise ao vivo e clipes WhatsApp.",
+      "meta.desc_imprint": "Aviso legal (§ 5 DDG), licença gratuita para o handebol amador sem fins lucrativos, proibição de uso comercial, privacidade sem rastreamento e contato.",
 
       // --- Common ---
       "common.close": "Fechar",
@@ -2404,6 +2435,14 @@
     syncLangButtons(scope, currentLang);
   }
 
+  function setMetaContent(selector, value) {
+    if (!value || typeof document === "undefined" || typeof document.querySelector !== "function") return;
+    const el = document.querySelector(selector);
+    if (el && typeof el.setAttribute === "function") {
+      el.setAttribute("content", value);
+    }
+  }
+
   function setLang(lang) {
     const prevLang = currentLang;
     const normalized = normalizeLang(lang) || "de";
@@ -2422,11 +2461,27 @@
         document.documentElement.lang = normalized;
       }
       applyDom(document);
-      if (document.body && document.body.dataset && document.body.dataset.pageTitleKey) {
-        const titleKey = document.body.dataset.pageTitleKey;
-        const resolvedTitle = t(titleKey, "");
-        if (resolvedTitle) document.title = resolvedTitle;
+      if (document.body && document.body.dataset) {
+        if (document.body.dataset.pageTitleKey) {
+          const titleKey = document.body.dataset.pageTitleKey;
+          const resolvedTitle = t(titleKey, "");
+          if (resolvedTitle) {
+            document.title = resolvedTitle;
+            setMetaContent('meta[property="og:title"]', resolvedTitle);
+            setMetaContent('meta[name="twitter:title"]', resolvedTitle);
+          }
+        }
+        if (document.body.dataset.pageDescKey) {
+          const descKey = document.body.dataset.pageDescKey;
+          const resolvedDesc = t(descKey, "");
+          if (resolvedDesc) {
+            setMetaContent('meta[name="description"]', resolvedDesc);
+            setMetaContent('meta[property="og:description"]', resolvedDesc);
+            setMetaContent('meta[name="twitter:description"]', resolvedDesc);
+          }
+        }
       }
+      setMetaContent('meta[property="og:locale"]', OG_LOCALES[normalized] || "de_DE");
     }
 
     listeners.forEach(function (fn) {

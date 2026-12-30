@@ -1,0 +1,43 @@
+# DAVID — Dynamic Assessment, Video, Insights & Data
+
+> DAVID 1.0 is a 100% free, local-first handball video analysis studio and offline locker-room PWA built by Carlos Lucas for amateur, grassroots, and youth handball clubs worldwide.
+
+## Key Facts
+
+- **Acronym**: D·A·V·I·D = Dynamic Assessment, Video, Insights & Data (English across all 4 languages).
+- **Pricing & License**: 100% free (0 EUR) for non-commercial amateur and youth handball clubs, volunteer coaches, referees, and schools — no subscriptions, no paywalls, no watermarks. Commercial use, resale, paid SaaS/hosting, or commercial integration is strictly prohibited without prior written permission from Carlos Lucas.
+- **Hardware**: CPU-only — no NVIDIA GPU required. Runs smoothly on standard club laptops with integrated graphics, including optional 2-Phase local AI (YOLO + ByteTrack + RapidOCR).
+- **Privacy & Compliance**: 100% local processing and storage. Zero cloud video uploads, zero online accounts, zero tracking cookies — GDPR (EU) and LGPD (Brazil) compliant, ideal for youth teams.
+- **4 Strictly Separated Languages**: German (`de` — Handball), English (`en` — IHF Handball), European Portuguese (`pt-PT` — FAP Andebol), and Brazilian Portuguese (`pt-BR` — CBHb Handebol).
+- **Platforms**: Windows 10/11 (64-bit) with 1-click `DAVID-Setup.exe` (~133 KB / ~140 KB), macOS (Apple Silicon & Intel via `Install-DAVID-Mac.command` or `.dmg`), Linux (Python/FastAPI), and 100% offline Web Apps (PWA) for iPad, iPhone, and Android.
+- **Creator & Contact**: Carlos Lucas · [carloslucas.de](https://carloslucas.de) · scrum@carloslucas.de · [GitHub (lusoluc/DAVID)](https://github.com/lusoluc/DAVID)
+
+## Website Pages
+
+- [Home](https://david.carloslucas.de/): Overview of DAVID 1.0, D·A·V·I·D acronym, role workflows (coaches, goalkeepers, parents/youth, social media), and tactical vision preview.
+- [Features](https://david.carloslucas.de/features.html): Detailed breakdown of all 8 tool modules — 2-Phase CPU AI & Turbo-GIF, Playbook & 4-Point Calibration, 3×3 Goalkeeper Shot Chart, Instagram 9:16 & WhatsApp Clips, Season & On/Off Stats, Offline Locker-Room PWA & Live Tagger, QR Phone Upload & `.davidteam`, and 60s Wizard / System Doctor / 1-Click Debug.
+- [Download & Setup](https://david.carloslucas.de/download.html): Smart device-detected downloads for Windows (`DAVID-Setup.exe`), macOS (`Install-DAVID-Mac.command`), iPad/Android Tablet (`DAVID Kabine`), and iPhone/Android Phone (`DAVID Halle`), plus manual ZIP setup.
+- [Help, Handbooks & Support](https://david.carloslucas.de/help.html): Illustrated documentation in 4 languages (15 real screenshots), interactive in-app "Show me" guides, 4-step matchday quickstart, and 1-click privacy-safe AI-Fix-Ready bug reporting.
+- [Frequently Asked Questions (FAQ)](https://david.carloslucas.de/faq.html): 16 searchable answers covering pricing, CPU-only operation, GDPR privacy, offline locker-room usage, QR uploads, live tagging, WhatsApp clips, PT-PT vs. PT-BR terminology, and OS support.
+- [Imprint & License](https://david.carloslucas.de/impressum.html): Legal notice (§ 5 DDG), non-commercial amateur handball mission, prohibition of commercial resale, disclaimer, website privacy notice, and sponsoring contact.
+
+## Offline Locker-Room & Courtside PWA
+
+- [Locker-Room Hub (Offline PWA)](https://david.carloslucas.de/app/): Central offline-capable Progressive Web App entry point for tablets and smartphones.
+- [DAVID Tablet — Locker-Room App](https://david.carloslucas.de/app/tablet.html): Landscape iPad and Android tablet presentation app with swipe navigation, slow motion, finger/Apple Pencil drawing, and 100% offline `.davidpack` playback without hall Wi-Fi.
+- [DAVID Phone — Courtside App](https://david.carloslucas.de/app/phone.html): Portrait one-handed smartphone app for courtside live tagging, 3×3 goalkeeper shot entry, and quick sharing.
+- [Live Arena Tagger & Halftime Heatmap](https://david.carloslucas.de/app/live-tag.html): Offline sideline match stopwatch and event tagger with instant 3×3 goalkeeper halftime heatmap and `.davidtags` export for 1-click throw-off sync on PC.
+
+## Official Illustrated Handbooks (4 Languages)
+
+- [Handbuch Deutsch (DE)](https://david.carloslucas.de/docs/HANDBUCH.html): Complete German handball manual with 15 real screenshots, workflows, and A–Z glossary.
+- [English Handbook (EN)](https://david.carloslucas.de/docs/HANDBUCH_en.html): Complete IHF English handball manual covering studio analysis, playbook, 3×3 goalkeeper charts, and offline PWA.
+- [Manual Português Europeu — Andebol FAP (PT-PT)](https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html): Complete European Portuguese manual using official Federação de Andebol de Portugal (FAP) terminology.
+- [Manual Português do Brasil — Handebol CBHb (PT-BR)](https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html): Complete Brazilian Portuguese manual using official Confederação Brasileira de Handebol (CBHb) terminology.
+
+## Direct Installers & Full Knowledge Base
+
+- [Windows 1-Click Installer (DAVID-Setup.exe)](https://david.carloslucas.de/downloads/DAVID-Setup.exe): Lightweight (~133 KB / ~140 KB) Windows installer that sets up Python, FFmpeg, and the Desktop icon automatically without admin rights.
+- [macOS 1-Click Installer (Install-DAVID-Mac.command)](https://david.carloslucas.de/downloads/Install-DAVID-Mac.command): One-click macOS installer creating `DAVID 1.0.app` in Applications with automatic Python and FFmpeg checks.
+- [GitHub Repository & Releases](https://github.com/lusoluc/DAVID): Source code, offline complete bundles, macOS `.dmg` packages, and issue tracker.
+- [Extended AI Knowledge Base (llms-full.txt)](https://david.carloslucas.de/llms-full.txt): Comprehensive entity specifications, all 8 core capabilities in depth, all 16 official FAQ Q&As, and regional discovery guides across DE, EN, PT-PT, and PT-BR.
