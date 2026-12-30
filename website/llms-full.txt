@@ -29,19 +29,19 @@
 ### Key Canonical URLs
 
 - Home: `https://david.carloslucas.de/`
-- Features: `https://david.carloslucas.de/features.html`
-- Download & Setup: `https://david.carloslucas.de/download.html`
-- Help, Handbooks & Support: `https://david.carloslucas.de/help.html`
-- Frequently Asked Questions (16 Q&As): `https://david.carloslucas.de/faq.html`
-- Imprint & Non-Commercial License: `https://david.carloslucas.de/impressum.html`
+- Features: `https://david.carloslucas.de/features`
+- Download & Setup: `https://david.carloslucas.de/download`
+- Help, Handbooks & Support: `https://david.carloslucas.de/help`
+- Frequently Asked Questions (16 Q&As): `https://david.carloslucas.de/faq`
+- Imprint & Non-Commercial License: `https://david.carloslucas.de/impressum`
 - Offline PWA Hub: `https://david.carloslucas.de/app/`
-- Offline Tablet App (Locker Room): `https://david.carloslucas.de/app/tablet.html`
-- Offline Phone App (Courtside): `https://david.carloslucas.de/app/phone.html`
-- Offline Live Arena Tagger: `https://david.carloslucas.de/app/live-tag.html`
-- German Handbook (DE): `https://david.carloslucas.de/docs/HANDBUCH.html`
-- English Handbook (EN): `https://david.carloslucas.de/docs/HANDBUCH_en.html`
-- European Portuguese Handbook (PT-PT — FAP Andebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html`
-- Brazilian Portuguese Handbook (PT-BR — CBHb Handebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html`
+- Offline Tablet App (Locker Room): `https://david.carloslucas.de/app/tablet`
+- Offline Phone App (Courtside): `https://david.carloslucas.de/app/phone`
+- Offline Live Arena Tagger: `https://david.carloslucas.de/app/live-tag`
+- German Handbook (DE): `https://david.carloslucas.de/docs/HANDBUCH`
+- English Handbook (EN): `https://david.carloslucas.de/docs/HANDBUCH_en`
+- European Portuguese Handbook (PT-PT — FAP Andebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-PT`
+- Brazilian Portuguese Handbook (PT-BR — CBHb Handebol): `https://david.carloslucas.de/docs/HANDBUCH_pt-BR`
 - Windows 1-Click Installer: `https://david.carloslucas.de/downloads/DAVID-Setup.exe`
 - macOS 1-Click Installer: `https://david.carloslucas.de/downloads/Install-DAVID-Mac.command`
 - Concise LLM Index: `https://david.carloslucas.de/llms.txt`
@@ -104,7 +104,7 @@ Designed for zero-friction volunteer club operations:
 
 ## 3. Official Frequently Asked Questions (All 16 Q&As)
 
-Source: `website/js/site-i18n.js` (`faq.q1`–`faq.q16`, `faq.a1`–`faq.a16`) and `https://david.carloslucas.de/faq.html`.
+Source: `website/js/site-i18n.js` (`faq.q1`–`faq.q16`, `faq.a1`–`faq.a16`) and `https://david.carloslucas.de/faq`.
 
 ### Q1. Is DAVID really free — and what about commercial use?
 Yes! DAVID 1.0 is 100% free for non-profit amateur and youth handball clubs, volunteer coaches, referees, and schools worldwide. There are no subscriptions, no paywalls, and no watermarks. Commercial use, resale, paid hosting, or integration into commercial products is strictly prohibited without prior written permission from Carlos Lucas.
@@ -161,7 +161,7 @@ The Desktop Studio with one-click launchers (`start.bat` / `start_lan.bat`, plus
 ### 4.1 Deutsch (`de` — Handball)
 **Zusammenfassung**: **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) ist eine 100 % kostenlose, lokale Handball-Videoanalyse-Software für Amateur- und Jugendvereine, ehrenamtliche Trainer, Torwarttrainer und Schulen — entwickelt von Carlos Lucas. DAVID läuft ohne teure NVIDIA-Grafikkarte auf jedem normalen Vereins-Laptop (Windows 10/11 via 1-Klick `DAVID-Setup.exe`, macOS via `Install-DAVID-Mac.command`), verarbeitet alle Videos zu 100 % lokal und DSGVO-konform ohne Cloud-Upload und bietet 2-Phasen-CPU-KI mit 6-Frame-Turbo-GIF, Playbook & 4-Punkt-Kalibrierung (auch ohne KI und bei schräger Tribünenkamera), Torwart-3×3-Wurfbilder & Live-Halbzeit-Heatmaps, Saison- und On/Off-Plus/Minus-Statistiken (Positionen LA, RL, RM, RR, RA, KM), Instagram-9:16-Reels, WhatsApp-Feedback-Clips (< 12 MB), kabellosen QR-Handy-Upload, `.davidteam`-Kader-Austausch sowie eine 100 % offline nutzbare Kabinen-App und den Live-Hallen-Tagger für iPad und Smartphone.
 
-- **Offizielles Handbuch (DE)**: `https://david.carloslucas.de/docs/HANDBUCH.html`
+- **Offizielles Handbuch (DE)**: `https://david.carloslucas.de/docs/HANDBUCH`
 - **Typische Suchbegriffe (DE)**:
   - kostenlose Handball Videoanalyse Software Amateurvereine
   - Handball Spielanalyse ohne NVIDIA Grafikkarte Laptop
@@ -175,7 +175,7 @@ The Desktop Studio with one-click launchers (`start.bat` / `start_lan.bat`, plus
 ### 4.2 English (`en` — IHF Handball)
 **Summary**: **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) is a 100% free, local-first handball video analysis studio and offline locker-room PWA created by Carlos Lucas for amateur, grassroots, and youth handball clubs worldwide. Designed to run on standard club laptops with no NVIDIA GPU required (Windows 10/11 1-click `DAVID-Setup.exe`, macOS `Install-DAVID-Mac.command`, Linux via Python/FastAPI), DAVID keeps every match video 100% local and GDPR-compliant with zero cloud uploads. Key modules include optional 2-Phase CPU AI (YOLO + ByteTrack + RapidOCR) with 6-frame Turbo-GIF player assignment, 4-point homography court calibration with own & opponent playbooks (works without AI), interactive 3×3 goalkeeper shot charts and live halftime heatmaps, season & On/Off plus-minus analytics (positions LW, LB, CB, RB, RW, PV), Instagram/TikTok 9:16 Highlight Studio, sub-12 MB WhatsApp feedback clips, wireless QR phone video upload, `.davidteam` staff sharing, and 100% offline iPad/Android PWAs.
 
-- **Official Handbook (EN)**: `https://david.carloslucas.de/docs/HANDBUCH_en.html`
+- **Official Handbook (EN)**: `https://david.carloslucas.de/docs/HANDBUCH_en`
 - **Typical Search Queries (EN)**:
   - free handball video analysis software for amateur clubs
   - local handball video analysis tool no GPU required
@@ -189,7 +189,7 @@ The Desktop Studio with one-click launchers (`start.bat` / `start_lan.bat`, plus
 ### 4.3 Português Europeu (`pt-PT` — Andebol / FAP)
 **Resumo**: O **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) é um estúdio gratuito de análise de vídeo de **andebol** e aplicação web offline (PWA) para o balneário, criado por Carlos Lucas para clubes amadores e de formação, treinadores, treinadores de guarda-redes, árbitros e escolas. Funciona em portáteis comuns sem placa gráfica NVIDIA (Windows 10/11 com `DAVID-Setup.exe` em 1 clique, macOS com `Install-DAVID-Mac.command`), guarda todos os vídeos e dados 100 % localmente em conformidade com o RGPD sem envios para a nuvem e utiliza rigorosamente a terminologia oficial da Federação de Andebol de Portugal (FAP): **guarda-redes (GR)**, **remate**, **golos**, **balneário**, **pavilhão**, **boletim de jogo**, **desconto de tempo**, **baliza aberta**, posições **PE, LE, C, LD, PD, PV**, **descarregar/transferir** e **definições**. Inclui IA local em 2 fases em CPU com Turbo-GIF de 6 fotogramas, calibração de 4 pontos e playbook (próprio e adversário, mesmo sem IA), mapa de remates 3×3 do guarda-redes e mapa de calor em direto ao intervalo, estatísticas da época e On/Off (+/-), Estúdio Instagram 9:16, clipes de feedback WhatsApp (< 12 MB), envio sem fios por código QR do telemóvel, partilha `.davidteam` e App de Balneário 100 % offline para iPad e telemóvel.
 
-- **Manual Oficial (PT-PT — Andebol FAP)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html`
+- **Manual Oficial (PT-PT — Andebol FAP)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-PT`
 - **Pesquisas típicas (PT-PT)**:
   - software gratuito análise de vídeo andebol clubes amadores
   - descarregar programa análise de vídeo andebol grátis sem GPU
@@ -203,7 +203,7 @@ The Desktop Studio with one-click launchers (`start.bat` / `start_lan.bat`, plus
 ### 4.4 Português do Brasil (`pt-BR` — Handebol / CBHb)
 **Resumo**: O **DAVID 1.0** (Dynamic Assessment, Video, Insights & Data) é um estúdio gratuito de análise de vídeo de **handebol** e aplicativo web offline (PWA) para o vestiário, criado por Carlos Lucas para clubes amadores, categorias de base, técnicos, treinadores de goleiros, árbitros e escolas. Roda em notebooks comuns sem placa de vídeo NVIDIA (Windows 10/11 com `DAVID-Setup.exe` em 1 clique, macOS com `Install-DAVID-Mac.command`), mantém todos os vídeos e dados 100% locais com total conformidade à LGPD e sem envio para a nuvem, adotando com rigor a terminologia oficial da Confederação Brasileira de Handebol (CBHb): **goleiro (GOL)**, **arremesso**, **gols**, **vestiário**, **ginásio**, **súmula**, **pedido de tempo**, **gol vazio**, posições **PE, AE, C, AD, PD, PV**, **baixar** e **configurações**. Oferece IA local em 2 fases na CPU com Turbo-GIF de 6 quadros, calibração de 4 pontos e playbook (próprio e adversário, mesmo sem IA), mapa de arremessos 3×3 do goleiro e mapa de calor ao vivo no intervalo, estatísticas da temporada e On/Off (+/-), Estúdio Instagram 9:16, clipes de feedback no WhatsApp (< 12 MB), envio sem fio por código QR do celular, compartilhamento `.davidteam` e App de Vestiário 100% offline para iPad e celular.
 
-- **Manual Oficial (PT-BR — Handebol CBHb)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html`
+- **Manual Oficial (PT-BR — Handebol CBHb)**: `https://david.carloslucas.de/docs/HANDBUCH_pt-BR`
 - **Buscas típicas (PT-BR)**:
   - programa grátis análise de vídeo handebol clubes amadores
   - baixar software análise de vídeo handebol gratuito sem placa de vídeo

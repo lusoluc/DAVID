@@ -15,25 +15,25 @@
 ## Website Pages
 
 - [Home](https://david.carloslucas.de/): Overview of DAVID 1.0, D·A·V·I·D acronym, role workflows (coaches, goalkeepers, parents/youth, social media), and tactical vision preview.
-- [Features](https://david.carloslucas.de/features.html): Detailed breakdown of all 8 tool modules — 2-Phase CPU AI & Turbo-GIF, Playbook & 4-Point Calibration, 3×3 Goalkeeper Shot Chart, Instagram 9:16 & WhatsApp Clips, Season & On/Off Stats, Offline Locker-Room PWA & Live Tagger, QR Phone Upload & `.davidteam`, and 60s Wizard / System Doctor / 1-Click Debug.
-- [Download & Setup](https://david.carloslucas.de/download.html): Smart device-detected downloads for Windows (`DAVID-Setup.exe`), macOS (`Install-DAVID-Mac.command`), iPad/Android Tablet (`DAVID Kabine`), and iPhone/Android Phone (`DAVID Halle`), plus manual ZIP setup.
-- [Help, Handbooks & Support](https://david.carloslucas.de/help.html): Illustrated documentation in 4 languages (15 real screenshots), interactive in-app "Show me" guides, 4-step matchday quickstart, and 1-click privacy-safe AI-Fix-Ready bug reporting.
-- [Frequently Asked Questions (FAQ)](https://david.carloslucas.de/faq.html): 16 searchable answers covering pricing, CPU-only operation, GDPR privacy, offline locker-room usage, QR uploads, live tagging, WhatsApp clips, PT-PT vs. PT-BR terminology, and OS support.
-- [Imprint & License](https://david.carloslucas.de/impressum.html): Legal notice (§ 5 DDG), non-commercial amateur handball mission, prohibition of commercial resale, disclaimer, website privacy notice, and sponsoring contact.
+- [Features](https://david.carloslucas.de/features): Detailed breakdown of all 8 tool modules — 2-Phase CPU AI & Turbo-GIF, Playbook & 4-Point Calibration, 3×3 Goalkeeper Shot Chart, Instagram 9:16 & WhatsApp Clips, Season & On/Off Stats, Offline Locker-Room PWA & Live Tagger, QR Phone Upload & `.davidteam`, and 60s Wizard / System Doctor / 1-Click Debug.
+- [Download & Setup](https://david.carloslucas.de/download): Smart device-detected downloads for Windows (`DAVID-Setup.exe`), macOS (`Install-DAVID-Mac.command`), iPad/Android Tablet (`DAVID Kabine`), and iPhone/Android Phone (`DAVID Halle`), plus manual ZIP setup.
+- [Help, Handbooks & Support](https://david.carloslucas.de/help): Illustrated documentation in 4 languages (15 real screenshots), interactive in-app "Show me" guides, 4-step matchday quickstart, and 1-click privacy-safe AI-Fix-Ready bug reporting.
+- [Frequently Asked Questions (FAQ)](https://david.carloslucas.de/faq): 16 searchable answers covering pricing, CPU-only operation, GDPR privacy, offline locker-room usage, QR uploads, live tagging, WhatsApp clips, PT-PT vs. PT-BR terminology, and OS support.
+- [Imprint & License](https://david.carloslucas.de/impressum): Legal notice (§ 5 DDG), non-commercial amateur handball mission, prohibition of commercial resale, disclaimer, website privacy notice, and sponsoring contact.
 
 ## Offline Locker-Room & Courtside PWA
 
 - [Locker-Room Hub (Offline PWA)](https://david.carloslucas.de/app/): Central offline-capable Progressive Web App entry point for tablets and smartphones.
-- [DAVID Tablet — Locker-Room App](https://david.carloslucas.de/app/tablet.html): Landscape iPad and Android tablet presentation app with swipe navigation, slow motion, finger/Apple Pencil drawing, and 100% offline `.davidpack` playback without hall Wi-Fi.
-- [DAVID Phone — Courtside App](https://david.carloslucas.de/app/phone.html): Portrait one-handed smartphone app for courtside live tagging, 3×3 goalkeeper shot entry, and quick sharing.
-- [Live Arena Tagger & Halftime Heatmap](https://david.carloslucas.de/app/live-tag.html): Offline sideline match stopwatch and event tagger with instant 3×3 goalkeeper halftime heatmap and `.davidtags` export for 1-click throw-off sync on PC.
+- [DAVID Tablet — Locker-Room App](https://david.carloslucas.de/app/tablet): Landscape iPad and Android tablet presentation app with swipe navigation, slow motion, finger/Apple Pencil drawing, and 100% offline `.davidpack` playback without hall Wi-Fi.
+- [DAVID Phone — Courtside App](https://david.carloslucas.de/app/phone): Portrait one-handed smartphone app for courtside live tagging, 3×3 goalkeeper shot entry, and quick sharing.
+- [Live Arena Tagger & Halftime Heatmap](https://david.carloslucas.de/app/live-tag): Offline sideline match stopwatch and event tagger with instant 3×3 goalkeeper halftime heatmap and `.davidtags` export for 1-click throw-off sync on PC.
 
 ## Official Illustrated Handbooks (4 Languages)
 
-- [Handbuch Deutsch (DE)](https://david.carloslucas.de/docs/HANDBUCH.html): Complete German handball manual with 15 real screenshots, workflows, and A–Z glossary.
-- [English Handbook (EN)](https://david.carloslucas.de/docs/HANDBUCH_en.html): Complete IHF English handball manual covering studio analysis, playbook, 3×3 goalkeeper charts, and offline PWA.
-- [Manual Português Europeu — Andebol FAP (PT-PT)](https://david.carloslucas.de/docs/HANDBUCH_pt-PT.html): Complete European Portuguese manual using official Federação de Andebol de Portugal (FAP) terminology.
-- [Manual Português do Brasil — Handebol CBHb (PT-BR)](https://david.carloslucas.de/docs/HANDBUCH_pt-BR.html): Complete Brazilian Portuguese manual using official Confederação Brasileira de Handebol (CBHb) terminology.
+- [Handbuch Deutsch (DE)](https://david.carloslucas.de/docs/HANDBUCH): Complete German handball manual with 15 real screenshots, workflows, and A–Z glossary.
+- [English Handbook (EN)](https://david.carloslucas.de/docs/HANDBUCH_en): Complete IHF English handball manual covering studio analysis, playbook, 3×3 goalkeeper charts, and offline PWA.
+- [Manual Português Europeu — Andebol FAP (PT-PT)](https://david.carloslucas.de/docs/HANDBUCH_pt-PT): Complete European Portuguese manual using official Federação de Andebol de Portugal (FAP) terminology.
+- [Manual Português do Brasil — Handebol CBHb (PT-BR)](https://david.carloslucas.de/docs/HANDBUCH_pt-BR): Complete Brazilian Portuguese manual using official Confederação Brasileira de Handebol (CBHb) terminology.
 
 ## Direct Installers & Full Knowledge Base
 

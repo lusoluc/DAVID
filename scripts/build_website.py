@@ -127,21 +127,21 @@ PWA_SEO = {
         ),
     },
     "tablet.html": {
-        "canonical": f"{SITE_URL}/app/tablet.html",
+        "canonical": f"{SITE_URL}/app/tablet",
         "description": (
             "DAVID Kabine (Tablet-Profil) — Offline-Videoanalyse und Taktikboard für iPad und Android-Tablets "
             "im Handball-Vereinsalltag. 100 % lokal ohne Cloud."
         ),
     },
     "phone.html": {
-        "canonical": f"{SITE_URL}/app/phone.html",
+        "canonical": f"{SITE_URL}/app/phone",
         "description": (
             "DAVID Halle (Smartphone-Profil) — Live-Hallen-Tagger und Torwart-3×3-Erfassung direkt von der "
             "Seitenlinie, offline nutzbar und kostenlos für Amateurhandball."
         ),
     },
     "live-tag.html": {
-        "canonical": f"{SITE_URL}/app/live-tag.html",
+        "canonical": f"{SITE_URL}/app/live-tag",
         "description": (
             "DAVID Live-Hallen-Tagger (Offline) — Spielzeit, Aktionen und Torwart-Würfe live am Spielfeldrand "
             "markieren und später direkt in die Desktop-Analyse übernehmen."
@@ -362,7 +362,8 @@ def sync_pwa_to_app() -> int:
 def build_handbook_seo_head(lang: str) -> str:
     """Build localized SEO meta tags, 4-way hreflang, OG/Twitter tags, and TechArticle JSON-LD."""
     info = HANDBUCH_SEO[lang]
-    canonical = f"{SITE_URL}/docs/{info['filename']}"
+    stem = Path(info["filename"]).stem
+    canonical = f"{SITE_URL}/docs/{stem}"
     title_esc = html.escape(info["title"], quote=True)
     desc_esc = html.escape(info["description"], quote=True)
     img_alt_esc = html.escape(info["image_alt"], quote=True)
@@ -375,11 +376,12 @@ def build_handbook_seo_head(lang: str) -> str:
         f'  <link rel="canonical" href="{canonical}">',
     ]
     for alt_file, alt_lang in HANDBUCH_FILES:
+        alt_stem = Path(alt_file).stem
         lines.append(
-            f'  <link rel="alternate" hreflang="{alt_lang}" href="{SITE_URL}/docs/{alt_file}">'
+            f'  <link rel="alternate" hreflang="{alt_lang}" href="{SITE_URL}/docs/{alt_stem}">'
         )
     lines.append(
-        f'  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/docs/HANDBUCH_en.html">'
+        f'  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/docs/HANDBUCH_en">'
     )
     lines.extend([
         '  <meta property="og:type" content="article">',
@@ -420,7 +422,7 @@ def build_handbook_seo_head(lang: str) -> str:
                 "mainEntityOfPage": canonical,
                 "image": OG_IMAGE_URL,
                 "dateModified": SEO_LASTMOD,
-                "license": f"{SITE_URL}/impressum.html",
+                "license": f"{SITE_URL}/impressum",
                 "about": {
                     "@type": "Thing",
                     "name": info["about"],
@@ -461,7 +463,7 @@ def build_handbook_seo_head(lang: str) -> str:
                         "@type": "ListItem",
                         "position": 2,
                         "name": info["crumb_help"],
-                        "item": f"{SITE_URL}/help.html",
+                        "item": f"{SITE_URL}/help",
                     },
                     {
                         "@type": "ListItem",
