@@ -38,27 +38,43 @@
       gk: "TW",
       pos: ["LA", "RL", "RM", "RR", "KM", "RA"],
       defPrefix: "D",
-      releaseLabel: "ABWURF",
+      zoneGridLabel: "3×3 TOR",
+      visionLine1: "3×3 ZONE: OR",
+      visionLine2: "PLAYBOOK · POS. RR",
       playText: "Abspielen",
       pauseText: "Pause",
       simPlayAria: "Taktik-Simulation abspielen",
       simPauseAria: "Taktik-Simulation pausieren",
       calibratedTag: "4-PUNKT KALIBRIERT",
       rawTag: "ROHVIDEO · HALLE",
-      zoneTag: "3x3 ZIELZONE",
-      errLabel: "FEHLER",
+      zoneTag: "3×3 ZIELZONE",
       plays: [
         {
           name: "PHASE 01 · KREUZUNG RL -> RR · SPRUNGWURF",
-          zoneLabel: "OBEN RECHTS · 3x3"
+          zoneLabel: "OBEN RECHTS · 3×3",
+          hudPos: "POS: RR",
+          hudZone: "3×3: OR",
+          hudMode: "PLAYBOOK",
+          boxLine1: "OR · RECHTS",
+          boxLine2: "POS. RR"
         },
         {
           name: "PHASE 02 · SPERRE & 6M-KREIS-DURCHBRUCH",
-          zoneLabel: "UNTEN LINKS · 3x3"
+          zoneLabel: "UNTEN LINKS · 3×3",
+          hudPos: "POS: KM",
+          hudZone: "3×3: UL",
+          hudMode: "6M-KREIS",
+          boxLine1: "UL · LINKS",
+          boxLine2: "POS. KM"
         },
         {
           name: "PHASE 03 · VERLAGERUNG & RA-WINKEL",
-          zoneLabel: "OBEN LINKS · 3x3"
+          zoneLabel: "OBEN LINKS · 3×3",
+          hudPos: "POS: RA",
+          hudZone: "3×3: OL",
+          hudMode: "AUSSEN",
+          boxLine1: "OL · LINKS",
+          boxLine2: "POS. RA"
         }
       ]
     },
@@ -66,27 +82,43 @@
       gk: "GK",
       pos: ["LW", "LB", "CB", "RB", "PV", "RW"],
       defPrefix: "D",
-      releaseLabel: "RELEASE",
+      zoneGridLabel: "3×3 GOAL",
+      visionLine1: "3×3 ZONE: TR",
+      visionLine2: "PLAYBOOK · POS. RB",
       playText: "Play",
       pauseText: "Pause",
       simPlayAria: "Play tactical simulation",
       simPauseAria: "Pause tactical simulation",
       calibratedTag: "4-POINT CALIBRATED",
       rawTag: "RAW HALL FOOTAGE",
-      zoneTag: "3x3 TARGET ZONE",
-      errLabel: "ERROR",
+      zoneTag: "3×3 TARGET ZONE",
       plays: [
         {
           name: "PHASE 01 · CROSS LB -> RB · JUMP SHOT",
-          zoneLabel: "TOP RIGHT · 3x3"
+          zoneLabel: "TOP RIGHT · 3×3",
+          hudPos: "POS: RB",
+          hudZone: "3×3: TR",
+          hudMode: "PLAYBOOK",
+          boxLine1: "TR · RIGHT",
+          boxLine2: "POS. RB"
         },
         {
           name: "PHASE 02 · SCREEN & 6M PIVOT BREAK",
-          zoneLabel: "BOTTOM LEFT · 3x3"
+          zoneLabel: "BOTTOM LEFT · 3×3",
+          hudPos: "POS: PV",
+          hudZone: "3×3: BL",
+          hudMode: "6M PIVOT",
+          boxLine1: "BL · LEFT",
+          boxLine2: "POS. PV"
         },
         {
           name: "PHASE 03 · SWITCH & RW CORNER ANGLE",
-          zoneLabel: "TOP LEFT · 3x3"
+          zoneLabel: "TOP LEFT · 3×3",
+          hudPos: "POS: RW",
+          hudZone: "3×3: TL",
+          hudMode: "WING",
+          boxLine1: "TL · LEFT",
+          boxLine2: "POS. RW"
         }
       ]
     },
@@ -94,27 +126,43 @@
       gk: "GR",
       pos: ["PE", "LE", "CE", "LD", "PV", "PD"],
       defPrefix: "D",
-      releaseLabel: "REMATE",
+      zoneGridLabel: "BALIZA 3×3",
+      visionLine1: "ZONA 3×3: SD",
+      visionLine2: "PLAYBOOK · POS. LD",
       playText: "Reproduzir",
       pauseText: "Pausa",
       simPlayAria: "Reproduzir simulação tática",
       simPauseAria: "Pausar simulação tática",
       calibratedTag: "CALIBRAÇÃO 4 PONTOS",
       rawTag: "VÍDEO BRUTO · PAVILHÃO",
-      zoneTag: "ZONA ALVO 3x3",
-      errLabel: "ERRO",
+      zoneTag: "ZONA ALVO 3×3",
       plays: [
         {
           name: "FASE 01 · CRUZAMENTO LE -> LD · REMATE",
-          zoneLabel: "SUPERIOR DIR. · 3x3"
+          zoneLabel: "SUPERIOR DIR. · 3×3",
+          hudPos: "POS: LD",
+          hudZone: "3×3: SD",
+          hudMode: "PLAYBOOK",
+          boxLine1: "SD · DIR.",
+          boxLine2: "POS. LD"
         },
         {
           name: "FASE 02 · BLOQUEIO & RUPTURA AOS 6M",
-          zoneLabel: "INFERIOR ESQ. · 3x3"
+          zoneLabel: "INFERIOR ESQ. · 3×3",
+          hudPos: "POS: PV",
+          hudZone: "3×3: IE",
+          hudMode: "6M PIVÔ",
+          boxLine1: "IE · ESQ.",
+          boxLine2: "POS. PV"
         },
         {
           name: "FASE 03 · VARIAÇÃO & ÂNGULO DO PD",
-          zoneLabel: "SUPERIOR ESQ. · 3x3"
+          zoneLabel: "SUPERIOR ESQ. · 3×3",
+          hudPos: "POS: PD",
+          hudZone: "3×3: SE",
+          hudMode: "PONTA",
+          boxLine1: "SE · ESQ.",
+          boxLine2: "POS. PD"
         }
       ]
     },
@@ -122,27 +170,43 @@
       gk: "GOL",
       pos: ["PE", "AE", "AC", "AD", "PV", "PD"],
       defPrefix: "D",
-      releaseLabel: "ARREMESSO",
+      zoneGridLabel: "GOL 3×3",
+      visionLine1: "ZONA 3×3: SD",
+      visionLine2: "PLAYBOOK · POS. AD",
       playText: "Reproduzir",
       pauseText: "Pausar",
       simPlayAria: "Reproduzir simulação tática",
       simPauseAria: "Pausar simulação tática",
       calibratedTag: "CALIBRAÇÃO 4 PONTOS",
       rawTag: "VÍDEO BRUTO · QUADRA",
-      zoneTag: "ZONA ALVO 3x3",
-      errLabel: "ERRO",
+      zoneTag: "ZONA ALVO 3×3",
       plays: [
         {
           name: "FASE 01 · CRUZAMENTO AE -> AD · ARREMESSO",
-          zoneLabel: "SUPERIOR DIR. · 3x3"
+          zoneLabel: "SUPERIOR DIR. · 3×3",
+          hudPos: "POS: AD",
+          hudZone: "3×3: SD",
+          hudMode: "PLAYBOOK",
+          boxLine1: "SD · DIR.",
+          boxLine2: "POS. AD"
         },
         {
           name: "FASE 02 · BLOQUEIO & INFILTRAÇÃO NOS 6M",
-          zoneLabel: "INFERIOR ESQ. · 3x3"
+          zoneLabel: "INFERIOR ESQ. · 3×3",
+          hudPos: "POS: PV",
+          hudZone: "3×3: IE",
+          hudMode: "6M PIVÔ",
+          boxLine1: "IE · ESQ.",
+          boxLine2: "POS. PV"
         },
         {
           name: "FASE 03 · VIRADA & ÂNGULO DO PD",
-          zoneLabel: "SUPERIOR ESQ. · 3x3"
+          zoneLabel: "SUPERIOR ESQ. · 3×3",
+          hudPos: "POS: PD",
+          hudZone: "3×3: SE",
+          hudMode: "PONTA",
+          boxLine1: "SE · ESQ.",
+          boxLine2: "POS. PD"
         }
       ]
     }
@@ -239,10 +303,6 @@
    * ========================================================================= */
   var PLAYS = [
     {
-      speed: "108 km/h",
-      angle: "14.2°",
-      height: "2.64 m",
-      xg: "xG 0.68",
       targetZone: { col: 2, row: 0 },
       goalHit: { x: 1.18, y: 0.0, z: 1.72 },
       releaseZ: 2.48,
@@ -274,10 +334,6 @@
       shotT1: 0.84
     },
     {
-      speed: "86 km/h",
-      angle: "8.5°",
-      height: "1.92 m",
-      xg: "xG 0.84",
       targetZone: { col: 0, row: 2 },
       goalHit: { x: -1.12, y: 0.0, z: 0.42 },
       releaseZ: 1.72,
@@ -309,10 +365,6 @@
       shotT1: 0.83
     },
     {
-      speed: "94 km/h",
-      angle: "18.4°",
-      height: "2.38 m",
-      xg: "xG 0.61",
       targetZone: { col: 0, row: 0 },
       goalHit: { x: -1.16, y: 0.0, z: 1.74 },
       releaseZ: 2.24,
@@ -424,9 +476,9 @@
     var elXg = document.getElementById("hud-xg");
 
     if (elPhase) elPhase.textContent = localizedPlay.name;
-    if (elSpeed) elSpeed.textContent = play.speed;
-    if (elAngle) elAngle.textContent = play.angle;
-    if (elXg) elXg.textContent = play.xg;
+    if (elSpeed) elSpeed.textContent = localizedPlay.hudPos;
+    if (elAngle) elAngle.textContent = localizedPlay.hudZone;
+    if (elXg) elXg.textContent = localizedPlay.hudMode;
 
     var playBtns = document.querySelectorAll("[data-play]");
     playBtns.forEach(function (btn) {
@@ -863,7 +915,8 @@
     ctx.stroke();
 
     // 11. Broadcast Carbon & Gold Corner Telemetry Widget (3x3 Goal Matrix)
-    var boxW = Math.min(146, w - 24);
+    var localizedPlay = copy.plays[courtState.currentPlayIdx] || copy.plays[0];
+    var boxW = Math.min(156, w - 24);
     var boxH = 62;
     var bx = w - boxW - 12;
     var by = h - boxH - 12;
@@ -892,20 +945,20 @@
         }
       }
 
-      // Telemetry text
+      // Real DAVID 3x3 zone & position labels
       ctx.fillStyle = "rgba(180, 186, 198, 0.82)";
       ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(copy.releaseLabel, bx + 56, by + 12);
+      ctx.fillText(copy.zoneGridLabel, bx + 56, by + 12);
 
       ctx.fillStyle = PALETTE.white;
-      ctx.font = "700 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-      ctx.fillText(play.height, bx + 56, by + 24);
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText(localizedPlay.boxLine1, bx + 56, by + 25);
 
       ctx.fillStyle = PALETTE.gold;
       ctx.font = "700 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-      ctx.fillText(play.speed, bx + 56, by + 41);
+      ctx.fillText(localizedPlay.boxLine2, bx + 56, by + 42);
       ctx.restore();
     }
   }
@@ -1477,7 +1530,7 @@
 
     // Bottom-right compact Broadcast 3x3 Telemetry HUD
     if (w >= 340) {
-      var bw = 178;
+      var bw = Math.min(220, w - 24);
       var bh = 62;
       var bx = w - bw - 16;
       var by = h - bh - 16;
@@ -1504,15 +1557,15 @@
       ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(copy.calibratedTag, bx + 58, by + 10);
+      ctx.fillText(copy.calibratedTag, bx + 58, by + 11);
 
       ctx.fillStyle = PALETTE.white;
-      ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-      ctx.fillText("108 km/h · xG 0.68", bx + 58, by + 25);
+      ctx.font = "800 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText(copy.visionLine1, bx + 58, by + 26);
 
-      ctx.fillStyle = "rgba(247,247,245,0.68)";
+      ctx.fillStyle = "rgba(247,247,245,0.72)";
       ctx.font = "600 8.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-      ctx.fillText(copy.errLabel + " < 0.14 m", bx + 58, by + 44);
+      ctx.fillText(copy.visionLine2, bx + 58, by + 44);
       ctx.restore();
     }
   }
@@ -1934,7 +1987,7 @@
 
       // Bottom-right calibration telemetry badge
       if (w >= 340) {
-        var bw = 152;
+        var bw = 228;
         var bh = 44;
         var bx = w - bw - 14;
         var by = h - bh - 14;
@@ -1953,7 +2006,7 @@
 
         ctx.fillStyle = PALETTE.white;
         ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-        ctx.fillText(copy.errLabel + " < 0.14 m  |  108 km/h", bx + 10, by + 22);
+        ctx.fillText(copy.visionLine1 + "  |  " + copy.visionLine2, bx + 10, by + 22);
       }
     } else {
       // Raw subtle vignette & hall timestamp look (NO tactical UI!)
