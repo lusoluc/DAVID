@@ -165,12 +165,16 @@ window.DavidSessionBuilder = (() => {
 
   function updateExportSummaryUI() {
     const fmt = document.getElementById("sessExportFormatSelect")?.value || "davidpack";
-    const fmtLabel = fmt === "mp4_zip" ? "MP4-ZIP" : (fmt === "merged_mp4" ? "Gesamt-MP4" : ".davidpack");
+    const fmtLabel = fmt === "mp4_zip"
+      ? "MP4-ZIP"
+      : (fmt === "merged_mp4"
+        ? "Gesamt-MP4"
+        : (fmt === "whatsapp_feedback" ? "WhatsApp-Feedback (<12 MB)" : ".davidpack"));
     const burn = Boolean(document.getElementById("sessExportBurnDrawings")?.checked);
     const arch = Boolean(document.getElementById("sessExportCopyArchive")?.checked);
     const parts = [`Format: ${fmtLabel}`];
     if (arch) parts.push("☁ Auto-Archiv");
-    if (burn) parts.push("Zeichnungen eingebrannt");
+    if (burn || fmt === "whatsapp_feedback") parts.push("Zeichnungen eingebrannt");
     const sumEl = document.getElementById("sessExportSummaryLine");
     if (sumEl) sumEl.textContent = parts.join(" · ");
 
@@ -776,7 +780,9 @@ window.DavidSessionBuilder = (() => {
       const fmt = String(ex.format || "").toLowerCase();
       const badgeTxt = fmt.includes("davidpack") || fn.endsWith(".davidpack")
         ? "📦 .davidpack"
-        : (fmt.includes("zip") || fn.endsWith(".zip") ? "🗜 MP4-ZIP" : "🎬 Gesamt-MP4");
+        : (fmt.includes("whatsapp") || /whatsapp/i.test(fn)
+          ? "💬 WhatsApp-MP4"
+          : (fmt.includes("zip") || fn.endsWith(".zip") ? "🗜 MP4-ZIP" : "🎬 Gesamt-MP4"));
       const dlUrl = ex.download_url || `/api/session-exports/${encodeURIComponent(fn)}`;
       return `
         <div class="sess-card" data-exp-file="${esc(fn)}">

@@ -1,0 +1,76 @@
+{
+  "locale": "de",
+  "sport": "Handball",
+  "positions": {
+    "goalkeeper": "Torwart",
+    "left_wing": "Linksaußen",
+    "right_wing": "Rechtsaußen",
+    "left_back": "Rückraum Links",
+    "center_back": "Rückraum Mitte",
+    "right_back": "Rückraum Rechts",
+    "pivot": "Kreisläufer"
+  },
+  "abbreviations": {
+    "GK": "TW",
+    "LW": "LA",
+    "RW": "RA",
+    "LB": "RL",
+    "CB": "RM",
+    "RB": "RR",
+    "PV": "KM",
+    "FB": "TGS",
+    "7m": "7m",
+    "2min": "2 Min."
+  },
+  "actions": {
+    "shot": "Wurf",
+    "jump_shot": "Sprungwurf",
+    "standing_shot": "Schlagwurf",
+    "lob": "Heber",
+    "spin_shot": "Dreher",
+    "save": "Parade",
+    "fast_break": "Tempogegenstoß",
+    "first_wave": "1. Welle",
+    "second_wave": "2. Welle",
+    "steal": "Ballgewinn",
+    "assist": "Assist",
+    "screen": "Sperre (Angriff)",
+    "block": "Block (Abwehr)"
+  },
+  "errors_and_penalties": {
+    "technical_fault": "Technischer Fehler",
+    "steps": "Schrittfehler",
+    "offensive_foul": "Stürmerfoul",
+    "area_violation": "Kreis ab",
+    "free_throw_9m": "Freiwurf (9m)",
+    "penalty_7m": "Siebenmeter (7m)",
+    "suspension_2min": "2-Minuten-Strafe",
+    "yellow_card": "Gelbe Karte",
+    "red_card": "Rote Karte",
+    "blue_card": "Blaue Karte",
+    "timeout": "Auszeit",
+    "passive_play": "Passives Spiel"
+  },
+  "tactics_and_phases": {
+    "first_half": "1. Halbzeit",
+    "second_half": "2. Halbzeit",
+    "overtime": "Verlängerung",
+    "offense": "Angriff",
+    "defense": "Abwehr",
+    "power_play": "Überzahl",
+    "short_handed": "Unterzahl",
+    "empty_goal_7v6": "Leeres Tor (7 gegen 6)"
+  },
+  "analytics_ui": {
+    "shooting_efficiency": "Wurfquote",
+    "goalkeeper_efficiency": "Torwartquote",
+    "match_report": "Spielbericht",
+    "possession": "Ballbesitz",
+    "turnovers": "Ballverluste",
+    "goals": "Tore",
+    "missed_shots": "Fehlwürfe",
+    "shot_chart": "Wurfbild / Heatmap",
+    "live_tagging": "Live-Tagging",
+    "export_stats": "Statistik exportieren"
+  }
+}

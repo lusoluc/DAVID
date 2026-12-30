@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import io
 import json
 import math
 import os
@@ -19,6 +20,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import quote
 
 from .analyzer import (
     acquire_heavy_job_slot,
@@ -41,6 +43,8 @@ from .db import (
 from .exporter import (
     _build_crop_filter,
     _compute_output_size,
+    _load_bold_font,
+    _load_font,
     _parse_clip_crop,
     _render_overlay_png,
     _transform_drawing_for_crop,
@@ -51,7 +55,7 @@ from .video_utils import probe_video
 
 VALID_RENDER_PROFILES = ("720p", "540p")
 PROFILE_HEIGHTS = {"720p": 720, "540p": 540}
-VALID_EXPORT_FORMATS = ("davidpack", "mp4_zip", "merged_mp4")
+VALID_EXPORT_FORMATS = ("davidpack", "mp4_zip", "merged_mp4", "whatsapp_feedback")
 ARCHIVE_SUBDIR_NAME = "Kabinen-Sessions"
 
 _UMLAUT_MAP = str.maketrans(
@@ -73,8 +77,9 @@ def normalize_render_profile(profile: Optional[str]) -> str:
 
 
 def sanitize_export_name(name: Optional[str], default: str = "Kabinen_Session") -> str:
-    """Turn arbitrary German session/clip titles into clean readable safe filenames."""
-    return sanitize_safe_name(name, default=default, max_len=72, is_filename=True)
+    """Turn arbitrary German session/clip titles into clean readable URL-safe filenames."""
+    cleaned = re.sub(r"[#%?&+]+", "", str(name or ""))
+    return sanitize_safe_name(cleaned, default=default, max_len=72, is_filename=True)
 
 
 def generate_share_token(length: int = 10) -> str:
@@ -376,7 +381,14 @@ def list_session_exports() -> list[dict[str, Any]]:
         except OSError:
             continue
         ext = p.suffix.lower()
-        fmt = "davidpack" if ext == ".davidpack" else ("mp4_zip" if ext == ".zip" else "merged_mp4")
+        if ext == ".davidpack":
+            fmt = "davidpack"
+        elif ext == ".zip":
+            fmt = "mp4_zip"
+        elif p.stem.lower().endswith("_whatsapp") or "_whatsapp_" in p.stem.lower():
+            fmt = "whatsapp_feedback"
+        else:
+            fmt = "merged_mp4"
         created_iso = datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(timespec="seconds")
         items.append(
             {
@@ -385,7 +397,7 @@ def list_session_exports() -> list[dict[str, Any]]:
                 "size_bytes": int(st.st_size),
                 "size_mb": round(st.st_size / (1024 * 1024), 2),
                 "created_at": created_iso,
-                "download_url": f"/api/session-exports/{p.name}",
+                "download_url": f"/api/session-exports/{quote(p.name, safe='')}",
             }
         )
     items.sort(key=lambda x: x["created_at"], reverse=True)
@@ -1202,6 +1214,339 @@ def _concat_session_mp4s(clip_paths: list[Path], out_mp4: Path, cpu_profile: str
         raise
 
 
+def _wrap_text_to_width(draw: Any, text: str, font: Any, max_width: int, max_lines: int = 8) -> list[str]:
+    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not clean:
+        return []
+    words = clean.split(" ")
+    lines: list[str] = []
+    cur = ""
+    for word in words:
+        cand = f"{cur} {word}".strip() if cur else word
+        try:
+            w = float(draw.textlength(cand, font=font))
+        except Exception:
+            bbox = draw.textbbox((0, 0), cand, font=font)
+            w = float(bbox[2] - bbox[0])
+        if w <= max_width or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = word
+            if len(lines) >= max_lines:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    elif cur and lines:
+        lines[-1] = lines[-1].rstrip(" .") + "…"
+    return lines
+
+
+def _render_coaching_title_card_png(
+    title: str,
+    note: str,
+    index_label: str,
+    size: tuple[int, int] = (1280, 720),
+) -> bytes:
+    """Render a crisp dark-navy coaching title card PNG with amber accent bar & wrapped note."""
+    from PIL import Image, ImageDraw
+
+    w, h = max(320, int(size[0])), max(180, int(size[1]))
+    scale = min(w / 1280.0, h / 720.0)
+    bg_color = (11, 18, 32)       # #0b1220 dark navy
+    panel_color = (17, 27, 46)    # subtle elevated card
+    amber = (245, 158, 11)        # #f59e0b amber accent
+    text_white = (248, 250, 252)
+    text_muted = (203, 213, 225)
+    badge_text = (11, 18, 32)
+
+    img = Image.new("RGB", (w, h), bg_color)
+    draw = ImageDraw.Draw(img)
+
+    pad_x = max(28, int(84 * scale))
+    pad_y = max(24, int(68 * scale))
+    card_radius = max(8, int(22 * scale))
+    bar_w = max(6, int(12 * scale))
+
+    # Subtle inner coaching card panel
+    draw.rounded_rectangle(
+        [pad_x, pad_y, w - pad_x, h - pad_y],
+        radius=card_radius,
+        fill=panel_color,
+        outline=(30, 41, 59),
+        width=max(1, int(2 * scale)),
+    )
+    # Left amber accent bar
+    draw.rounded_rectangle(
+        [pad_x, pad_y, pad_x + bar_w, h - pad_y],
+        radius=max(3, bar_w // 2),
+        fill=amber,
+    )
+
+    inner_x = pad_x + bar_w + max(22, int(48 * scale))
+    inner_right = w - pad_x - max(22, int(48 * scale))
+    max_text_w = max(120, inner_right - inner_x)
+    y = pad_y + max(20, int(48 * scale))
+
+    badge_font = _load_bold_font(max(14, int(24 * scale)))
+    title_font = _load_bold_font(max(20, int(44 * scale)))
+    note_font = _load_font(max(16, int(34 * scale)))
+    footer_font = _load_font(max(11, int(18 * scale)))
+
+    # Scene badge
+    badge_str = str(index_label or "Szene").strip()
+    if badge_str:
+        tb = draw.textbbox((0, 0), badge_str, font=badge_font)
+        bw = (tb[2] - tb[0]) + max(16, int(34 * scale))
+        bh = (tb[3] - tb[1]) + max(10, int(20 * scale))
+        draw.rounded_rectangle([inner_x, y, inner_x + bw, y + bh], radius=max(6, bh // 3), fill=amber)
+        draw.text(
+            (inner_x + max(8, int(17 * scale)), y + max(4, int(8 * scale)) - tb[1]),
+            badge_str,
+            font=badge_font,
+            fill=badge_text,
+        )
+        y += bh + max(16, int(34 * scale))
+
+    # Title
+    clean_title = str(title or "").strip()
+    if clean_title:
+        title_lines = _wrap_text_to_width(draw, clean_title, title_font, max_text_w, max_lines=2)
+        for line in title_lines:
+            draw.text((inner_x, y), line, font=title_font, fill=text_white)
+            y += max(26, int(56 * scale))
+        y += max(8, int(18 * scale))
+
+    # Thin amber divider under title
+    div_w = min(max_text_w, max(60, int(140 * scale)))
+    draw.rectangle([inner_x, y, inner_x + div_w, y + max(2, int(4 * scale))], fill=amber)
+    y += max(16, int(32 * scale))
+
+    # Coaching note
+    clean_note = str(note or "").strip()
+    if clean_note:
+        avail_h = max(40, (h - pad_y - max(36, int(68 * scale))) - y)
+        line_h = max(22, int(46 * scale))
+        max_lines = max(2, min(8, avail_h // line_h))
+        note_lines = _wrap_text_to_width(draw, clean_note, note_font, max_text_w, max_lines=max_lines)
+        for line in note_lines:
+            draw.text((inner_x, y), line, font=note_font, fill=text_muted)
+            y += line_h
+
+    # Subtle bottom branding
+    draw.text(
+        (inner_x, h - pad_y - max(22, int(40 * scale))),
+        "DAVID · Video-Feedback",
+        font=footer_font,
+        fill=(100, 116, 139),
+    )
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _render_whatsapp_title_segment(
+    png_bytes: bytes,
+    out_mp4: Path,
+    size: tuple[int, int],
+    duration_s: float = 2.0,
+    threads: int = 2,
+) -> float:
+    tmp_png = out_mp4.with_suffix(".png")
+    tmp_png.write_bytes(png_bytes)
+    try:
+        cmd = [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-threads", str(threads),
+            "-loop", "1", "-t", f"{duration_s:.2f}", "-i", str(tmp_png),
+            "-f", "lavfi", "-t", f"{duration_s:.2f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+            "-vf", f"scale={size[0]}:{size[1]},format=yuv420p",
+            "-r", "25", "-g", "25",
+            "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main", "-level", "3.1",
+            "-pix_fmt", "yuv420p", "-crf", "24",
+            "-c:a", "aac", "-b:a", "96k", "-ar", "44100", "-ac", "2",
+            "-shortest", "-movflags", "+faststart",
+            str(out_mp4),
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, **low_priority_popen_kwargs())
+        if res.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size <= 0:
+            err = res.stderr.decode("utf-8", errors="replace")
+            raise RuntimeError(f"Titelkarten-Encoding fehlgeschlagen: {err[-300:]}")
+    finally:
+        tmp_png.unlink(missing_ok=True)
+    return duration_s
+
+
+def _render_whatsapp_clip_segment(
+    src_mp4: Path,
+    out_mp4: Path,
+    size: tuple[int, int],
+    speed: float = 1.0,
+    has_audio: bool = False,
+    threads: int = 2,
+) -> float:
+    """Normalize a prepared clip to uniform H.264/AAC (25fps, yuv420p, 44.1kHz stereo) with optional 0.5x slow-mo."""
+    is_slow = abs(float(speed or 1.0) - 0.5) < 0.08
+    w, h = int(size[0]), int(size[1])
+    vf_parts = [
+        f"scale={w}:{h}:force_original_aspect_ratio=decrease",
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0b1220",
+        "setsar=1",
+    ]
+    if is_slow:
+        vf_parts.append("setpts=2.0*PTS")
+    vf_parts.append("format=yuv420p")
+    vf = ",".join(vf_parts)
+
+    src_dur = 0.0
+    try:
+        info = probe_video(src_mp4)
+        src_dur = max(0.1, float(info.get("duration") or 0.0))
+        if "has_audio" in info:
+            has_audio = bool(info["has_audio"])
+    except Exception:
+        pass
+    eff_dur = (src_dur * 2.0) if (is_slow and src_dur > 0) else src_dur
+
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-threads", str(threads), "-i", str(src_mp4)]
+    if has_audio:
+        cmd += ["-map", "0:v:0", "-map", "0:a:0", "-vf", vf]
+        if is_slow:
+            cmd += ["-af", "atempo=0.5"]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
+        cmd += ["-map", "0:v:0", "-map", "1:a:0", "-vf", vf, "-shortest"]
+
+    cmd += [
+        "-r", "25", "-g", "25",
+        "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main", "-level", "3.1",
+        "-pix_fmt", "yuv420p", "-crf", "23",
+        "-c:a", "aac", "-b:a", "96k", "-ar", "44100", "-ac", "2",
+        "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=240, **low_priority_popen_kwargs())
+    if res.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size <= 0:
+        err = res.stderr.decode("utf-8", errors="replace")
+        raise RuntimeError(f"WhatsApp-Clip-Aufbereitung fehlgeschlagen: {err[-300:]}")
+
+    try:
+        out_info = probe_video(out_mp4)
+        if float(out_info.get("duration") or 0.0) > 0:
+            eff_dur = float(out_info["duration"])
+    except Exception:
+        pass
+    return max(0.25, eff_dur)
+
+
+def _export_whatsapp_feedback_mp4(
+    clip_files: list[tuple[dict[str, Any], dict[str, Any], Path, Optional[Path], str]],
+    out_mp4: Path,
+    profile: str = "720p",
+    cpu_profile: str = "balanced",
+    job_id: Optional[str] = None,
+) -> float:
+    """Build a WhatsApp-friendly <=11.5 MB MP4 with coaching title cards & optional 0.5x slow-mo."""
+    if not clip_files:
+        raise ValueError("Keine Clips für WhatsApp-Feedback vorhanden.")
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    disk_ok, _free_mb, disk_msg = ensure_disk_space(out_mp4.parent, min_free_mb=120.0)
+    if not disk_ok:
+        raise RuntimeError(disk_msg)
+
+    size = (960, 540) if normalize_render_profile(profile) == "540p" else (1280, 720)
+    threads = safe_cpu_threads(cpu_profile)
+    tmp_out = out_mp4.with_name(f"{out_mp4.stem}.tmp.{os.getpid()}.mp4")
+    tmp_out.unlink(missing_ok=True)
+
+    total_items = len(clip_files)
+    try:
+        with tempfile.TemporaryDirectory(prefix="david_wa_") as tmp:
+            tmp_dir = Path(tmp)
+            segments: list[Path] = []
+            total_dur = 0.0
+
+            for idx, (it, ce, fp, _tp, _safe_name) in enumerate(clip_files, start=1):
+                if job_id and is_job_cancelled(job_id):
+                    raise RuntimeError("Export abgebrochen.")
+                title = str(it.get("clip_title") or it.get("play_name") or "").strip()
+                coach_note = str(it.get("coach_note") or it.get("clip_notes") or "").strip()
+                if coach_note or title:
+                    card_png = _render_coaching_title_card_png(
+                        title=title or f"Szene {idx}",
+                        note=coach_note,
+                        index_label=f"Szene {idx} / {total_items}",
+                        size=size,
+                    )
+                    card_mp4 = tmp_dir / f"seg_{idx:03d}_card.mp4"
+                    total_dur += _render_whatsapp_title_segment(card_png, card_mp4, size=size, duration_s=2.0, threads=threads)
+                    segments.append(card_mp4)
+
+                speed = float(it.get("default_speed") or 1.0)
+                has_audio = bool((it.get("video_row") or {}).get("has_audio", False))
+                clip_mp4 = tmp_dir / f"seg_{idx:03d}_clip.mp4"
+                total_dur += _render_whatsapp_clip_segment(
+                    src_mp4=fp,
+                    out_mp4=clip_mp4,
+                    size=size,
+                    speed=speed,
+                    has_audio=has_audio,
+                    threads=threads,
+                )
+                segments.append(clip_mp4)
+                if job_id:
+                    update_job(
+                        job_id,
+                        progress=78.0 + (idx / max(1, total_items)) * 11.0,
+                        message=f"WhatsApp-Feedback: Szene {idx}/{total_items} aufbereitet...",
+                    )
+
+            list_file = tmp_dir / "concat.txt"
+            list_lines = [
+                "file '" + str(seg.resolve()).replace("\\", "/").replace("'", "'\\''") + "'"
+                for seg in segments
+            ]
+            list_file.write_text("\n".join(list_lines), encoding="utf-8")
+
+            # Auto-calculate target video bitrate aiming for <= 11.5 MB total (audio = 96 kbps)
+            target_kbps = max(450, min(1400, int((11.2 * 8192) / max(5.0, total_dur) - 96)))
+            maxrate_kbps = int(round(target_kbps * 1.25))
+            bufsize_kbps = int(round(target_kbps * 2.0))
+
+            if job_id:
+                update_job(job_id, progress=90.0, message=f"Komprimiere WhatsApp-Video ({target_kbps} kbps)...")
+
+            cmd = [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-threads", str(threads),
+                "-f", "concat", "-safe", "0", "-i", str(list_file),
+                "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main", "-level", "3.1",
+                "-pix_fmt", "yuv420p",
+                "-b:v", f"{target_kbps}k",
+                "-maxrate", f"{maxrate_kbps}k",
+                "-bufsize", f"{bufsize_kbps}k",
+                "-c:a", "aac", "-b:a", "96k", "-ar", "44100", "-ac", "2",
+                "-movflags", "+faststart",
+                str(tmp_out),
+            ]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=360, **low_priority_popen_kwargs())
+            if res.returncode != 0 or not tmp_out.exists() or tmp_out.stat().st_size <= 0:
+                err = res.stderr.decode("utf-8", errors="replace")
+                raise RuntimeError(f"FFmpeg WhatsApp-Export fehlgeschlagen: {err[-400:]}")
+
+        os.replace(tmp_out, out_mp4)
+        return total_dur
+    except OSError as exc:
+        tmp_out.unlink(missing_ok=True)
+        if exc.errno == errno.ENOSPC:
+            raise RuntimeError("Speicherplatz voll – WhatsApp-Video konnte nicht gespeichert werden.") from exc
+        raise RuntimeError(f"WhatsApp-Video konnte nicht gespeichert werden: {exc}") from exc
+    except Exception:
+        tmp_out.unlink(missing_ok=True)
+        raise
+
+
 def start_session_export_job(
     session_id: int,
     format: str = "davidpack",
@@ -1210,10 +1555,10 @@ def start_session_export_job(
     copy_to_archive: bool = False,
     cpu_profile: str = "balanced",
 ) -> str:
-    """Export a trainer session as .davidpack, numbered MP4 .zip, or merged .mp4 into SESSION_EXPORTS_DIR."""
+    """Export a trainer session as .davidpack, numbered MP4 .zip, merged .mp4, or WhatsApp feedback .mp4."""
     fmt = str(format or "davidpack").strip().lower()
     if fmt not in VALID_EXPORT_FORMATS:
-        raise ValueError(f"Ungültiges Export-Format: {fmt} (erlaubt: davidpack, mp4_zip, merged_mp4).")
+        raise ValueError(f"Ungültiges Export-Format: {fmt} (erlaubt: davidpack, mp4_zip, merged_mp4, whatsapp_feedback).")
     norm_cpu = normalize_cpu_profile(cpu_profile)
 
     with get_db() as conn:
@@ -1224,8 +1569,13 @@ def start_session_export_job(
     if not bundle["items"]:
         raise ValueError("Die Session enthält noch keine Clips.")
 
-    use_burn = bool(session.get("burn_drawings")) if burn_drawings is None else bool(burn_drawings)
+    if fmt == "whatsapp_feedback":
+        use_burn = True
+    else:
+        use_burn = bool(session.get("burn_drawings")) if burn_drawings is None else bool(burn_drawings)
     desired_name = sanitize_export_name(export_name or session["title"], default="Kabinen_Session")
+    if fmt == "whatsapp_feedback" and not desired_name.lower().endswith("_whatsapp"):
+        desired_name = f"{desired_name}_WhatsApp"
     ext = ".davidpack" if fmt == "davidpack" else (".zip" if fmt == "mp4_zip" else ".mp4")
     video_id = int(session.get("primary_video_id") or bundle["items"][0]["video_id"] or 0)
 
@@ -1332,6 +1682,14 @@ def start_session_export_job(
                 except Exception:
                     tmp_zip.unlink(missing_ok=True)
                     raise
+            elif fmt == "whatsapp_feedback":
+                _export_whatsapp_feedback_mp4(
+                    clip_files=clip_files,
+                    out_mp4=out_path,
+                    profile=profile,
+                    cpu_profile=norm_cpu,
+                    job_id=job_id,
+                )
             else:
                 _concat_session_mp4s([fp for _, _, fp, _, _ in clip_files], out_path, cpu_profile=norm_cpu)
 
@@ -1361,7 +1719,7 @@ def start_session_export_job(
                     "session_id": session_id,
                     "format": fmt,
                     "filename": out_path.name,
-                    "download_url": f"/api/session-exports/{out_path.name}",
+                    "download_url": f"/api/session-exports/{quote(out_path.name, safe='')}",
                     "size_bytes": size_bytes,
                     "size_mb": size_mb,
                     "archive": archive_info,

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DAVID Live-Tag">
+  <meta name="theme-color" content="#0b1220">
+  <title>DAVID Live-Hallen-Tagger</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="/static/css/live-tag.css">
+</head>
+<body>
+  <div class="lt-app">
+    <!-- Top Header -->
+    <header class="lt-header">
+      <div class="lt-header-left">
+        <a id="ltBackLink" class="lt-btn sm ghost" href="/session" data-lt-i18n="back_cabin">← Kabine</a>
+        <div class="lt-match-inputs">
+          <input id="ltMatchTitle" class="lt-match-input" type="text" maxlength="60" placeholder="Spiel / Gegner…" data-lt-i18n-placeholder="match_placeholder" autocomplete="off">
+        </div>
+      </div>
+      <div class="lt-header-right">
+        <select id="ltLangSelect" class="lt-lang-select" aria-label="Language">
+          <option value="de">🇩🇪 DE</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="pt-PT">🇵🇹 PT-PT</option>
+          <option value="pt-BR">🇧🇷 PT-BR</option>
+        </select>
+        <button id="ltWakeBtn" class="lt-btn sm ghost icon-btn" type="button" title="Wake Lock" aria-pressed="false">☀</button>
+      </div>
+    </header>
+
+    <!-- Big Match Stopwatch Bar -->
+    <section class="lt-clock-bar" aria-label="Match clock">
+      <div class="lt-clock-main">
+        <span id="ltHalfBadge" class="lt-half-badge">1. HZ</span>
+        <div id="ltClockDisplay" class="lt-clock-display">00:00</div>
+        <span id="ltRunDot" class="lt-run-dot" aria-hidden="true"></span>
+      </div>
+      <div class="lt-clock-controls">
+        <button id="ltBtnStartPause" class="lt-btn primary lt-clock-primary" type="button">▶ Anpfiff 1. HZ</button>
+        <button id="ltBtnStartH2" class="lt-btn sm ghost" type="button">▶ 2. HZ</button>
+        <button id="ltBtnMinus5" class="lt-btn sm ghost lt-adj-btn" type="button">−5s</button>
+        <button id="ltBtnPlus5" class="lt-btn sm ghost lt-adj-btn" type="button">+5s</button>
+        <button id="ltBtnResetClock" class="lt-btn sm ghost lt-adj-btn" type="button" title="Reset">↺</button>
+      </div>
+    </section>
+
+    <!-- 2 Tabs -->
+    <nav class="lt-tabs" role="tablist">
+      <button id="ltTabLive" class="lt-tab active" role="tab" aria-selected="true" data-tab="live" type="button">⚡ Live-Tag</button>
+      <button id="ltTabGk" class="lt-tab" role="tab" aria-selected="false" data-tab="gk" type="button">🧤 Torwart Live</button>
+    </nav>
+
+    <!-- Scrollable Workspace -->
+    <main class="lt-main">
+      <!-- TAB 1: Live-Tag -->
+      <section id="ltPanelLive" class="lt-panel" role="tabpanel" aria-labelledby="ltTabLive">
+        <!-- Optional 1-Tap Player Bar -->
+        <div class="lt-player-strip-wrap">
+          <div class="lt-strip-head">
+            <span id="ltPlayerStripLabel" class="lt-micro-label">Spieler # (optional)</span>
+            <div class="lt-strip-actions">
+              <select id="ltTeamSelect" class="lt-team-select hidden" aria-label="Team"></select>
+              <button id="ltBtnClearPlayer" class="lt-chip-clear hidden" type="button">✕</button>
+              <button id="ltBtnCustomNum" class="lt-mini-btn" type="button"># ⌨</button>
+            </div>
+          </div>
+          <div id="ltPlayerStrip" class="lt-player-strip"></div>
+        </div>
+
+        <!-- 9 Huge 56px+ Thumb Buttons -->
+        <div id="ltTagGrid" class="lt-tag-grid">
+          <button class="lt-tag-btn tag-goal" data-tag="goal" type="button"><span class="ico">⚽</span><span class="lbl">Tor</span></button>
+          <button class="lt-tag-btn tag-save" data-tag="save" type="button"><span class="ico">🧤</span><span class="lbl">Parade</span></button>
+          <button class="lt-tag-btn tag-miss" data-tag="miss" type="button"><span class="ico">❌</span><span class="lbl">Fehlwurf</span></button>
+          <button class="lt-tag-btn tag-fb" data-tag="fast_break" type="button"><span class="ico">⚡</span><span class="lbl">Gegenstoß</span></button>
+          <button class="lt-tag-btn tag-play" data-tag="play" type="button"><span class="ico">🎯</span><span class="lbl">Spielzug</span></button>
+          <button class="lt-tag-btn tag-def" data-tag="defense" type="button"><span class="ico">🛡️</span><span class="lbl">Abwehr</span></button>
+          <button class="lt-tag-btn tag-steal" data-tag="steal" type="button"><span class="ico">🔄</span><span class="lbl">Ballgewinn</span></button>
+          <button class="lt-tag-btn tag-fault" data-tag="tech_fault" type="button"><span class="ico">⚠</span><span class="lbl">Techn. Fehler</span></button>
+          <button class="lt-tag-btn tag-7m" data-tag="seven_m" type="button"><span class="ico">⏱</span><span class="lbl">7m</span></button>
+        </div>
+
+        <!-- Live Event Log -->
+        <section class="lt-card">
+          <div class="lt-card-head">
+            <h2 id="ltLogHeading">Protokoll (0)</h2>
+            <div class="lt-log-actions">
+              <button id="ltBtnUndoEvent" class="lt-btn sm ghost" type="button" disabled>↩ Undo</button>
+              <button id="ltBtnClearAll" class="lt-btn sm danger" type="button">🗑</button>
+            </div>
+          </div>
+          <div id="ltEventLog" class="lt-log-list">
+            <div class="lt-empty" data-lt-i18n="log_empty">Noch keine Szenen getaggt. Tippe oben auf eine Aktion!</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 2: Torwart Live (Instant Halftime 3x3 Heatmap) -->
+      <section id="ltPanelGk" class="lt-panel hidden" role="tabpanel" aria-labelledby="ltTabGk">
+        <div class="lt-card lt-gk-card">
+          <!-- Opponent Shooter # Quick Input -->
+          <div class="lt-gk-row">
+            <label id="ltShooterLabel" class="lt-micro-label" for="ltShooterInput">Gegner-Schütze #</label>
+            <div class="lt-shooter-controls">
+              <input id="ltShooterInput" class="lt-shooter-input" type="text" inputmode="numeric" maxlength="4" placeholder="#9">
+              <div id="ltShooterRecent" class="lt-recent-pills"></div>
+            </div>
+          </div>
+
+          <!-- Origin Pills -->
+          <div class="lt-gk-row">
+            <span id="ltOriginLabel" class="lt-micro-label">Wurfposition</span>
+            <div id="ltOriginPills" class="lt-origin-pills"></div>
+          </div>
+
+          <!-- Large Touch 3x3 Goal Grid (OL..UR) -->
+          <div class="lt-gk-row">
+            <span id="ltZoneLabel" class="lt-micro-label">Zielzone im Tor</span>
+            <div class="lt-goal-frame">
+              <div id="ltZoneGrid" class="lt-goal-grid" role="group" aria-label="Goal 3x3 Grid"></div>
+            </div>
+          </div>
+
+          <!-- 3 Outcome Buttons -->
+          <div class="lt-gk-outcomes">
+            <button id="ltOutcomeSave" class="lt-outcome-btn out-save" data-outcome="save" type="button">🧤 Parade</button>
+            <button id="ltOutcomeGoal" class="lt-outcome-btn out-goal" data-outcome="goal_against" type="button">⚽ Gegentor</button>
+            <button id="ltOutcomeMiss" class="lt-outcome-btn out-miss" data-outcome="miss_block" type="button">🧱 Vorbei/Block</button>
+          </div>
+          <div id="ltGkHint" class="lt-gk-hint"></div>
+        </div>
+
+        <!-- Instant Halftime 3x3 Heatmap -->
+        <section class="lt-card">
+          <div class="lt-card-head">
+            <h2 id="ltHeatmapHeading">Halbzeit-Heatmap (0 Würfe)</h2>
+            <button id="ltBtnUndoGk" class="lt-btn sm ghost" type="button" disabled>↩ Undo</button>
+          </div>
+          <div class="lt-kpi-row">
+            <div class="lt-kpi"><strong id="ltGkKpiPct">–</strong><span id="ltGkKpiPctLbl">Quote</span></div>
+            <div class="lt-kpi"><strong id="ltGkKpiSaves">0</strong><span id="ltGkKpiSavesLbl">Paraden</span></div>
+            <div class="lt-kpi"><strong id="ltGkKpiGoals">0</strong><span id="ltGkKpiGoalsLbl">Gegentore</span></div>
+            <div class="lt-kpi"><strong id="ltGkKpiMiss">0</strong><span id="ltGkKpiMissLbl">Vorbei/Block</span></div>
+          </div>
+          <div class="lt-goal-frame heatmap-frame">
+            <div id="ltHeatmapGrid" class="lt-heatmap-grid"></div>
+          </div>
+
+          <!-- Per-Opponent Breakdown -->
+          <div class="lt-opp-wrap">
+            <h3 id="ltOppHeading" class="lt-sub-heading">Pro Schütze</h3>
+            <div id="ltOppList" class="lt-opp-list">
+              <div class="lt-empty" data-lt-i18n="gk_empty">Noch keine Torwart-Würfe erfasst.</div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Bottom Export & PC Sync Bar -->
+    <footer class="lt-sync-bar">
+      <button id="ltBtnShareExport" class="lt-btn primary lt-sync-btn" type="button">📤 Teilen / .davidtags</button>
+      <button id="ltBtnSendPc" class="lt-btn ghost lt-sync-btn" type="button">📡 An DAVID-PC</button>
+    </footer>
+  </div>
+
+  <!-- Custom Player Number Keypad Modal -->
+  <div id="ltNumModal" class="lt-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="lt-modal-card">
+      <div class="lt-modal-head">
+        <h3 id="ltNumModalTitle">Trikotnummer</h3>
+        <button id="ltNumModalClose" class="lt-btn sm ghost" type="button">✕</button>
+      </div>
+      <div id="ltKeypadDisplay" class="lt-keypad-display">#</div>
+      <div class="lt-keypad-grid">
+        <button class="lt-key" data-k="1" type="button">1</button>
+        <button class="lt-key" data-k="2" type="button">2</button>
+        <button class="lt-key" data-k="3" type="button">3</button>
+        <button class="lt-key" data-k="4" type="button">4</button>
+        <button class="lt-key" data-k="5" type="button">5</button>
+        <button class="lt-key" data-k="6" type="button">6</button>
+        <button class="lt-key" data-k="7" type="button">7</button>
+        <button class="lt-key" data-k="8" type="button">8</button>
+        <button class="lt-key" data-k="9" type="button">9</button>
+        <button class="lt-key act" data-k="clr" type="button">C</button>
+        <button class="lt-key" data-k="0" type="button">0</button>
+        <button class="lt-key act" data-k="del" type="button">⌫</button>
+      </div>
+      <button id="ltKeypadOk" class="lt-btn primary" style="width:100%;margin-top:10px;min-height:48px;" type="button">✓ OK</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="ltToast" class="lt-toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/live-tag.js"></script>
+</body>
+</html>

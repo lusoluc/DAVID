@@ -1138,6 +1138,34 @@ input, button, select {
   }
 }
 
+/* ====== Smartphone Portrait Swipe Hint ====== */
+.swipe-hint-pill {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(248, 250, 252, 0.82);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 15;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .player-view:not(.tv-mode) .swipe-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
 /* ====== Modals (PIN & Offline Download) ====== */
 .modal-backdrop {
   position: fixed;

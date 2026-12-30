@@ -1,0 +1,76 @@
+{
+  "locale": "pt-PT",
+  "sport": "Andebol",
+  "positions": {
+    "goalkeeper": "Guarda-redes",
+    "left_wing": "Ponta Esquerda",
+    "right_wing": "Ponta Direita",
+    "left_back": "Lateral Esquerdo",
+    "center_back": "Central",
+    "right_back": "Lateral Direito",
+    "pivot": "Pivô"
+  },
+  "abbreviations": {
+    "GK": "GR",
+    "LW": "PE",
+    "RW": "PD",
+    "LB": "LE",
+    "CB": "C",
+    "RB": "LD",
+    "PV": "PV",
+    "FB": "CA",
+    "7m": "7m",
+    "2min": "2 min"
+  },
+  "actions": {
+    "shot": "Remate",
+    "jump_shot": "Remate em suspensão",
+    "standing_shot": "Remate em apoio",
+    "lob": "Chapéu",
+    "spin_shot": "Remate com efeito",
+    "save": "Defesa",
+    "fast_break": "Contra-ataque",
+    "first_wave": "1.ª vaga",
+    "second_wave": "2.ª vaga",
+    "steal": "Interceção",
+    "assist": "Assistência",
+    "screen": "Bloqueio",
+    "block": "Bloco"
+  },
+  "errors_and_penalties": {
+    "technical_fault": "Falha técnica",
+    "steps": "Passos",
+    "offensive_foul": "Falta atacante",
+    "area_violation": "Pisar a área",
+    "free_throw_9m": "Livre de 9 metros",
+    "penalty_7m": "Livre de 7 metros",
+    "suspension_2min": "Exclusão (2 min)",
+    "yellow_card": "Cartão amarelo",
+    "red_card": "Cartão vermelho",
+    "blue_card": "Cartão azul",
+    "timeout": "Desconto de tempo",
+    "passive_play": "Jogo passivo"
+  },
+  "tactics_and_phases": {
+    "first_half": "1.ª parte",
+    "second_half": "2.ª parte",
+    "overtime": "Prolongamento",
+    "offense": "Ataque",
+    "defense": "Defesa",
+    "power_play": "Superioridade numérica",
+    "short_handed": "Inferioridade numérica",
+    "empty_goal_7v6": "Baliza aberta (7x6)"
+  },
+  "analytics_ui": {
+    "shooting_efficiency": "Eficácia de remate",
+    "goalkeeper_efficiency": "Eficácia do guarda-redes",
+    "match_report": "Boletim de jogo",
+    "possession": "Posse de bola",
+    "turnovers": "Perdas de bola",
+    "goals": "Golos",
+    "missed_shots": "Remates falhados",
+    "shot_chart": "Mapa de remates",
+    "live_tagging": "Análise em direto",
+    "export_stats": "Exportar estatísticas"
+  }
+}

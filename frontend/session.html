@@ -33,6 +33,7 @@
           <option value="pt-BR">🇧🇷 PT-BR</option>
         </select>
         <span id="networkStatusBadge" class="badge live" data-i18n="tablet.connecting">📶 Verbinde…</span>
+        <a id="btnOpenLiveTag" class="btn sm ghost" href="/live-tag" data-tab-i18n="live_tag_link">⏱ Live-Tag</a>
         <button id="btnRefreshOverview" class="btn sm ghost" type="button" data-i18n="common.btn.refresh">↻ Aktualisieren</button>
       </div>
     </header>
@@ -136,6 +137,9 @@
 
       <!-- Floating Coaching-Note Pill -->
       <div id="notePill" class="note-pill hidden"></div>
+
+      <!-- Smartphone Portrait Swipe Hint Pill -->
+      <div id="swipeHintPill" class="swipe-hint-pill" data-tab-i18n="swipe_hint">◀ Wischen = nächste Szene ▶</div>
 
       <!-- Collapsible Right-Hand Clip Drawer (closed by default) -->
       <aside id="clipDrawer" class="clip-drawer" data-i18n-aria="tablet.scenes" aria-label="Szenenliste">

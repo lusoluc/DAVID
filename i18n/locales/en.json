@@ -97,7 +97,13 @@
       "archive": "📦 Archive",
       "export": "⬇ Export",
       "help": "❓ Help"
-    }
+    },
+    "kabine_mobile_upload": "📲 Video from Phone (QR)",
+    "kabine_mobile_upload_hint": "Wi-Fi upload",
+    "kabine_live_tag": "⏱ Live Arena Tagger (Phone)",
+    "kabine_live_tag_hint": "Offline app (QR)",
+    "kabine_import_tags": "📥 Import Live Tags (.davidtags)",
+    "kabine_import_tags_hint": "Wi-Fi / File"
   },
   "roles": {
     "goalkeeper": "Goalkeeper Coach",
@@ -178,7 +184,10 @@
       "stats_only": "📊 View stats only",
       "link_path": "Link",
       "kabine_sessions": "📱 Locker Room"
-    }
+    },
+    "qr_upload_title": "📲 Receive from phone via QR code",
+    "qr_upload_desc": "Scan the QR code — video transfers straight over Wi-Fi into DAVID.",
+    "qr_upload_link": "📲 From phone (QR)"
   },
   "controls": {
     "play": "▶ Play",
@@ -627,7 +636,8 @@
     "qr_mode_pack": "📦 QR for direct download (.davidpack)",
     "qr_share_link": "Link to share / open",
     "qr_placeholder": "Select a session to display its QR code.",
-    "wifi_tip": "Allow port 8765 in your firewall. Hall Wi-Fi blocked? Simply use a phone hotspot!"
+    "wifi_tip": "Allow port 8765 in your firewall. Hall Wi-Fi blocked? Simply use a phone hotspot!",
+    "export_whatsapp_option": "💬 WhatsApp Feedback Clip (title cards + slow-mo, <12 MB)"
   },
   "tablet": {
     "app_title": "DAVID Locker Room",
@@ -826,5 +836,85 @@
     "Auto-Analyse": "Auto-Analysis",
     "Aufstellung & Nummern": "Lineup & Numbers",
     "Handball-Szene": "Handball Scene"
+  },
+  "mobile_upload": {
+    "title": "📲 Video from Phone (QR Code)",
+    "subtitle": "Scan the QR code with your phone camera and send the video over Wi-Fi — no cables.",
+    "copy_url": "Copy",
+    "open_url": "Open",
+    "waiting": "⏳ Waiting for connection from phone…",
+    "uploading": "⬆ Uploading…",
+    "completed": "✅ Video received safely on PC!",
+    "failed": "Upload failed.",
+    "open_video": "▶ Open video now",
+    "new_qr": "🔄 New QR code",
+    "lan_ip": "Wi-Fi IP:",
+    "creating_qr": "⏳ Creating QR code…",
+    "link_copied": "Link copied!",
+    "qr_start_failed": "Could not start QR session."
+  },
+  "live_tag_import": {
+    "title": "⏱ Live Arena Tagger & Import",
+    "subtitle": "Tag live offline in the arena on your phone and import all scenes into the video with 1 click.",
+    "tab_qr": "📱 Launch phone app (QR)",
+    "tab_import": "📥 Import live tags (.davidtags)",
+    "qr_desc": "Scan the QR code before the match. Afterwards the app works 100% offline in airplane mode!",
+    "open_app": "▶ Open",
+    "target_video": "Target video",
+    "no_video": "— No video available —",
+    "source_inbox": "📡 Wi-Fi Inbox",
+    "source_file": "📂 Choose .davidtags file",
+    "file_hint": "From WhatsApp, AirDrop, or Downloads (max 2 MB).",
+    "inbox_empty": "No live tags in the Wi-Fi inbox yet.",
+    "refresh": "🔄 Refresh",
+    "events_label": "Events",
+    "gk_shots_label": "GK shots (3×3)",
+    "kickoff1_label": "1st half kick-off in video (sec or MM:SS)",
+    "kickoff2_label": "2nd half kick-off in video (optional)",
+    "use_current_time": "⏱ Current video time",
+    "pre_roll": "Pre-roll (s)",
+    "post_roll": "Post-roll (s)",
+    "import_btn": "✅ Import all scenes into video",
+    "import_success": "✅ Imported {count} scenes into video!",
+    "file_too_large": "File is larger than 2 MB.",
+    "invalid_file": "Invalid .davidtags file (no events list found).",
+    "delete_confirm": "Delete this entry from the inbox?",
+    "creating_qr": "⏳ Creating QR code…",
+    "pick_file": "📂 Select file (.davidtags / .json)",
+    "select_source_first": "Please select live tags from the inbox or a file first.",
+    "import_failed": "Live tag import failed.",
+    "delete_failed": "Delete failed.",
+    "qr_app_title": "Live Arena Tagger",
+    "inbox_summary": "{events} tags · {gk} GK 3×3"
+  },
+  "bug_report": {
+    "title": "🐞 Report a Problem (1-Click AI Debug)",
+    "subtitle": "Automatically creates an anonymized debug summary for fast support.",
+    "privacy_badge": "🔒 Privacy active: No videos, no player names, no PC paths",
+    "category_label": "What is not working?",
+    "cat_button_dead": "Button does not respond",
+    "cat_video_load": "Video does not load",
+    "cat_analysis_export": "Analysis / export stuck",
+    "cat_ui_glitch": "Display glitch",
+    "cat_ipad_wifi": "iPad / Wi-Fi",
+    "cat_other": "Other",
+    "note_label": "Short note (optional, 1 sentence is enough):",
+    "note_placeholder": "e.g. Nothing happens after clicking Export...",
+    "preview_title": "Automatically captured AI debug data",
+    "preview_summary": "{steps} click steps · {errors} UI errors · {api} API notes · Language: {lang} · Mode: {mode} · {viewport}",
+    "btn_copy_ai": "📋 Copy for AI / Support",
+    "btn_download_zip": "📦 Save Debug Bundle (.zip)",
+    "btn_send_email": "✉ Send via Email",
+    "btn_github_issue": "🐙 Open GitHub Issue",
+    "copied_toast": "✅ Debug info copied — just paste it!",
+    "zip_saved_toast": "✅ Debug bundle saved: {filename}",
+    "copy_failed": "Copy blocked — please save the debug bundle (.zip).",
+    "generating": "Generating anonymized debug report…",
+    "error_toast": "Could not create debug bundle.",
+    "opening_mail": "Opening email client…",
+    "opening_github": "GitHub issue draft opened.",
+    "report_action": "🐞 Report",
+    "btn_open_from_help": "🐞 Report problem",
+    "btn_open_from_settings": "Report problem (AI Debug)"
   }
 }

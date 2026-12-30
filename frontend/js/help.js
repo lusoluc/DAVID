@@ -104,6 +104,18 @@ window.DavidHelp = (() => {
       { action: "open_settings_profile", target: "#settingsModalBody" },
       { action: "open_setup_wizard", target: "#setupWizardBody" },
     ] },
+    { id: "t10", cat: "trainer", badgeCls: "blue", image: "13_live_tagger.png", action: "open_live_tag_modal", steps: [
+      { action: "open_live_tag_modal", target: "#liveTagPaneQr, #liveTagUrlInput" },
+      { action: "open_live_tag_modal", target: "#liveTagImportModal .modal-card, #liveTagQrPlaceholder" },
+      { action: "open_live_tag_import", target: "#liveTagPaneImport, #btnLiveTagPickFile, #liveTagInboxList" },
+      { action: "open_live_tag_import", target: "#liveTagKickoff1Input, #btnLiveTagDoImport" },
+    ] },
+    { id: "t11", cat: "trainer", badgeCls: "blue", image: "08_kabine_tablet.png", action: "open_session_builder", steps: [
+      { action: "open_session_builder", target: "#sessExportDetails, #sessExportFormatSelect" },
+      { action: "open_session_builder", target: "#sessExportFormatSelect, #btnSessCreateExport" },
+      { action: "open_session_tablet", target: "#sessPaneTablet, #sessQrImg" },
+      { action: "open_live_tag_modal", target: "#liveTagPaneQr, #btnLiveTagOpenUrl" },
+    ] },
     { id: "gk1", cat: "goalkeeper", badgeCls: "amber", image: "09_goalkeeper_view.png", action: "switch_goalkeeper", steps: [
       { action: "switch_goalkeeper", target: "#rolePillText, #panelShotChart" },
       { action: "focus_sidebar_mark", target: "#goalSvg, #panelShotChart", requiresVideo: true },
@@ -153,10 +165,16 @@ window.DavidHelp = (() => {
       { action: "open_archive", target: "#archiveVideosList, #archiveModal .modal-card" },
       { action: "open_settings_storage", target: "#settingsModalBody" },
     ] },
-    { id: "s3", cat: "storage", badgeCls: "slate", image: "12_system_doctor.png", action: "open_settings_system", steps: [
+    { id: "s3", cat: "storage", badgeCls: "slate", image: "15_bug_report_debug.png", action: "open_settings_system", steps: [
       { action: "open_settings_system", target: "#settingsModalBody, [data-settings-tab='system']" },
       { action: "open_settings_system", target: "#settingsModalBody" },
       { action: "open_settings_system", target: "#settingsModalBody" },
+      { action: "open_bug_report", target: "#bugReportModal .modal-card, #btnBugCopyAiPrompt" },
+    ] },
+    { id: "s4", cat: "storage", badgeCls: "slate", image: "14_mobile_qr_upload.png", action: "open_mobile_upload", steps: [
+      { action: "open_mobile_upload", target: "#mobileUploadModal .modal-card, #mobileUploadNetBanner" },
+      { action: "open_mobile_upload", target: "#mobileUploadQrImg, #mobileUploadUrlInput" },
+      { action: "open_mobile_upload", target: "#mobileUploadStatusBox, #btnMobileUploadNewQr" },
     ] },
   ];
 
@@ -201,6 +219,12 @@ window.DavidHelp = (() => {
     { id: "az38", action: "open_unknown_players", target: "#unknownPlayersBanner", requiresVideo: true },
     { id: "az39", action: "switch_goalkeeper", target: "#goalSvg", requiresVideo: false },
     { id: "az40", action: "focus_timeline", target: "#speedSelect", requiresVideo: true },
+    { id: "az41", action: "open_live_tag_modal", target: "#liveTagImportModal .modal-card, #liveTagPaneQr", requiresVideo: false },
+    { id: "az42", action: "open_live_tag_modal", target: "#liveTagImportModal .modal-card, #btnLiveTagOpenUrl", requiresVideo: false },
+    { id: "az43", action: "open_mobile_upload", target: "#mobileUploadModal .modal-card, #mobileUploadQrImg", requiresVideo: false },
+    { id: "az44", action: "open_session_builder", target: "#sessExportFormatSelect, #sessExportDetails", requiresVideo: false },
+    { id: "az45", action: "open_live_tag_modal", target: "#liveTagPaneQr, #liveTagUrlInput", requiresVideo: false },
+    { id: "az46", action: "open_bug_report", target: "#bugReportModal .modal-card, #btnBugCopyAiPrompt", requiresVideo: false },
   ];
 
   const BASE_TROUBLE = [
@@ -219,7 +243,9 @@ window.DavidHelp = (() => {
     { id: "tr13", action: "open_session_exports", target: "#sessPaneExports", requiresVideo: false },
     { id: "tr14", action: "open_settings_system", target: "#settingsModalBody", requiresVideo: false },
     { id: "tr15", action: "open_settings_system", target: "#settingsModalBody", requiresVideo: false },
-    { id: "tr16", action: "open_settings_system", target: "#settingsModalBody", requiresVideo: false },
+    { id: "tr16", action: "open_bug_report", target: "#bugReportModal .modal-card, #btnBugCopyAiPrompt", requiresVideo: false },
+    { id: "tr17", action: "open_mobile_upload", target: "#mobileUploadNetBanner, #mobileUploadModal .modal-card", requiresVideo: false },
+    { id: "tr18", action: "open_live_tag_import", target: "#liveTagKickoff1Input, #liveTagPaneImport", requiresVideo: false },
   ];
 
   // ---------------- 4-Language Content Dictionaries ----------------
@@ -350,6 +376,18 @@ window.DavidHelp = (() => {
           "Wähle unter <strong>Team-Starter-Paket (.davidteam)</strong> die gewünschten Inhalte und klicke <kbd>📤 Team-Paket speichern</kbd> (enthält keine Videos/Pfade/PINs!).",
           "Der Co-Trainer lädt die Datei im 60-Sek.-Assistenten (Schritt 2) oder ebenfalls hier per Smart-Merge ohne Duplikate.",
         ], tip: "Über „✉ E-Mail-Entwurf“ wird direkt ein fertiger Text für deinen Co-Trainer erstellt.", actionLabel: "Profil & Team-Paket öffnen" },
+        t10: { badge: "📋 Trainer", title: "10. Live-Hallen-Tagger (/live-tag), 3×3-Halbzeit-Heatmap & .davidtags Import", time: "ca. 2 Min.", imageAlt: "Live-Hallen-Tagger mit Stoppuhr und 3×3 Torwart-Halbzeit-Heatmap", goal: "Während des Spiels 100 % offline am Handy mit-taggen, in der Halbzeit die 3×3-Torwart-Heatmap sehen und später mit 1 Klick ins Video importieren.", steps: [
+          "Öffne <kbd>📱 Kabine ▾</kbd> → <kbd>⏱ Live-Hallen-Tagger (Handy)</kbd> und scanne den QR-Code (oder öffne <code>/live-tag</code>).",
+          "In der Halle läuft alles <strong>offline</strong>: Stoppuhr (1./2. HZ), 9 Daumen-Buttons und Tab <strong>🧤 Torwart Live</strong> für die sofortige <strong>3×3-Halbzeit-Heatmap</strong>.",
+          "Sende die Szenen nach dem Spiel per WLAN direkt an den PC oder teile die <code>.davidtags</code>-Datei per WhatsApp/AirDrop und wähle sie unter <kbd>📥 Live-Tags importieren</kbd>.",
+          "Gib einmal den <strong>Anpfiff 1. HZ</strong> ein (oder klicke <kbd>⏱ Aktuelle Videozeit</kbd>) und klicke <kbd>✅ Alle Szenen ins Video importieren</kbd>.",
+        ], tip: "Perfekt für die Halbzeitpause: Schon bevor das Video auf dem PC ist, siehst du die Wurfzonen der gegnerischen Schützen!", actionLabel: "Live-Hallen-Tagger öffnen" },
+        t11: { badge: "📋 Trainer", title: "11. WhatsApp-Feedback-Clip (< 12 MB), Smartphone-Swipe & Offline-PWA", time: "ca. 2 Min.", imageAlt: "Kabinen-Ansicht für Smartphone-Swipe und WhatsApp-Feedback", goal: "Kompakte Feedback-Clips mit Titelkarten & Zeitlupe direkt per WhatsApp teilen und die Hallen-App auf dem Home-Bildschirm speichern.", steps: [
+          "Öffne eine Kabinen-Session in <kbd>📱 Kabine ▾</kbd> und klappe den Export-Bereich auf.",
+          "Wähle als Format <strong>💬 WhatsApp-Feedback-Clip (&lt; 12 MB)</strong> – DAVID brennt Zeichnungen, 2-Sek.-Titelkarten &amp; Zeitlupe automatisch ein.",
+          "Im Hochformat auf dem Smartphone wechselst du in der Kabinen-Ansicht (<code>/session</code>) bequem per <strong>Wischen (links/rechts)</strong> zur nächsten Szene.",
+          "Über den statischen <strong>Offline-PWA</strong>-Export (<code>pwa-static/</code>) lässt sich der Live-Tagger kostenlos auf dem Handy-Home-Bildschirm installieren.",
+        ], tip: "Wischen ist automatisch deaktiviert, solange der Taktik-Stift aktiv ist oder du gezoomt hast.", actionLabel: "Kabinen-Builder öffnen" },
         gk1: { badge: "🧤 Torwart", title: "1. Torwart-Szenen mit 3×3-Wurfbild erfassen", time: "ca. 2 Min.", imageAlt: "Torwart-Trainer-Modus mit 3×3-Wurfbild-Matrix", goal: "Paraden & Gegentore mit Wurfecke, Wurfposition & Ergebnis blitzschnell dokumentieren.", steps: [
           "Wechsle in den fokussierten <strong>🧤 Torwart-Trainer-Modus</strong>.",
           "Öffne rechts den Tab <strong>⚡ Markieren</strong> und klicke die <strong>3×3-Wurfecke</strong> (OL–UR), Wurfposition (LA–7m) und Ergebnis an.",
@@ -399,11 +437,17 @@ window.DavidHelp = (() => {
           "Öffne oben <kbd>📦 Archiv</kbd>, filtere nach Labels (z. B. <strong>HTN</strong>) und komprimiere alte Videos per 1-Klick <kbd>📦 Platz sparen</kbd>.",
           "Leere bei Bedarf temporäre Caches (Tablet-Proxy, Exporte, Thumbnails) unter <kbd>⚙ Speicher &amp; Archiv</kbd>.",
         ], tip: "Ein kleiner oranger Warnpunkt am ⚙-Icon meldet dir frühzeitig, wenn weniger als 25 GB frei sind.", actionLabel: "Archiv öffnen" },
-        s3: { badge: "⚙️ Setup & Speicher", title: "3. System-Doktor, Auto-Backups & Diagnose-Paket", time: "ca. 1 Min.", imageAlt: "System-Doktor, Auto-Backups & Diagnose-Paket", goal: "Defekte/übriggebliebene Dateien finden, Datenbank sichern & bei Problemen gezielt Hilfe holen.", steps: [
+        s3: { badge: "⚙️ Setup & Speicher", title: "3. System-Doktor, Auto-Backups & 1-Klick AI-Debug", time: "ca. 1 Min.", imageAlt: "Problem melden Dialog mit 1-Klick AI-Debug-Paket", goal: "Defekte/übriggebliebene Dateien finden, Datenbank sichern & bei Problemen mit 1 Klick anonymisierte AI-Debug-Infos teilen.", steps: [
           "Öffne <kbd>⚙ Einstellungen → 🛠 System &amp; Wartung</kbd>.",
           "Starte den <strong>🩺 System-Doktor</strong> und klicke bei Warnungen auf <kbd>🔧 Automatisch reparieren</kbd>.",
-          "Erstelle/prüfe tägliche <strong>Auto-Backups</strong> oder lade ein anonymisiertes <strong>🐞 Diagnose-Paket (.zip)</strong> für den Support herunter.",
-        ], tip: "Deine Videos, Spielernamen und persönlichen Windows-Pfade werden im Diagnose-Paket automatisch geschützt/anonymisiert!", actionLabel: "System & Wartung öffnen" },
+          "Erstelle oder prüfe deine täglichen <strong>Auto-Backups (7 Tage)</strong>.",
+          "Klicke auf <kbd>🐞 Problem melden</kbd> für ein anonymisiertes <strong>AI-Fix-Ready Debug-Paket</strong> (Kopieren, ZIP, E-Mail oder GitHub-Issue).",
+        ], tip: "Deine Videos, Spielernamen, PINs und persönlichen PC-Pfade werden im Debug-Paket automatisch geschützt/anonymisiert!", actionLabel: "System & Wartung öffnen" },
+        s4: { badge: "⚙️ Setup & Speicher", title: "4. Kabelloser Handy-Video-Upload per QR-Code", time: "ca. 1 Min.", imageAlt: "Kabelloser Handy-Video-Upload per QR-Code", goal: "Spielvideos vom iPhone oder Android-Handy ohne USB-Kabel und ohne iTunes direkt per WLAN in DAVID empfangen.", steps: [
+          "Öffne <kbd>📱 Kabine ▾</kbd> → <kbd>📲 Video vom Handy (QR)</kbd> (oder den Button auf dem Startbildschirm).",
+          "Prüfe das grüne <strong>WLAN-Modus</strong>-Banner und scanne den <strong>QR-Code</strong> mit der Handy-Kamera.",
+          "Wähle auf dem Handy das Video aus – der Fortschrittsbalken läuft live bis zum grünen <strong>✅ Video angekommen</strong>.",
+        ], tip: "Falls das Hallen-WLAN blockiert, verbinde PC & Handy einfach kurz mit dem Handy-Hotspot!", actionLabel: "QR-Upload öffnen" },
       },
       az: {
         az1: ["4-Punkte-Spielfeld-Kalibrierung", "Entzerrt schiefe Hallenkameras für präzise Spielzug-Erkennung.", "🎨 Zeichnen & Fokus → 📐 Spielfeld (4 Pkt.)"],
@@ -446,6 +490,12 @@ window.DavidHelp = (() => {
         az38: ["Turbo-Zuordnung (6-Bilder-GIF)", "Schnell-Zuordnung mit rotem Zielkasten & Top-3-Vorschlägen.", "Banner über Video (nach Tiefen-Analyse)"],
         az39: ["Wurfbild (3×3 Tor)", "Erfasst Wurfecke (OL–UR) & Position (LA–7m) in 2 Klicks.", "Tab ⚡ Markieren / 🔧 Ansicht ▾"],
         az40: ["Zeitlupe (0.25× – 2.0×)", "Abspieltempo stufenweise für Analyse & Technik-Feedback.", "Steuerleiste unter dem Video"],
+        az41: ["Live-Hallen-Tagger (/live-tag & .davidtags)", "100 % offline am Handy mit-taggen und mit 1 Klick ins Spielvideo importieren.", "📱 Kabine ▾ → ⏱ Live-Hallen-Tagger"],
+        az42: ["Torwart Live-Heatmap (Halbzeit 3×3)", "Sofortige 3×3-Wurfzonen-Heatmap der Gegnerschützen schon vor dem Video-Import.", "⏱ Live-Hallen-Tagger → Tab Torwart Live"],
+        az43: ["Handy-Video-Upload (QR-Code)", "iPhone-/Android-Videos kabellos per WLAN ohne USB-Kabel in DAVID laden.", "📱 Kabine ▾ → 📲 Video vom Handy (QR)"],
+        az44: ["WhatsApp-Feedback-Clip (< 12 MB)", "Kompakter MP4-Clip mit Titelkarten, Zeichnungen & Zeitlupe zum Teilen.", "📱 Kabine ▾ → Export-Bereich"],
+        az45: ["Offline-PWA (pwa-static/ / Home-Bildschirm)", "Installierbare Web-App für Handy & Tablet – läuft auch im Flugmodus.", "📱 Kabine ▾ → ⏱ Live-Hallen-Tagger"],
+        az46: ["Problem melden (AI-Fix-Ready Debug-Paket)", "1-Klick anonymisierter Debug-Bericht (Kopieren, ZIP, E-Mail, GitHub-Issue).", "❓ Hilfe / ⚙ System → 🐞 Problem melden"],
       },
       trouble: {
         tr1: ["Buttons, Wurfbild, Spielzüge oder Instagram sind verschwunden", "Ein Fokussier-Modus (z. B. Eltern oder Torwart) blendet gerade nicht benötigte Bereiche aus.", "Klicke oben auf <strong>🔧 Ansicht ▾</strong> und schalte gewünschte Gruppen zu – oder nutze <strong>👁 Alle Optionen</strong>.", "Ansicht-Menü öffnen"],
@@ -463,7 +513,9 @@ window.DavidHelp = (() => {
         tr13: ["Dateiname wird automatisch geändert", "Sonderzeichen, Überlänge oder reservierter Windows-Name (z. B. CON, NUL).", "Völlig normaler Selbstschutz – DAVID bereinigt Dateinamen automatisch, damit kein Export fehlschlägt.", "Exporte ansehen"],
         tr14: ["Beim Doppelklick oder gedrückter Taste passiert nichts", "Absichtlicher Schutz gegen versehentliche Klick-Flut oder verklemmte Maustaste.", "Kurz 0,5 Sekunden warten und einmal normal klicken – so entstehen niemals doppelte Clips oder Exporte.", "System-Infos"],
         tr15: ["Rote Fehlermeldung (ERR-XXXXXX) oder kaputte Datei", "Abgebrochener Vorgang, Stromausfall oder beschädigte Cache-Datei.", "Starte unter <strong>⚙ System &amp; Wartung</strong> den <strong>🩺 System-Doktor</strong> → <strong>🔧 Automatisch reparieren</strong>. Notfalls 1-Klick aus den 7-Tage-Auto-Backups wiederherstellen!", "System-Doktor öffnen"],
-        tr16: ["Unbekannter Fehler – ich möchte Hilfe anfordern", "Seltener Sonderfall in Video-Format oder Browser.", "Lade unter <strong>⚙ System &amp; Wartung</strong> das <strong>🐞 Diagnose-Paket (.zip)</strong> herunter (100 % ohne Videos/Spielernamen) und sende es per E-Mail-Button.", "Diagnose-Paket erstellen"],
+        tr16: ["Unbekannter Fehler – ich möchte Hilfe anfordern", "Seltener Sonderfall in Video-Format oder Browser.", "Klicke auf <strong>🐞 Problem melden</strong>: DAVID erstellt 100 % anonymisiert ein AI-Fix-Ready Debug-Paket für <strong>Kopieren</strong>, <strong>ZIP</strong>, <strong>E-Mail</strong> oder <strong>GitHub-Issue</strong>.", "Problem melden öffnen"],
+        tr17: ["Handy-QR-Upload verbindet nicht oder ist langsam", "Nicht im LAN-Modus gestartet, Firewall blockiert Port 8765, schwaches WLAN oder zu wenig Speicher (507).", "Prüfe das grüne Banner (ggf. <code>start_lan.bat</code> starten), bleibe im selben WLAN (oder Handy-Hotspot) und halte mindestens einige GB freien Speicher bereit.", "QR-Upload öffnen"],
+        tr18: ["Live-Tags (.davidtags) sind zeitlich verschoben", "Die Hallen-Stoppuhr wurde früher oder später als das Spielvideo gestartet.", "Öffne den Import, spule im Video exakt zum <strong>Anpfiff 1. HZ</strong> (bzw. 2. HZ), klicke <kbd>⏱ Aktuelle Videozeit</kbd> und importiere neu!", "Live-Tag-Import öffnen"],
       },
     },
 
@@ -593,6 +645,18 @@ window.DavidHelp = (() => {
           "Under <strong>Team Starter Pack (.davidteam)</strong>, choose items and click <kbd>📤 Save team pack</kbd> (no videos, paths or PINs included!).",
           "Your assistant imports the file during the 60-sec wizard (Step 2) or here with duplicate-free Smart Merge.",
         ], tip: "Click “✉ Email draft” to generate a ready-to-send message for your assistant coach.", actionLabel: "Open Profile & Team Pack" },
+        t10: { badge: "📋 Coach", title: "10. Live Arena Tagger (/live-tag), 3×3 Halftime Heatmap & .davidtags Import", time: "approx. 2 min", imageAlt: "Live Arena Tagger with stopwatch and 3×3 goalkeeper halftime heatmap", goal: "Tag matches 100% offline on your phone, see the live 3×3 goalkeeper heatmap at halftime, and import every scene into the video in 1 click.", steps: [
+          "Open <kbd>📱 Locker Room ▾</kbd> → <kbd>⏱ Live Arena Tagger (Phone)</kbd> and scan the QR code (or visit <code>/live-tag</code>).",
+          "Everything works <strong>offline</strong> in the arena: stopwatch (1st/2nd half), 9 thumb buttons, and the <strong>🧤 Goalkeeper Live</strong> tab for an instant <strong>3×3 halftime heatmap</strong>.",
+          "After the match, send events directly over Wi-Fi or share the <code>.davidtags</code> file via WhatsApp/AirDrop and pick it under <kbd>📥 Import Live Tags</kbd>.",
+          "Set the <strong>1st half kick-off</strong> timestamp (or click <kbd>⏱ Current video time</kbd>) and press <kbd>✅ Import all scenes into video</kbd>.",
+        ], tip: "Ideal for halftime: spot opponent shooter zones on your phone before any video reaches the PC!", actionLabel: "Open Live Arena Tagger" },
+        t11: { badge: "📋 Coach", title: "11. WhatsApp Feedback Clip (< 12 MB), Phone Swipe & Offline PWA", time: "approx. 2 min", imageAlt: "Locker Room view for smartphone swipe and WhatsApp feedback", goal: "Share compact feedback clips with title cards & slow-mo directly via WhatsApp and install the arena app on your home screen.", steps: [
+          "Open a locker room session under <kbd>📱 Locker Room ▾</kbd> and expand the export section.",
+          "Select <strong>💬 WhatsApp Feedback Clip (&lt; 12 MB)</strong> — DAVID automatically burns in drawings, 2s title cards &amp; slow-mo.",
+          "In portrait mode on a smartphone, swipe <strong>left/right</strong> inside the locker room view (<code>/session</code>) to step between scenes.",
+          "Deploy the static <strong>Offline PWA</strong> bundle (<code>pwa-static/</code>) to install the live tagger on any phone home screen.",
+        ], tip: "Swipe gestures automatically pause whenever the Tactics Pen is armed or while zoomed in.", actionLabel: "Open Locker Builder" },
         gk1: { badge: "🧤 Goalkeeper", title: "1. Tag goalkeeper scenes with the 3×3 shot chart", time: "approx. 2 min", imageAlt: "Goalkeeper Coach mode with 3×3 shot chart", goal: "Record saves & goals conceded with target corner, shot origin & outcome in seconds.", steps: [
           "Switch to the focused <strong>🧤 Goalkeeper Coach</strong> mode.",
           "Open the <strong>⚡ Tag</strong> tab on the right and click the <strong>3×3 target zone</strong> (TL–BR), shot origin (LW–7m) and outcome.",
@@ -642,11 +706,17 @@ window.DavidHelp = (() => {
           "Open <kbd>📦 Archive</kbd>, filter by labels and compress old videos with 1-click <kbd>📦 Save space</kbd>.",
           "Clear temporary caches (tablet proxies, exports, thumbnails) under <kbd>⚙ Storage &amp; Archive</kbd>.",
         ], tip: "A small orange dot on the ⚙ icon warns you early whenever less than 25 GB remain free.", actionLabel: "Open Archive" },
-        s3: { badge: "⚙️ Setup & Storage", title: "3. System Doctor, auto-backups & diagnostics pack", time: "approx. 1 min", imageAlt: "System Doctor, auto-backups & diagnostics pack", goal: "Detect leftover files, back up your database & get targeted support if anything goes wrong.", steps: [
+        s3: { badge: "⚙️ Setup & Storage", title: "3. System Doctor, auto-backups & 1-click AI debug", time: "approx. 1 min", imageAlt: "Report problem dialog with 1-click AI debug bundle", goal: "Detect leftover files, back up your database & share anonymized AI-fix-ready debug info in 1 click.", steps: [
           "Open <kbd>⚙ Settings → 🛠 System &amp; Repair</kbd>.",
           "Run the <strong>🩺 System Doctor</strong> and click <kbd>🔧 Auto-repair</kbd> on any warning.",
-          "Check daily <strong>auto-backups</strong> or download an anonymized <strong>🐞 Diagnostics Pack (.zip)</strong>.",
-        ], tip: "Your videos, player names and Windows user paths are automatically anonymized in the diagnostics pack!", actionLabel: "Open System & Repair" },
+          "Create or verify your daily <strong>auto-backups (7 days)</strong>.",
+          "Click <kbd>🐞 Report problem</kbd> to generate an anonymized <strong>AI-Fix-Ready debug bundle</strong> (Copy, ZIP, Email or GitHub Issue).",
+        ], tip: "Your videos, player names, PINs and Windows user paths are automatically scrubbed in the debug bundle!", actionLabel: "Open System & Repair" },
+        s4: { badge: "⚙️ Setup & Storage", title: "4. Wireless phone video upload via QR code", time: "approx. 1 min", imageAlt: "Wireless phone video upload via QR code", goal: "Receive match videos from iPhone or Android over Wi-Fi straight into DAVID — no USB cable or iTunes.", steps: [
+          "Open <kbd>📱 Locker Room ▾</kbd> → <kbd>📲 Video from Phone (QR)</kbd> (or use the start screen button).",
+          "Check the green <strong>Wi-Fi mode</strong> banner and scan the <strong>QR code</strong> with your phone camera.",
+          "Select the video on your phone — watch live progress until the green <strong>✅ Video received</strong> confirmation.",
+        ], tip: "If hall Wi-Fi blocks devices, connect both PC and phone to a quick phone hotspot!", actionLabel: "Open QR Upload" },
       },
       az: {
         az1: ["4-Point Court Calibration", "Straightens angled hall cameras for accurate play recognition.", "🎨 Draw & Focus → 📐 Court (4 pts.)"],
@@ -689,6 +759,12 @@ window.DavidHelp = (() => {
         az38: ["Fast Assignment (6-frame GIF)", "Quickly assign jerseys using red target box & top-3 suggestions.", "Banner above video (after Deep Analysis)"],
         az39: ["Shot Chart (3×3 Goal)", "Log target corner (TL–BR) & origin (LW–7m) in 2 clicks.", "⚡ Tag tab / 🔧 View ▾"],
         az40: ["Slow Motion (0.25× – 2.0×)", "Stepped playback speeds for detailed technique feedback.", "Controls bar below video"],
+        az41: ["Live Arena Tagger (/live-tag & .davidtags)", "Tag 100% offline on your phone and import all scenes into the video in 1 click.", "📱 Locker Room ▾ → ⏱ Live Arena Tagger"],
+        az42: ["Goalkeeper Live Heatmap (Halftime 3×3)", "Instant 3×3 opponent shot zone heatmap before any video reaches the PC.", "⏱ Live Arena Tagger → Goalkeeper Live tab"],
+        az43: ["Phone Video Upload (QR Code)", "Send iPhone/Android videos wirelessly into DAVID over Wi-Fi — no cables.", "📱 Locker Room ▾ → 📲 Video from Phone (QR)"],
+        az44: ["WhatsApp Feedback Clip (< 12 MB)", "Compact MP4 with title cards, burned drawings & slow-mo ready to share.", "📱 Locker Room ▾ → Export box"],
+        az45: ["Offline PWA (pwa-static/ / Home Screen)", "Installable web app for phones & tablets — works in airplane mode.", "📱 Locker Room ▾ → ⏱ Live Arena Tagger"],
+        az46: ["Report Problem (AI-Fix-Ready Debug Bundle)", "1-click anonymized debug report (Copy, ZIP, Email, GitHub Issue).", "❓ Help / ⚙ System → 🐞 Report problem"],
       },
       trouble: {
         tr1: ["Buttons, shot chart, plays or Instagram disappeared", "A focus mode (e.g. Parents or Goalkeeper) is hiding unused panels.", "Click <strong>🔧 View ▾</strong> in the top bar and toggle the panels back on — or pick <strong>👁 All Options</strong>.", "Open View Menu"],
@@ -706,7 +782,9 @@ window.DavidHelp = (() => {
         tr13: ["Filename gets changed automatically", "Special characters, excessive length or reserved Windows name (CON, NUL).", "Normal built-in protection — DAVID sanitizes filenames automatically so exports never fail.", "View Exports"],
         tr14: ["Nothing happens on double-click or held key", "Intentional guard against accidental rapid clicks or stuck keys.", "Wait 0.5 seconds and click once — preventing duplicate clips or exports.", "System Info"],
         tr15: ["Red error message (ERR-XXXXXX) or corrupt file", "Interrupted write, power loss or broken cache file.", "Run <strong>🩺 System Doctor</strong> → <strong>🔧 Auto-repair</strong> under <strong>⚙ System &amp; Repair</strong>. Restore from 7-day auto-backups if needed!", "Open System Doctor"],
-        tr16: ["Unknown issue — I need support", "Rare video format or browser edge case.", "Download the <strong>🐞 Diagnostics Pack (.zip)</strong> under <strong>⚙ System &amp; Repair</strong> (100% free of videos/player names) and send it via email.", "Create Diagnostics Pack"],
+        tr16: ["Unknown issue — I need support", "Rare video format or browser edge case.", "Click <strong>🐞 Report problem</strong>: DAVID builds a 100% anonymized AI-Fix-Ready debug bundle for <strong>Copy</strong>, <strong>ZIP</strong>, <strong>Email</strong>, or <strong>GitHub Issue</strong>.", "Open Report Problem"],
+        tr17: ["Phone QR upload won't connect or is slow", "Not launched in LAN mode, firewall blocks port 8765, weak Wi-Fi, or disk full (507).", "Check the green Wi-Fi banner (start <code>start_lan.bat</code> if needed), stay on the same Wi-Fi (or phone hotspot), and free enough disk space.", "Open QR Upload"],
+        tr18: ["Live tags (.davidtags) are out of sync", "The arena stopwatch started earlier or later than the match video.", "Open the import tab, seek to the exact <strong>1st half kick-off</strong> (or 2nd half), click <kbd>⏱ Current video time</kbd>, and re-import!", "Open Live-Tag Import"],
       },
     },
 
@@ -836,6 +914,18 @@ window.DavidHelp = (() => {
           "Em <strong>Pacote de Equipa (.davidteam)</strong> escolhe os itens e clica <kbd>📤 Guardar pacote</kbd> (sem vídeos, caminhos nem PINs!).",
           "O adjunto importa o ficheiro no assistente de 60 seg. (Passo 2) ou aqui sem duplicados.",
         ], tip: "O botão “✉ Rascunho de email” gera logo o texto pronto para enviar ao teu adjunto.", actionLabel: "Abrir Perfil e Pacote" },
+        t10: { badge: "📋 Treinador", title: "10. Marcação em Direto (/live-tag), Mapa GR 3×3 ao Intervalo e Import .davidtags", time: "aprox. 2 min", imageAlt: "Marcação em direto no pavilhão com cronómetro e mapa 3×3 do guarda-redes", goal: "Marcar jogos 100% offline no telemóvel no pavilhão, ver o mapa 3×3 do guarda-redes ao intervalo e importar tudo para o vídeo com 1 clique.", steps: [
+          "Abre <kbd>📱 Balneário ▾</kbd> → <kbd>⏱ Marcação em Direto (Telemóvel)</kbd> e lê o código QR (ou acede a <code>/live-tag</code>).",
+          "No pavilhão tudo funciona <strong>offline</strong>: cronómetro (1.ª/2.ª parte), 9 botões rápidos e o separador <strong>🧤 Guarda-redes em Direto</strong> para o <strong>mapa 3×3 ao intervalo</strong>.",
+          "Envia os lances por Wi-Fi diretamente para o PC ou partilha o ficheiro <code>.davidtags</code> por WhatsApp/AirDrop em <kbd>📥 Importar Marcações</kbd>.",
+          "Define o <strong>início da 1.ª parte</strong> no vídeo (ou clica <kbd>⏱ Tempo atual do vídeo</kbd>) e prime <kbd>✅ Importar todas as cenas para o vídeo</kbd>.",
+        ], tip: "Ideal ao intervalo: identifica as zonas de remate adversárias no telemóvel antes sequer de o vídeo chegar ao PC!", actionLabel: "Abrir Marcação em Direto" },
+        t11: { badge: "📋 Treinador", title: "11. Clipe WhatsApp (< 12 MB), Deslize no Telemóvel e PWA Offline", time: "aprox. 2 min", imageAlt: "Vista de balneário para deslize no telemóvel e feedback WhatsApp", goal: "Partilhar vídeos curtos com cartões de título e câmara lenta via WhatsApp e instalar a app no ecrã inicial.", steps: [
+          "Abre uma sessão em <kbd>📱 Balneário ▾</kbd> e expande a área de exportação.",
+          "Escolhe <strong>💬 Vídeo WhatsApp (&lt; 12 MB)</strong> — o DAVID grava desenhos, cartões de título (2 s) e câmara lenta.",
+          "Na vertical no telemóvel, desliza <strong>esquerda/direita</strong> no Balneário (<code>/session</code>) para mudar de lance.",
+          "Com o pacote estático <strong>PWA Offline</strong> (<code>pwa-static/</code>), instala a ferramenta de marcação no ecrã inicial.",
+        ], tip: "O deslize é desativado automaticamente quando a Caneta Tática está ativa ou há zoom.", actionLabel: "Abrir Balneário" },
         gk1: { badge: "🧤 Guarda-redes", title: "1. Registar lances de guarda-redes no mapa de remates 3×3", time: "aprox. 2 min", imageAlt: "Modo Treinador de Guarda-redes com mapa de remates 3×3", goal: "Registar defesas e golos sofridos com canto, zona de remate e resultado em segundos.", steps: [
           "Muda para o modo focado <strong>🧤 Treinador de Guarda-redes</strong>.",
           "No separador <strong>⚡ Marcar</strong>, clica na <strong>zona 3×3 da baliza</strong> (SE–ID), posição de remate (PE–7m) e resultado.",
@@ -885,11 +975,17 @@ window.DavidHelp = (() => {
           "Abre <kbd>📦 Arquivo</kbd>, filtra por etiquetas e comprime vídeos antigos com <kbd>📦 Poupar espaço</kbd>.",
           "Limpa caches temporárias (proxies, exportações, miniaturas) em <kbd>⚙ Arquivo e Disco</kbd>.",
         ], tip: "Um ponto laranja no ícone ⚙ avisa-te assim que restem menos de 25 GB livres.", actionLabel: "Abrir Arquivo" },
-        s3: { badge: "⚙️ Config. e Disco", title: "3. Doutor do Sistema, backups e diagnóstico", time: "aprox. 1 min", imageAlt: "Doutor do sistema, backups e pacote de diagnóstico", goal: "Detetar ficheiros residuais, proteger a base de dados e pedir suporte com segurança.", steps: [
+        s3: { badge: "⚙️ Config. e Disco", title: "3. Doutor do Sistema, backups e Debug IA 1 Clique", time: "aprox. 1 min", imageAlt: "Janela Reportar Problema com pacote Debug IA 1 Clique", goal: "Detetar ficheiros residuais, proteger a base de dados e enviar diagnóstico IA anonimizado em 1 clique.", steps: [
           "Abre <kbd>⚙ Definições → 🛠 Sistema e Reparo</kbd>.",
           "Executa o <strong>🩺 Doutor do Sistema</strong> e clica em <kbd>🔧 Reparar automaticamente</kbd> se houver avisos.",
-          "Verifica os <strong>backups diários</strong> ou transfere o <strong>🐞 Pacote Diagnóstico (.zip)</strong> anonimizado.",
-        ], tip: "Vídeos, nomes de jogadores e caminhos Windows são anonimizados automaticamente no diagnóstico!", actionLabel: "Abrir Sistema e Reparo" },
+          "Verifica os <strong>backups diários (7 dias)</strong>.",
+          "Clica em <kbd>🐞 Reportar problema</kbd> para gerar um <strong>pacote Debug IA pronto a corrigir</strong> (Copiar, ZIP, E-mail ou GitHub Issue).",
+        ], tip: "Vídeos, nomes de jogadores, PINs e caminhos do PC são anonimizados automaticamente no pacote debug!", actionLabel: "Abrir Sistema e Reparo" },
+        s4: { badge: "⚙️ Config. e Disco", title: "4. Envio de vídeo do telemóvel sem cabos por código QR", time: "aprox. 1 min", imageAlt: "Envio de vídeo do telemóvel por código QR sem cabos", goal: "Receber vídeos de jogo de iPhone ou Android via Wi-Fi diretamente no DAVID — sem cabo USB nem iTunes.", steps: [
+          "Abre <kbd>📱 Balneário ▾</kbd> → <kbd>📲 Vídeo do Telemóvel (QR)</kbd> (ou o botão no ecrã inicial).",
+          "Confirma a faixa verde de <strong>Modo Wi-Fi</strong> e lê o <strong>código QR</strong> com a câmara do telemóvel.",
+          "Escolhe o vídeo no telemóvel e acompanha a barra em tempo real até <strong>✅ Vídeo recebido</strong>.",
+        ], tip: "Se o Wi-Fi do pavilhão bloquear a rede, liga o PC e o telemóvel ao hotspot do telemóvel!", actionLabel: "Abrir Envio QR" },
       },
       az: {
         az1: ["Calibração do Campo (4 pts.)", "Corrige câmaras inclinadas para reconhecer jogadas com precisão.", "🎨 Desenhar e Foco → 📐 Campo (4 pts.)"],
@@ -932,6 +1028,12 @@ window.DavidHelp = (() => {
         az38: ["Associação Rápida (GIF 6 img.)", "Associação veloz com caixa vermelha e 3 sugestões.", "Aviso sobre o vídeo (após análise)"],
         az39: ["Mapa de remates (3×3)", "Regista canto (SE–ID) e posição (PE–7m) em 2 cliques.", "Separador ⚡ Marcar / 🔧 Vista ▾"],
         az40: ["Câmara lenta (0.25× – 2.0×)", "Velocidades graduais para análise técnica.", "Controlos abaixo do vídeo"],
+        az41: ["Marcação em Direto (/live-tag e .davidtags)", "Marcar 100% offline no pavilhão com o telemóvel e importar com 1 clique.", "📱 Balneário ▾ → ⏱ Marcação em Direto"],
+        az42: ["Mapa de Calor GR ao Vivo (Intervalo 3×3)", "Mapa 3×3 instantâneo das zonas de remate adversárias antes do vídeo.", "⏱ Marcação em Direto → Guarda-redes"],
+        az43: ["Envio de Vídeo do Telemóvel (QR)", "Receber vídeos de iPhone/Android via Wi-Fi sem cabo USB.", "📱 Balneário ▾ → 📲 Vídeo do Telemóvel (QR)"],
+        az44: ["Clipe Feedback WhatsApp (< 12 MB)", "MP4 compacto com cartões de título, desenhos e câmara lenta.", "📱 Balneário ▾ → Área de exportação"],
+        az45: ["PWA Offline (pwa-static/ / Ecrã inicial)", "App web instalável para telemóvel e tablet — funciona em modo avião.", "📱 Balneário ▾ → ⏱ Marcação em Direto"],
+        az46: ["Reportar Problema (Pacote Debug IA)", "Relatório anonimizado em 1 clique (Copiar, ZIP, E-mail, GitHub Issue).", "❓ Ajuda / ⚙ Sistema → 🐞 Reportar problema"],
       },
       trouble: {
         tr1: ["Botões, mapa de remates, jogadas ou Instagram desapareceram", "Um modo focado (ex.: Pais ou Guarda-redes) está a ocultar áreas.", "Clica em <strong>🔧 Vista ▾</strong> e volta a ativar os painéis — ou escolhe <strong>👁 Todas as Opções</strong>.", "Abrir menu Vista"],
@@ -949,7 +1051,9 @@ window.DavidHelp = (() => {
         tr13: ["Nome do ficheiro alterado automaticamente", "Caracteres especiais, comprimento ou nome reservado (CON, NUL).", "Proteção normal — o DAVID limpa nomes automaticamente para evitar falhas na exportação.", "Ver Exportações"],
         tr14: ["Nada acontece num duplo clique rápido", "Proteção contra cliques repetidos ou tecla presa.", "Aguarda 0,5 segundos e clica uma vez — evita clipes ou exportações duplicadas.", "Info Sistema"],
         tr15: ["Erro vermelho (ERR-XXXXXX) ou ficheiro corrompido", "Escrita interrompida, falha de energia ou cache corrompida.", "Corre o <strong>🩺 Doutor do Sistema</strong> → <strong>🔧 Reparar automaticamente</strong> em <strong>⚙ Sistema e Reparo</strong>.", "Abrir Doutor"],
-        tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou browser.", "Transfere o <strong>🐞 Pacote Diagnóstico (.zip)</strong> em <strong>⚙ Sistema e Reparo</strong> (sem vídeos nem nomes) e envia por email.", "Gerar Diagnóstico"],
+        tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou browser.", "Clica em <strong>🐞 Reportar problema</strong>: o DAVID gera um pacote Debug IA anonimizado para <strong>Copiar</strong>, <strong>ZIP</strong>, <strong>E-mail</strong> ou <strong>GitHub Issue</strong>.", "Reportar problema"],
+        tr17: ["Envio QR do telemóvel não liga ou está lento", "Sem modo LAN, firewall bloqueia 8765, Wi-Fi fraco ou disco cheio (507).", "Verifica a faixa verde (inicia <code>start_lan.bat</code>), mantém ambos no mesmo Wi-Fi (ou hotspot do telemóvel) e garante espaço livre em disco.", "Abrir Envio QR"],
+        tr18: ["Marcações (.davidtags) desfasadas no tempo", "O cronómetro do pavilhão começou antes ou depois do vídeo.", "Abre a importação, vai ao instante exato do <strong>início da 1.ª parte</strong> (ou 2.ª parte), clica <kbd>⏱ Tempo atual do vídeo</kbd> e importa de novo!", "Abrir Importação"],
       },
     },
 
@@ -1079,6 +1183,18 @@ window.DavidHelp = (() => {
           "Em <strong>Pacote de Equipe (.davidteam)</strong> escolha os itens e clique <kbd>📤 Salvar pacote</kbd> (sem vídeos, caminhos nem PINs!).",
           "O assistente importa o arquivo no assistente de 60 seg. (Passo 2) ou aqui sem duplicados.",
         ], tip: "O botão “✉ Rascunho de e-mail” gera na hora o texto pronto para enviar ao seu assistente.", actionLabel: "Abrir Perfil e Pacote" },
+        t10: { badge: "📋 Treinador", title: "10. Marcação ao Vivo (/live-tag), Mapa GOL 3×3 no Intervalo e Import .davidtags", time: "aprox. 2 min", imageAlt: "Marcação ao vivo no ginásio com cronômetro e mapa 3×3 do goleiro", goal: "Marcar partidas 100% offline no celular no ginásio, ver o mapa 3×3 do goleiro no intervalo e importar tudo para o vídeo com 1 clique.", steps: [
+          "Abra <kbd>📱 Vestiário ▾</kbd> → <kbd>⏱ Marcação ao Vivo (Celular)</kbd> e escaneie o QR code (ou acesse <code>/live-tag</code>).",
+          "No ginásio tudo funciona <strong>offline</strong>: cronômetro (1º/2º tempo), 9 botões rápidos e a aba <strong>🧤 Goleiro ao Vivo</strong> para o <strong>mapa 3×3 no intervalo</strong>.",
+          "Envie os lances por Wi-Fi direto para o PC ou compartilhe o arquivo <code>.davidtags</code> por WhatsApp/AirDrop em <kbd>📥 Importar Marcações</kbd>.",
+          "Informe o <strong>início do 1º tempo</strong> no vídeo (ou clique <kbd>⏱ Tempo atual do vídeo</kbd>) e pressione <kbd>✅ Importar todas as cenas para o vídeo</kbd>.",
+        ], tip: "Perfeito no intervalo: veja as zonas de arremesso adversárias no celular antes mesmo do vídeo chegar ao PC!", actionLabel: "Abrir Marcação ao Vivo" },
+        t11: { badge: "📋 Treinador", title: "11. Clipe WhatsApp (< 12 MB), Deslize no Celular e PWA Offline", time: "aprox. 2 min", imageAlt: "Tela de vestiário para deslize no celular e feedback WhatsApp", goal: "Compartilhar vídeos curtos com cartões de título e câmera lenta pelo WhatsApp e instalar o app na tela inicial.", steps: [
+          "Abra uma sessão em <kbd>📱 Vestiário ▾</kbd> e expanda a área de exportação.",
+          "Escolha <strong>💬 Clipe WhatsApp (&lt; 12 MB)</strong> — o DAVID grava desenhos, cartões de título (2 s) e câmera lenta.",
+          "Na vertical no celular, deslize <strong>esquerda/direita</strong> no Vestiário (<code>/session</code>) para trocar de lance.",
+          "Com o pacote estático <strong>PWA Offline</strong> (<code>pwa-static/</code>), instale a ferramenta de marcação na tela inicial.",
+        ], tip: "O deslize é desativado automaticamente quando a Caneta Tática está ativa ou com zoom.", actionLabel: "Abrir Vestiário" },
         gk1: { badge: "🧤 Goleiro", title: "1. Registrar lances de goleiro no mapa de arremessos 3×3", time: "aprox. 2 min", imageAlt: "Modo Treinador de Goleiros com mapa de arremessos 3×3", goal: "Registrar defesas e gols sofridos com canto, posição do arremesso e resultado em segundos.", steps: [
           "Mude para o modo focado <strong>🧤 Treinador de Goleiros</strong>.",
           "Na aba <strong>⚡ Marcar</strong>, clique na <strong>zona 3×3 do gol</strong> (SE–ID), posição do arremesso (PE–7m) e resultado.",
@@ -1128,11 +1244,17 @@ window.DavidHelp = (() => {
           "Abra <kbd>📦 Arquivo</kbd>, filtre por etiquetas e comprima vídeos antigos com <kbd>📦 Economizar espaço</kbd>.",
           "Limpe caches temporários (proxies, exportações, miniaturas) em <kbd>⚙ Arquivo e Disco</kbd>.",
         ], tip: "Um ponto laranja no ícone ⚙ avisa você assim que restarem menos de 25 GB livres.", actionLabel: "Abrir Arquivo" },
-        s3: { badge: "⚙️ Config. e Disco", title: "3. Doutor do Sistema, backups e diagnóstico", time: "aprox. 1 min", imageAlt: "Doutor do sistema, backups e pacote de diagnóstico", goal: "Detectar arquivos residuais, proteger o banco de dados e pedir suporte com segurança.", steps: [
+        s3: { badge: "⚙️ Config. e Disco", title: "3. Doutor do Sistema, backups e Debug IA 1 Clique", time: "aprox. 1 min", imageAlt: "Janela Reportar Problema com pacote Debug IA 1 Clique", goal: "Detectar arquivos residuais, proteger o banco de dados e enviar diagnóstico IA anonimizado com 1 clique.", steps: [
           "Abra <kbd>⚙ Configurações → 🛠 Sistema e Reparo</kbd>.",
           "Execute o <strong>🩺 Doutor do Sistema</strong> e clique em <kbd>🔧 Reparar automaticamente</kbd> se houver avisos.",
-          "Confira os <strong>backups diários</strong> ou baixe o <strong>🐞 Pacote Diagnóstico (.zip)</strong> anonimizado.",
-        ], tip: "Vídeos, nomes de jogadores e caminhos do Windows são anonimizados automaticamente no diagnóstico!", actionLabel: "Abrir Sistema e Reparo" },
+          "Confira os <strong>backups diários (7 dias)</strong>.",
+          "Clique em <kbd>🐞 Reportar problema</kbd> para gerar um <strong>pacote Debug IA pronto para correção</strong> (Copiar, ZIP, E-mail ou GitHub Issue).",
+        ], tip: "Vídeos, nomes de jogadores, PINs e caminhos do PC são anonimizados automaticamente no pacote debug!", actionLabel: "Abrir Sistema e Reparo" },
+        s4: { badge: "⚙️ Config. e Disco", title: "4. Envio de vídeo do celular sem cabos via QR code", time: "aprox. 1 min", imageAlt: "Envio de vídeo do celular por QR code sem cabos", goal: "Receber vídeos de jogo de iPhone ou Android pelo Wi-Fi direto no DAVID — sem cabo USB nem iTunes.", steps: [
+          "Abra <kbd>📱 Vestiário ▾</kbd> → <kbd>📲 Vídeo do Celular (QR)</kbd> (ou o botão na tela inicial).",
+          "Confira a faixa verde de <strong>Modo Wi-Fi</strong> e escaneie o <strong>QR code</strong> com a câmera do celular.",
+          "Selecione o vídeo no celular e acompanhe o progresso ao vivo até <strong>✅ Vídeo recebido</strong>.",
+        ], tip: "Se o Wi-Fi do ginásio bloquear dispositivos, conecte PC e celular ao roteador do celular!", actionLabel: "Abrir Envio QR" },
       },
       az: {
         az1: ["Calibração da Quadra (4 pts.)", "Corrige câmeras inclinadas para reconhecer jogadas com precisão.", "🎨 Desenhar e Foco → 📐 Quadra (4 pts.)"],
@@ -1175,6 +1297,12 @@ window.DavidHelp = (() => {
         az38: ["Associação Rápida (GIF 6 quad.)", "Associação rápida com caixa vermelha e 3 sugestões.", "Aviso sobre o vídeo (após análise)"],
         az39: ["Mapa de arremessos (3×3)", "Registra canto (SE–ID) e posição (PE–7m) em 2 cliques.", "Aba ⚡ Marcar / 🔧 Visualização ▾"],
         az40: ["Câmera lenta (0.25× – 2.0×)", "Velocidades graduais para análise técnica.", "Controles abaixo do vídeo"],
+        az41: ["Marcação ao Vivo (/live-tag e .davidtags)", "Marcar 100% offline no ginásio pelo celular e importar com 1 clique.", "📱 Vestiário ▾ → ⏱ Marcação ao Vivo"],
+        az42: ["Mapa de Calor GOL ao Vivo (Intervalo 3×3)", "Mapa 3×3 instantâneo das zonas de arremesso adversárias antes do vídeo.", "⏱ Marcação ao Vivo → Goleiro"],
+        az43: ["Envio de Vídeo do Celular (QR)", "Receber vídeos de iPhone/Android pelo Wi-Fi sem cabo USB.", "📱 Vestiário ▾ → 📲 Vídeo do Celular (QR)"],
+        az44: ["Clipe Feedback WhatsApp (< 12 MB)", "MP4 compacto com cartões de título, desenhos e câmera lenta.", "📱 Vestiário ▾ → Área de exportação"],
+        az45: ["PWA Offline (pwa-static/ / Tela inicial)", "App web instalável para celular e tablet — funciona em modo avião.", "📱 Vestiário ▾ → ⏱ Marcação ao Vivo"],
+        az46: ["Reportar Problema (Pacote Debug IA)", "Relatório anonimizado em 1 clique (Copiar, ZIP, E-mail, GitHub Issue).", "❓ Ajuda / ⚙ Sistema → 🐞 Reportar problema"],
       },
       trouble: {
         tr1: ["Botões, mapa de arremessos, jogadas ou Instagram sumiram", "Um modo focado (ex.: Pais ou Goleiro) está ocultando áreas.", "Clique em <strong>🔧 Visualização ▾</strong> e reative os painéis — ou escolha <strong>👁 Todas as Opções</strong>.", "Abrir menu Visualização"],
@@ -1192,7 +1320,9 @@ window.DavidHelp = (() => {
         tr13: ["Nome do arquivo alterado automaticamente", "Caracteres especiais, comprimento ou nome reservado (CON, NUL).", "Proteção normal — o DAVID limpa nomes automaticamente para evitar falhas na exportação.", "Ver Exportações"],
         tr14: ["Nada acontece em duplo clique rápido", "Proteção contra cliques repetidos ou tecla travada.", "Aguarde 0,5 segundos e clique uma vez — evita clipes ou exportações duplicadas.", "Info Sistema"],
         tr15: ["Erro vermelho (ERR-XXXXXX) ou arquivo corrompido", "Escrita interrompida, queda de energia ou cache corrompido.", "Execute o <strong>🩺 Doutor do Sistema</strong> → <strong>🔧 Reparar automaticamente</strong> em <strong>⚙ Sistema e Reparo</strong>.", "Abrir Doutor"],
-        tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou navegador.", "Baixe o <strong>🐞 Pacote Diagnóstico (.zip)</strong> em <strong>⚙ Sistema e Reparo</strong> (sem vídeos nem nomes) e envie por e-mail.", "Gerar Diagnóstico"],
+        tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou navegador.", "Clique em <strong>🐞 Reportar problema</strong>: o DAVID gera um pacote Debug IA anonimizado para <strong>Copiar</strong>, <strong>ZIP</strong>, <strong>E-mail</strong> ou <strong>GitHub Issue</strong>.", "Reportar problema"],
+        tr17: ["Envio QR do celular não conecta ou está lento", "Sem modo LAN, firewall bloqueia 8765, Wi-Fi fraco ou disco cheio (507).", "Confira a faixa verde (inicie <code>start_lan.bat</code>), mantenha ambos no mesmo Wi-Fi (ou roteador do celular) e garanta espaço livre.", "Abrir Envio QR"],
+        tr18: ["Marcações (.davidtags) fora de sincronia", "O cronômetro do ginásio começou antes ou depois do vídeo.", "Abra a importação, vá ao instante exato do <strong>início do 1º tempo</strong> (ou 2º tempo), clique <kbd>⏱ Tempo atual do vídeo</kbd> e importe novamente!", "Abrir Importação"],
       },
     },
   };

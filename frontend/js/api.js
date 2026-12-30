@@ -4,9 +4,39 @@ window.DavidAPI = (() => {
   const DOWNLOAD_TIMEOUT_MS = 120000;
   const UPLOAD_TIMEOUT_MS = 600000;
   const REPEAT_GUARD_MS = 250;
+  const SLOW_API_THRESHOLD_MS = 2500;
 
   const inFlightMutations = new Map();
   const lastMutationAt = new Map();
+
+  function safeApiPath(rawUrl) {
+    try {
+      const s = String(rawUrl || "");
+      const qIdx = s.indexOf("?");
+      return (qIdx >= 0 ? s.slice(0, qIdx) : s).slice(0, 180);
+    } catch (_e) {
+      return "/api/unknown";
+    }
+  }
+
+  function recordApiTelemetry(method, url, status, durationMs, ok, errObj = null, message = "") {
+    const path = safeApiPath(url);
+    if (path === "/api/system/client-log") return;
+    if (ok && durationMs <= SLOW_API_THRESHOLD_MS) return;
+    try {
+      window.DavidGuard?.recordApiEvent?.({
+        method: String(method || "GET").toUpperCase(),
+        path,
+        status: Number(status || 0),
+        durationMs: Math.round(Number(durationMs || 0)),
+        ok: Boolean(ok),
+        errorId: errObj?.error_id || errObj?.errorId || "",
+        message: String(message || "").slice(0, 220),
+      });
+    } catch (_e) {
+      // never fail API call due to telemetry
+    }
+  }
 
   function getActiveLang() {
     return window.DavidI18n?.getLang?.() || "de";
@@ -74,6 +104,7 @@ window.DavidAPI = (() => {
     }
 
     const execute = async () => {
+      const startedAt = Date.now();
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller && timeoutMs > 0
         ? setTimeout(() => controller.abort(), timeoutMs)
@@ -85,6 +116,7 @@ window.DavidAPI = (() => {
       };
       try {
         const res = await fetch(url, opts);
+        const durationMs = Date.now() - startedAt;
         if (!res.ok) {
           let errObj = null;
           try {
@@ -92,16 +124,25 @@ window.DavidAPI = (() => {
           } catch (_e) {
             // ignore JSON parse error
           }
-          throw buildErrorFromResponse(res, errObj, `HTTP ${res.status}`);
+          const builtErr = buildErrorFromResponse(res, errObj, `HTTP ${res.status}`);
+          recordApiTelemetry(method, url, res.status, durationMs, false, errObj, builtErr.message);
+          builtErr.recordedTelemetry = true;
+          throw builtErr;
         }
+        recordApiTelemetry(method, url, res.status, durationMs, true, null, "");
         const contentType = res.headers.get("content-type") || "";
         if (contentType.includes("application/json")) return await res.json();
         return await res.text();
       } catch (err) {
+        const durationMs = Date.now() - startedAt;
         if (err && err.name === "AbortError") {
           const tErr = new Error("Zeitüberschreitung: Der Server hat nicht rechtzeitig geantwortet.");
           tErr.isTimeout = true;
+          recordApiTelemetry(method, url, 0, durationMs, false, null, "Timeout");
           throw tErr;
+        }
+        if (err && !/HTTP \d+/.test(String(err.message || "")) && !err.recordedTelemetry) {
+          recordApiTelemetry(method, url, 0, durationMs, false, null, err.message || "Network error");
         }
         throw err;
       } finally {
@@ -124,6 +165,7 @@ window.DavidAPI = (() => {
   }
 
   async function downloadPost(url, payload, fallbackFilename = "download.csv", options = {}) {
+    const startedAt = Date.now();
     const timeoutMs = Number(options.timeoutMs || DOWNLOAD_TIMEOUT_MS);
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = controller && timeoutMs > 0
@@ -136,6 +178,7 @@ window.DavidAPI = (() => {
         body: JSON.stringify(payload || {}),
         signal: controller ? controller.signal : undefined,
       });
+      const durationMs = Date.now() - startedAt;
       if (!res.ok) {
         let errObj = null;
         try {
@@ -143,8 +186,12 @@ window.DavidAPI = (() => {
         } catch (_e) {
           // ignore JSON parse error
         }
-        throw buildErrorFromResponse(res, errObj, `HTTP ${res.status}`);
+        const builtErr = buildErrorFromResponse(res, errObj, `HTTP ${res.status}`);
+        recordApiTelemetry("POST", url, res.status, durationMs, false, errObj, builtErr.message);
+        builtErr.recordedTelemetry = true;
+        throw builtErr;
       }
+      recordApiTelemetry("POST", url, res.status, durationMs, true, null, "");
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const filename = extractFilenameFromCD(cd, fallbackFilename);
@@ -158,9 +205,11 @@ window.DavidAPI = (() => {
       setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
       return { filename, size: blob.size };
     } catch (err) {
+      const durationMs = Date.now() - startedAt;
       if (err && err.name === "AbortError") {
         const tErr = new Error("Zeitüberschreitung beim Download.");
         tErr.isTimeout = true;
+        recordApiTelemetry("POST", url, 0, durationMs, false, null, "Download timeout");
         throw tErr;
       }
       throw err;
@@ -251,6 +300,30 @@ window.DavidAPI = (() => {
       }),
     downloadDiagnosticsPack: (payload = {}) =>
       downloadPost("/api/system/diagnostics-pack", payload || {}, "DAVID_Diagnose.zip"),
+    generateDebugReport: (data = {}) =>
+      request("/api/system/debug-report", {
+        method: "POST",
+        body: JSON.stringify(data || {}),
+        timeoutMs: 30000,
+        allowRepeat: true,
+      }),
+    downloadDebugBundle: (data = {}) =>
+      downloadPost("/api/system/debug-bundle", data || {}, "DAVID_AI_Debug.zip"),
+
+    createMobileUploadSession: (data = {}) =>
+      request("/api/mobile-upload/session", { method: "POST", body: JSON.stringify(data || {}), allowRepeat: true }),
+    getMobileUploadStatus: (token) =>
+      request(`/api/mobile-upload/${encodeURIComponent(token)}/status`, { timeoutMs: 10000 }),
+
+    listLiveTagInbox: () => request("/api/live-tags/inbox"),
+    deleteLiveTagInbox: (id) =>
+      request(`/api/live-tags/inbox/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    importLiveTagsToVideo: (videoId, data) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/import-live-tags`, {
+        method: "POST",
+        body: JSON.stringify(data || {}),
+        timeoutMs: 45000,
+      }),
 
     exportTeamStarterPack: (teamId, options = {}) =>
       downloadPost(`/api/teams/${encodeURIComponent(teamId)}/export-starter-pack`, options || {}, "Team_Starter.davidteam"),

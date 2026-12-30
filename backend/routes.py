@@ -83,6 +83,20 @@ from .play_patterns import (
     record_play_feedback,
     suggest_plays_for_window,
 )
+from .debug_report import build_ai_debug_report, build_ai_debug_zip
+from .mobile_features import (
+    DiskSpaceError,
+    create_mobile_upload_session,
+    delete_live_tags_inbox,
+    get_live_tags_inbox_item,
+    get_mobile_upload_session,
+    import_live_tags_into_video,
+    list_live_tags_inbox,
+    mark_mobile_upload_complete,
+    mark_mobile_upload_error,
+    save_live_tags_to_inbox,
+    save_mobile_uploaded_video_async,
+)
 from .qr_svg import generate_qr_svg, get_lan_network_info
 from .season_stats import build_season_csv, compute_season_stats
 from .session_prep import (
@@ -879,6 +893,43 @@ def api_system_diagnostics_pack(payload: dict[str, Any] = Body(default={})) -> R
     )
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
     filename = f"DAVID_Diagnose_{stamp}.zip"
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/system/debug-report")
+def api_system_debug_report(request: Request, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    data = payload if isinstance(payload, dict) else {}
+    lang = str(data.get("lang") or resolve_request_lang(request, get_settings().get("defaults", {}).get("language")))
+    return build_ai_debug_report(
+        user_note=str(data.get("user_note") or data.get("note") or ""),
+        category=str(data.get("category") or ""),
+        breadcrumbs=data.get("breadcrumbs") if isinstance(data.get("breadcrumbs"), list) else None,
+        api_history=data.get("api_history") if isinstance(data.get("api_history"), list) else None,
+        client_errors=data.get("client_errors") if isinstance(data.get("client_errors"), list) else None,
+        ui_snapshot=data.get("ui_snapshot") if isinstance(data.get("ui_snapshot"), dict) else None,
+        lang=lang,
+    )
+
+
+@router.post("/system/debug-bundle")
+def api_system_debug_bundle(request: Request, payload: dict[str, Any] = Body(default={})) -> Response:
+    data = payload if isinstance(payload, dict) else {}
+    lang = str(data.get("lang") or resolve_request_lang(request, get_settings().get("defaults", {}).get("language")))
+    zip_bytes = build_ai_debug_zip(
+        user_note=str(data.get("user_note") or data.get("note") or ""),
+        category=str(data.get("category") or ""),
+        breadcrumbs=data.get("breadcrumbs") if isinstance(data.get("breadcrumbs"), list) else None,
+        api_history=data.get("api_history") if isinstance(data.get("api_history"), list) else None,
+        client_errors=data.get("client_errors") if isinstance(data.get("client_errors"), list) else None,
+        ui_snapshot=data.get("ui_snapshot") if isinstance(data.get("ui_snapshot"), dict) else None,
+        lang=lang,
+    )
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    filename = f"DAVID_AI_Debug_{stamp}.zip"
     return Response(
         content=zip_bytes,
         media_type="application/zip",
@@ -4654,3 +4705,204 @@ def api_copy_session_export_to_archive(filename: str, payload: dict[str, Any] = 
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+# ---------------------------------------------------------------------------
+# Mobile QR Video Upload & Live-Hallen-Tagger (.davidtags) Inbox / Sync
+# ---------------------------------------------------------------------------
+
+
+@router.post("/mobile-upload/session")
+def api_create_mobile_upload_session(request: Request, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    data = payload if isinstance(payload, dict) else {}
+    bind_host, port, _ = _runtime_network_params(request)
+    net = get_lan_network_info(bind_host=bind_host, port=port)
+    chosen_host = str(data.get("host") or data.get("host_hint") or "").strip()
+    if chosen_host:
+        if chosen_host.startswith("http://") or chosen_host.startswith("https://"):
+            host_hint = chosen_host.rstrip("/")
+        elif ":" in chosen_host:
+            host_hint = f"http://{chosen_host}"
+        else:
+            host_hint = f"http://{chosen_host}:{port}"
+    else:
+        host_hint = net["preferred_url"]
+    raw_team_id = data.get("team_id")
+    team_id = None
+    if raw_team_id not in (None, ""):
+        try:
+            team_id = int(raw_team_id)
+        except (ValueError, TypeError):
+            raise HTTPException(status_code=400, detail="Ungültige team_id.")
+    labels = _normalize_labels(data.get("labels")) if "labels" in data else _get_default_video_labels()
+    try:
+        return create_mobile_upload_session(team_id=team_id, labels=labels, host_hint=host_hint)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=429, detail=str(exc))
+
+
+@router.get("/mobile-upload/{token}/status")
+def api_mobile_upload_status(token: str) -> dict[str, Any]:
+    sess = get_mobile_upload_session(token)
+    if not sess:
+        raise HTTPException(status_code=404, detail="Upload-Session nicht gefunden oder abgelaufen.")
+    return sess
+
+
+@router.get("/mobile-upload/{token}/qr.svg")
+def api_mobile_upload_qr(token: str, size: int = Query(280)) -> Response:
+    sess = get_mobile_upload_session(token)
+    if not sess:
+        raise HTTPException(status_code=404, detail="Upload-Session nicht gefunden oder abgelaufen.")
+    qr_url = str(sess["upload_url"])
+    try:
+        svg = generate_qr_svg(qr_url, border=4, size_px=max(140, min(800, int(size or 280))))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return Response(
+        content=svg,
+        media_type="image/svg+xml; charset=utf-8",
+        headers={
+            "Cache-Control": "no-store",
+            "X-QR-Target-Url": qr_url,
+        },
+    )
+
+
+@router.post("/mobile-upload/{token}/upload")
+async def api_mobile_upload_video(
+    token: str,
+    request: Request,
+    filename: str = Query("mobile_video.mp4"),
+    title: Optional[str] = Query(None),
+    team_id: Optional[int] = Query(None),
+    opponent: str = Query(""),
+    match_date: str = Query(""),
+    camera_angle: Optional[str] = Query(None),
+) -> dict[str, Any]:
+    content_length: Optional[int] = None
+    raw_cl = request.headers.get("content-length")
+    if raw_cl:
+        try:
+            content_length = int(raw_cl)
+        except (ValueError, TypeError):
+            content_length = None
+
+    try:
+        saved = await save_mobile_uploaded_video_async(
+            token=token,
+            raw_filename=filename,
+            stream_chunks=request.stream(),
+            content_length=content_length,
+            team_id=team_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except DiskSpaceError as exc:
+        raise HTTPException(status_code=507, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    out_path = Path(saved["file_path"])
+    defs = get_settings()["defaults"]
+    eff_angle = camera_angle if camera_angle is not None else defs.get("default_camera_angle", "auto")
+    eff_labels = saved.get("labels") if saved.get("labels") else _get_default_video_labels()
+
+    try:
+        video = _create_video_record(
+            out_path,
+            title=title or Path(saved["raw_filename"]).stem,
+            team_id=saved.get("team_id"),
+            opponent=opponent,
+            match_date=match_date,
+            labels=eff_labels,
+            camera_angle=eff_angle,
+            original_filename=saved["raw_filename"],
+        )
+    except Exception as exc:
+        out_path.unlink(missing_ok=True)
+        mark_mobile_upload_error(token, str(exc))
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    updated_sess = mark_mobile_upload_complete(token, int(video["id"]))
+    return {"ok": True, "video": video, "session": updated_sess}
+
+
+@router.get("/live-tags/inbox")
+def api_list_live_tags_inbox() -> list[dict[str, Any]]:
+    return list_live_tags_inbox()
+
+
+@router.post("/live-tags/inbox")
+def api_submit_live_tags_inbox(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    try:
+        return save_live_tags_to_inbox(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=507, detail=str(exc))
+
+
+@router.delete("/live-tags/inbox/{inbox_id}")
+def api_delete_live_tags_inbox(inbox_id: str) -> dict[str, Any]:
+    try:
+        deleted = delete_live_tags_inbox(inbox_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Live-Tags-Eintrag nicht gefunden.")
+    return {"ok": True, "inbox_id": inbox_id}
+
+
+@router.post("/videos/{video_id}/import-live-tags")
+def api_import_live_tags_into_video(video_id: int, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    data = payload if isinstance(payload, dict) else {}
+    packet = data.get("packet")
+    inbox_id = str(data.get("inbox_id") or "").strip()
+    if not isinstance(packet, dict):
+        if inbox_id:
+            try:
+                entry = get_live_tags_inbox_item(inbox_id)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc))
+            if not entry:
+                raise HTTPException(status_code=404, detail="Live-Tags-Paket im Posteingang nicht gefunden.")
+            packet = entry["packet"]
+        else:
+            raise HTTPException(status_code=400, detail="Bitte 'packet' oder 'inbox_id' angeben.")
+
+    raw_k1 = data.get("video_kickoff_1", 0.0)
+    raw_k2 = data.get("video_kickoff_2")
+    raw_pre = data.get("pre_roll", 5.0)
+    raw_post = data.get("post_roll", 4.0)
+    try:
+        k1 = float(raw_k1 or 0.0)
+        k2 = float(raw_k2) if raw_k2 not in (None, "") else None
+        pre = float(raw_pre if raw_pre is not None else 5.0)
+        post = float(raw_post if raw_post is not None else 4.0)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Ungültige Zeitwerte für Import.")
+
+    try:
+        result = import_live_tags_into_video(
+            video_id=video_id,
+            packet=packet,
+            video_kickoff_1=k1,
+            video_kickoff_2=k2,
+            pre_roll=pre,
+            post_roll=post,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    if inbox_id and bool(data.get("delete_from_inbox", False)):
+        try:
+            delete_live_tags_inbox(inbox_id)
+        except Exception:
+            pass
+
+    return result

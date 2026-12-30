@@ -23,6 +23,10 @@ __pycache__/
 venv/
 env/
 
+# Installer build outputs (keep website/downloads/ committable for GitHub Pages)
+dist/
+installer/windows/build/
+
 # Logs, temp files & OS/Editor metadata
 *.log
 *.tmp

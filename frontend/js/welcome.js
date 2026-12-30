@@ -20,6 +20,7 @@ window.DavidWelcome = (() => {
   let onOpenTeamManager = () => {};
   let onOpenArchive = () => {};
   let onOpenSettings = () => {};
+  let onOpenMobileUpload = () => {};
   let getState = () => ({});
   let toast = () => {};
   let isBusy = false;
@@ -654,6 +655,7 @@ window.DavidWelcome = (() => {
     onOpenTeamManager = opts.onOpenTeamManager || onOpenTeamManager;
     onOpenArchive = opts.onOpenArchive || onOpenArchive;
     onOpenSettings = opts.onOpenSettings || onOpenSettings;
+    onOpenMobileUpload = opts.onOpenMobileUpload || onOpenMobileUpload;
     getState = opts.getState || getState;
     toast = opts.toast || toast;
 
@@ -757,6 +759,12 @@ window.DavidWelcome = (() => {
       document.getElementById("welcomeAddVideoChooser")?.classList.remove("hidden");
       document.getElementById("welcomePathFallback")?.classList.remove("hidden");
       document.getElementById("welcomeVideoPathInput")?.focus();
+    });
+    document.getElementById("btnWelcomeAltQr")?.addEventListener("click", () => {
+      onOpenMobileUpload(state.teamId);
+    });
+    document.getElementById("btnWelcomeQrUpload")?.addEventListener("click", () => {
+      onOpenMobileUpload(state.teamId);
     });
 
     document.getElementById("btnToggleNewLabelForm")?.addEventListener("click", () => {

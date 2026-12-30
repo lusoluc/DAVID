@@ -1174,7 +1174,8 @@ window.DavidSettings = (() => {
           <div class="small muted" style="margin-bottom:6px">Erstellt eine kompakte ZIP-Datei mit Systeminfos, Logs und den letzten UI-Fehlern (${window.DavidGuard?.getClientErrors?.().length || 0} gespeichert) – ohne deine Videos.</div>
           <input id="setDiagNote" type="text" placeholder="Was hast du gerade gemacht? (optional)" value="${esc(diagNote)}" style="margin-bottom:8px">
           <div class="row-wrap" style="gap:8px">
-            <button type="button" id="btnSetDiagPack" class="primary sm">🐞 Diagnose-Paket (.zip) erstellen</button>
+            <button type="button" id="btnSetOpenBugReport" class="primary sm">🐞 ${esc(_t("bug_report.btn_open_from_settings", "Problem melden (KI-Debug)"))}</button>
+            <button type="button" id="btnSetDiagPack" class="sm">📦 Diagnose-Paket (.zip) erstellen</button>
             <button type="button" id="btnSetMailSupport" class="sm">✉ Per E-Mail melden</button>
           </div>
 
@@ -1258,6 +1259,10 @@ window.DavidSettings = (() => {
     });
 
     // Diagnostics events
+    document.getElementById("btnSetOpenBugReport")?.addEventListener("click", () => {
+      close();
+      window.DavidBugReport?.open?.({ note: diagNote || "" });
+    });
     document.getElementById("setDiagNote")?.addEventListener("input", (ev) => {
       diagNote = ev.target.value;
     });

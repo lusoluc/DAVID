@@ -1,0 +1,26 @@
+{
+  "name": "DAVID Kabine",
+  "short_name": "DAVID Kabine",
+  "description": "Vorkonfigurierte Tablet- & iPad-Kabinenansicht für taktische Handball-Videosessions (Offline).",
+  "start_url": "./tablet.html?profile=tablet",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./static/icons/icon-tablet-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./static/icons/icon-tablet-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

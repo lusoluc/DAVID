@@ -4,14 +4,17 @@
  */
 "use strict";
 
-const CACHE_NAME = "david-kabine-shell-v2";
+const CACHE_NAME = "david-kabine-shell-v3";
 const SHELL_ASSETS = [
   "/session",
+  "/live-tag",
   "/static/css/session.css",
+  "/static/css/live-tag.css",
   "/static/js/i18n.js",
   "/static/js/draw-renderer.js",
   "/static/js/session-canvas.js",
   "/static/js/session.js",
+  "/static/js/live-tag.js",
   "/i18n/glossary/de.json",
   "/i18n/glossary/en.json",
   "/i18n/glossary/pt-PT.json",
@@ -87,18 +90,19 @@ self.addEventListener("fetch", (event) => {
   // API requests: pure network (do not cache dynamic session API responses in SW)
   if (p.startsWith("/api/")) return;
 
-  // Navigation requests to /session or /session/<token>: network-first with shell fallback
-  if (req.mode === "navigate" && (p === "/session" || p.startsWith("/session/"))) {
+  // Navigation requests to /session, /session/<token>, or /live-tag: network-first with shell fallback
+  if (req.mode === "navigate" && (p === "/session" || p.startsWith("/session/") || p === "/live-tag")) {
+    const cacheKey = p === "/live-tag" ? "/live-tag" : "/session";
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put("/session", copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(cacheKey, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match("/session"))
+        .catch(() => caches.match(cacheKey))
     );
     return;
   }

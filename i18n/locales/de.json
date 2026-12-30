@@ -97,7 +97,13 @@
       "archive": "📦 Archiv",
       "export": "⬇ Export",
       "help": "❓ Hilfe"
-    }
+    },
+    "kabine_mobile_upload": "📲 Video vom Handy (QR)",
+    "kabine_mobile_upload_hint": "WLAN-Upload",
+    "kabine_live_tag": "⏱ Live-Hallen-Tagger (Handy)",
+    "kabine_live_tag_hint": "Offline-App (QR)",
+    "kabine_import_tags": "📥 Live-Tags importieren (.davidtags)",
+    "kabine_import_tags_hint": "WLAN / Datei"
   },
   "roles": {
     "goalkeeper": "Torwart-Trainer",
@@ -178,7 +184,10 @@
       "stats_only": "📊 Nur Statistik ansehen",
       "link_path": "Verknüpfen",
       "kabine_sessions": "📱 Kabinen-Sessions"
-    }
+    },
+    "qr_upload_title": "📲 Vom Handy per QR-Code empfangen",
+    "qr_upload_desc": "Einfach QR-Code scannen – Video fliegt direkt über dein WLAN in DAVID.",
+    "qr_upload_link": "📲 Vom Handy (QR)"
   },
   "controls": {
     "play": "▶ Play",
@@ -627,7 +636,8 @@
     "qr_mode_pack": "📦 QR für Direkt-Download (.davidpack)",
     "qr_share_link": "Link zum Teilen / Öffnen",
     "qr_placeholder": "Wähle eine Session aus, um den QR-Code anzuzeigen.",
-    "wifi_tip": "Port 8765 in der Firewall erlauben. Blockiert das Hallen-WLAN? Einfach Handy-Hotspot nutzen!"
+    "wifi_tip": "Port 8765 in der Firewall erlauben. Blockiert das Hallen-WLAN? Einfach Handy-Hotspot nutzen!",
+    "export_whatsapp_option": "💬 WhatsApp-Feedback-Clip (Titelkarten + Zeitlupe, <12 MB)"
   },
   "tablet": {
     "app_title": "DAVID Kabine",
@@ -826,5 +836,85 @@
     "Auto-Analyse": "Auto-Analyse",
     "Aufstellung & Nummern": "Aufstellung & Nummern",
     "Handball-Szene": "Handball-Szene"
+  },
+  "mobile_upload": {
+    "title": "📲 Video vom Handy (QR-Code)",
+    "subtitle": "QR-Code mit der Handy-Kamera scannen und Video direkt ins WLAN senden – ohne Kabel.",
+    "copy_url": "Kopieren",
+    "open_url": "Öffnen",
+    "waiting": "⏳ Warte auf Verbindung vom Handy…",
+    "uploading": "⬆ Upload läuft…",
+    "completed": "✅ Video sicher am PC angekommen!",
+    "failed": "Upload fehlgeschlagen.",
+    "open_video": "▶ Video jetzt öffnen",
+    "new_qr": "🔄 Neuer QR-Code",
+    "lan_ip": "WLAN-IP:",
+    "creating_qr": "⏳ Erstelle QR-Code…",
+    "link_copied": "Link kopiert!",
+    "qr_start_failed": "QR-Session konnte nicht gestartet werden."
+  },
+  "live_tag_import": {
+    "title": "⏱ Live-Hallen-Tagger & Import",
+    "subtitle": "Auf dem Handy offline in der Halle mit-taggen und danach mit 1 Klick ins Spielvideo importieren.",
+    "tab_qr": "📱 Handy-App starten (QR)",
+    "tab_import": "📥 Live-Tags importieren (.davidtags)",
+    "qr_desc": "Scanne den QR-Code in der Halle oder vor dem Spiel. Die App funktioniert danach auch 100 % offline im Flugmodus!",
+    "open_app": "▶ Öffnen",
+    "target_video": "Ziel-Video",
+    "no_video": "— Kein Video vorhanden —",
+    "source_inbox": "📡 WLAN-Posteingang",
+    "source_file": "📂 .davidtags-Datei wählen",
+    "file_hint": "Aus WhatsApp, AirDrop oder Downloads (max. 2 MB).",
+    "inbox_empty": "Noch keine Live-Tags im WLAN-Posteingang.",
+    "refresh": "🔄 Aktualisieren",
+    "events_label": "Ereignisse",
+    "gk_shots_label": "TW-Würfe (3×3)",
+    "kickoff1_label": "Anpfiff 1. HZ im Video (Sek. oder MM:SS)",
+    "kickoff2_label": "Anpfiff 2. HZ im Video (optional)",
+    "use_current_time": "⏱ Aktuelle Videozeit",
+    "pre_roll": "Vorlauf (s)",
+    "post_roll": "Nachlauf (s)",
+    "import_btn": "✅ Alle Szenen ins Video importieren",
+    "import_success": "✅ {count} Szenen ins Video importiert!",
+    "file_too_large": "Datei ist größer als 2 MB.",
+    "invalid_file": "Ungültige .davidtags-Datei (keine events-Liste gefunden).",
+    "delete_confirm": "Diesen Eintrag aus dem Posteingang löschen?",
+    "creating_qr": "⏳ Erstelle QR-Code…",
+    "pick_file": "📂 Datei auswählen (.davidtags / .json)",
+    "select_source_first": "Bitte zuerst Live-Tags aus dem Posteingang oder einer Datei wählen.",
+    "import_failed": "Live-Tag-Import fehlgeschlagen.",
+    "delete_failed": "Löschen fehlgeschlagen.",
+    "qr_app_title": "Live-Hallen-Tagger",
+    "inbox_summary": "{events} Tags · {gk} TW-3×3"
+  },
+  "bug_report": {
+    "title": "🐞 Problem melden (1-Klick KI-Debug)",
+    "subtitle": "Erstellt automatisch eine anonymisierte Debug-Zusammenfassung für schnellen Support.",
+    "privacy_badge": "🔒 Datenschutz aktiv: Keine Videos, keine Spielernamen, keine PC-Pfade",
+    "category_label": "Was funktioniert nicht?",
+    "cat_button_dead": "Button reagiert nicht",
+    "cat_video_load": "Video lädt nicht",
+    "cat_analysis_export": "Analyse / Export hängt",
+    "cat_ui_glitch": "Darstellungsfehler",
+    "cat_ipad_wifi": "iPad / WLAN",
+    "cat_other": "Sonstiges",
+    "note_label": "Kurze Notiz (optional, 1 Satz reicht):",
+    "note_placeholder": "z. B. Nach Klick auf Export passiert nichts...",
+    "preview_title": "Automatisch erfasste KI-Debug-Daten",
+    "preview_summary": "{steps} Klick-Schritte · {errors} UI-Fehler · {api} API-Hinweise · Sprache: {lang} · Modus: {mode} · {viewport}",
+    "btn_copy_ai": "📋 Für KI / Support kopieren",
+    "btn_download_zip": "📦 Debug-Paket (.zip) speichern",
+    "btn_send_email": "✉ Per E-Mail senden",
+    "btn_github_issue": "🐙 GitHub-Issue öffnen",
+    "copied_toast": "✅ Debug-Infos kopiert – einfach einfügen!",
+    "zip_saved_toast": "✅ Debug-Paket gespeichert: {filename}",
+    "copy_failed": "Kopieren blockiert – bitte Debug-Paket (.zip) speichern.",
+    "generating": "Erstelle anonymisierten Debug-Bericht…",
+    "error_toast": "Debug-Paket konnte nicht erstellt werden.",
+    "opening_mail": "E-Mail-Programm wird geöffnet…",
+    "opening_github": "GitHub-Issue-Entwurf geöffnet.",
+    "report_action": "🐞 Melden",
+    "btn_open_from_help": "🐞 Problem melden",
+    "btn_open_from_settings": "Problem melden (KI-Debug)"
   }
 }

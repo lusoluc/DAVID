@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Häufige Fragen (FAQ) — DAVID 1.0</title>
+  <meta name="description" content="Antworten zu Kosten, NVIDIA-GPU, DSGVO, iPad-Kabinen-App, Offline-Betrieb in der Halle, QR-Handy-Upload, Live-Tagger, WhatsApp-Clips und mehr.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Häufige Fragen (FAQ) — DAVID 1.0">
+  <meta property="og:description" content="16 klare Antworten rund um DAVID 1.0 Handball-Videoanalyse — durchsuchbar und nach Themen filterbar.">
+  <meta property="og:url" content="https://david.carloslucas.de/faq.html">
+  <meta property="og:image" content="https://david.carloslucas.de/assets/og-david.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="./css/site.css">
+</head>
+<body data-page-title-key="meta.title_faq">
+  <!-- Sticky Glass Header -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="./index.html" class="brand-logo">
+          <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+          <span class="brand-text">
+            <span class="brand-name">DAVID 1.0</span>
+            <span class="brand-sub">Handball Analysis</span>
+          </span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+          <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+          <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+          <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+          <li><a href="./faq.html" class="active" aria-current="page" data-s18n="nav.faq">FAQ</a></li>
+        </ul>
+
+        <div class="nav-right">
+          <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+            <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+            <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+          </div>
+          <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+        </div>
+
+        <button type="button" id="btnMobileNav" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Menü öffnen oder schließen" data-s18n-aria-label="nav.menu_toggle">
+          <span class="mobile-menu-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="mobileNavBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobileNavDrawer" class="mobile-drawer" aria-hidden="true">
+    <ul class="mobile-drawer-links">
+      <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+      <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+      <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+      <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+      <li><a href="./faq.html" class="active" aria-current="page" data-s18n="nav.faq">FAQ</a></li>
+    </ul>
+    <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+      <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+      <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+    </div>
+    <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+  </div>
+
+  <main>
+    <!-- Page Hero -->
+    <section class="page-hero centered">
+      <div class="container">
+        <span class="eyebrow" data-s18n="faq.badge">Häufige Fragen</span>
+        <h1 class="page-hero-title" data-s18n="faq.title">Antworten rund um DAVID 1.0</h1>
+        <p class="page-hero-subtitle" data-s18n="faq.intro">Alles Wichtige zu Kosten, Hardware, Datenschutz, iPad-Nutzung, Hallen-WLAN und Video-Workflows. Nutze die Suche oder die Themen-Filter:</p>
+      </div>
+    </section>
+
+    <!-- Search, Filter Pills & 16 FAQ Items -->
+    <section class="section">
+      <div class="container-narrow">
+        <div class="faq-search-bar">
+          <div class="faq-input-wrap">
+            <span class="faq-search-icon" aria-hidden="true">🔍</span>
+            <label for="faqSearchInput" class="sr-only" data-s18n="faq.search_label">FAQ durchsuchen</label>
+            <input type="search" id="faqSearchInput" class="faq-search-input" placeholder="Frage oder Stichwort suchen (z. B. GPU, iPad, DSGVO, WhatsApp)..." data-s18n-placeholder="faq.search_placeholder" autocomplete="off">
+            <button type="button" id="faqSearchClear" class="faq-search-clear" aria-label="Suche leeren">✕</button>
+          </div>
+          <span id="faqMatchCount" class="faq-count" aria-live="polite">16 / 16 Treffer</span>
+        </div>
+
+        <div class="faq-cat-pills" role="group" aria-label="FAQ-Kategorien">
+          <button type="button" class="faq-cat-btn active" data-faq-cat="all" aria-pressed="true" data-s18n="faq.cat_all">Alle Fragen</button>
+          <button type="button" class="faq-cat-btn" data-faq-cat="general" aria-pressed="false" data-s18n="faq.cat_general">Allgemein &amp; Verein</button>
+          <button type="button" class="faq-cat-btn" data-faq-cat="tech" aria-pressed="false" data-s18n="faq.cat_tech">Technik &amp; PC</button>
+          <button type="button" class="faq-cat-btn" data-faq-cat="mobile" aria-pressed="false" data-s18n="faq.cat_mobile">Mobil &amp; Halle</button>
+        </div>
+
+        <div class="faq-list">
+          <!-- Q1: general -->
+          <div class="faq-item is-open" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="true" aria-controls="faq-a1">
+              <span data-s18n="faq.q1">Ist DAVID wirklich kostenlos — und wie sieht es mit kommerzieller Nutzung aus?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a1" aria-hidden="false">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a1">Ja! DAVID 1.0 ist zu 100 % kostenlos für gemeinnützige Amateur- und Jugendhandballvereine, ehrenamtliche Trainer, Schiedsrichter und Schulen weltweit. Es gibt kein Abo, keine versteckten Pro-Schranken und keine Wasserzeichen. Eine kommerzielle Nutzung, Weitervermarktung oder Integration in kostenpflichtige Produkte ist ohne vorherige schriftliche Genehmigung von Carlos Lucas jedoch ausdrücklich untersagt.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q2: tech -->
+          <div class="faq-item" data-faq-category="tech">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a2">
+              <span data-s18n="faq.q2">Brauche ich eine teure NVIDIA-Grafikkarte?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a2" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a2">Nein! Das war eine der wichtigsten Design-Entscheidungen für DAVID. Alle Kernfunktionen — Videoplayer, Tagging, Playbook, 4-Punkt-Kalibrierung, Torwart-3×3-Wurfbilder, Statistiken, Kabinen-Export, Instagram 9:16 und WhatsApp-Clips — laufen flüssig auf jedem normalen Windows-Laptop mit integrierter Grafik. Sogar die optionale 2-Phasen-KI funktioniert auf der CPU.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3: general -->
+          <div class="faq-item" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a3">
+              <span data-s18n="faq.q3">Wo liegen meine Videos — ist DAVID DSGVO-konform?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a3" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a3">Alle Videos, Datenbanken, Spielernamen und Statistiken bleiben zu 100 % lokal auf deinem eigenen Rechner oder deinem eigenen USB-Laufwerk. DAVID lädt niemals Videos in eine Cloud hoch, verwendet kein Tracking und benötigt keinen Online-Account. Damit behält dein Verein jederzeit die volle Datenhoheit nach DSGVO — besonders wichtig im Jugendbereich.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q4: mobile -->
+          <div class="faq-item" data-faq-category="mobile">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a4">
+              <span data-s18n="faq.q4">Funktioniert DAVID auf iPad und Android-Tablets?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a4" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a4">Ja! Für die Kabine und den Spielfeldrand gibt es die speziell optimierte Kabinen-App und den Live-Hallen-Tagger als moderne Web-App (PWA). Sie funktionieren auf jedem iPad, iPhone und Android-Gerät direkt im Browser oder als App-Symbol auf dem Home-Bildschirm. Die schwere Video-Bearbeitung und KI-Analyse laufen weiterhin auf dem Windows-PC.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q5: mobile -->
+          <div class="faq-item" data-faq-category="mobile">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a5">
+              <span data-s18n="faq.q5">Funktioniert die Kabinen-App auch ohne WLAN in der Sporthalle?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a5" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a5">Ja, zu 100 %! Sobald du die Kabinen-App oder den Live-Hallen-Tagger einmal mit Internetverbindung geöffnet und zum Home-Bildschirm hinzugefügt hast, speichert dein Gerät die App offline. Deine vorbereiteten Kabinen-Pakete lädst du lokal auf das Tablet und kannst sie auch im tiefsten Hallenkeller komplett ohne WLAN oder Mobilfunk präsentieren.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q6: mobile -->
+          <div class="faq-item" data-faq-category="mobile">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a6">
+              <span data-s18n="faq.q6">Wie bekomme ich ein Handy-Video ohne Kabel auf meinen PC?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a6" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a6">Starte DAVID einfach über start_lan.bat im selben WLAN wie dein Smartphone und öffne im Menü „📱 Kabine → 📲 Video vom Handy (QR)“. Scanne den QR-Code mit der Handykamera, wähle das Video aus — fertig! Das Video wandert direkt und lokal über dein WLAN auf den Laptop, ganz ohne Kabel, Cloud-Upload oder App-Installation.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q7: mobile -->
+          <div class="faq-item" data-faq-category="mobile">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a7">
+              <span data-s18n="faq.q7">Was ist der Live-Hallen-Tagger und die Halbzeit-Heatmap?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a7" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a7">Mit dem Live-Hallen-Tagger (/live-tag) tippst du schon während des Spiels auf dem Tablet oder Handy Tore, Paraden, Gegenstöße und im zweiten Tab die genauen Wurfecken im 3×3-Torraster an. In der Halbzeitpause hast du sofort eine fertige Live-Heatmap pro gegnerischem Werfer! Nach dem Spiel importierst du die .davidtags-Datei am PC und richtest sie mit einem Klick exakt am Anpfiff des Videos aus.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q8: mobile -->
+          <div class="faq-item" data-faq-category="mobile">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a8">
+              <span data-s18n="faq.q8">Wie funktionieren WhatsApp-Feedback-Clips?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a8" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a8">Wähle einfach eine oder mehrere getaggte Szenen (optional mit gezeichneten Taktik-Markierungen) aus und klicke auf „WhatsApp-Feedback-Clip“. DAVID schneidet die Szene sauber zu und komprimiert sie automatisch auf unter 12 MB bei knackiger Bildqualität — so kannst du individuelles Feedback direkt im Spieler- oder Teamchat teilen.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q9: general -->
+          <div class="faq-item" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a9">
+              <span data-s18n="faq.q9">Was ist der Unterschied zwischen PT-PT (Andebol) und PT-BR (Handebol)?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a9" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a9">Portugiesisch in Portugal und Brasilien unterscheidet sich im Handball enorm — vom Namen der Sportart bis zu fast jeder Position und Aktion. Deshalb pflegt DAVID strikt getrennte Fachglossare: PT-PT nutzt offizielle portugiesische Andebol-Begriffe (FAP), während PT-BR authentische brasilianische Handebol-Begriffe (CBHb) verwendet — komplett ohne Vermischung.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q10: general -->
+          <div class="faq-item" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a10">
+              <span data-s18n="faq.q10">Wie teile ich Kader und Spielzüge mit meinem Co-Trainer (.davidteam)?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a10" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a10">Exportiere dein Team in DAVID einfach als kompakte .davidteam-Datei. Sie enthält Kader, Positionen, Standard-Trikotnummern und dein Vereins-Playbook (ohne riesige Videodateien). Dein Co-Trainer importiert diese Datei mit einem Klick und arbeitet sofort mit exakt derselben Struktur.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q11: general -->
+          <div class="faq-item" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a11">
+              <span data-s18n="faq.q11">Was passiert bei wechselnden Trikotnummern oder Gastspielern?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a11" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a11">Im Amateur- und Jugendhandball ändern sich Trikotnummern ständig — oder ein Spieler aus der A-Jugend hilft kurzfristig aus. DAVID trennt deshalb die Spieler-Identität sauber von der Tages-Trikotnummer: Du kannst pro Spieltag Nummern anpassen und Gastspieler hinzufügen, ohne deine Saison-Statistik zu verfälschen.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q12: tech -->
+          <div class="faq-item" data-faq-category="tech">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a12">
+              <span data-s18n="faq.q12">Funktioniert die Spielzug-Erkennung auch ohne KI und bei schiefer Kamera?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a12" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a12">Ja! Über die 4-Punkt-Kalibrierung klickst du einmalig vier markante Feldpunkte an. DAVID korrigiert dadurch selbst stark schräge Tribünen-Perspektiven. Spielzüge kannst du sowohl manuell per Schnell-Tagging als auch mit dem Playbook-Werkzeug komplett ohne KI-Installation zuordnen und auswerten.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q13: tech -->
+          <div class="faq-item" data-faq-category="tech">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a13">
+              <span data-s18n="faq.q13">Wie spare ich Speicherplatz bei großen Spielvideos (Google Drive / USB)?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a13" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a13">Ein komplettes Handballspiel in Full-HD ist oft mehrere Gigabyte groß. Du kannst Originalvideos problemlos auf einer externen USB-Festplatte oder im Vereins-Google-Drive archivieren und in DAVID nur die fertigen Kurz-Clips, Statistiken und Kabinenpakete behalten. Der eingebaute Speicher-Überblick hilft dir dabei, große Dateien im Blick zu behalten.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q14: tech -->
+          <div class="faq-item" data-faq-category="tech">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a14">
+              <span data-s18n="faq.q14">Was mache ich, wenn ein Fehler auftritt oder etwas kaputt wirkt?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a14" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a14">Zuerst hilft oft ein Blick in den eingebauten System-Doktor (prüft FFmpeg, Datenbank &amp; Backups) oder die automatischen 7-Tage-Backups. Wenn das Problem bleibt, klicke auf „❓ Hilfe → 🐞 Problem melden“: DAVID erzeugt mit einem Klick ein anonymisiertes AI-Fix-Ready Debug-Paket (ohne Videos!), das du direkt per E-Mail an scrum@carloslucas.de oder als GitHub Issue schicken kannst.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q15: general -->
+          <div class="faq-item" data-faq-category="general">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a15">
+              <span data-s18n="faq.q15">Wie kann ich Feedback geben, neue Features wünschen oder das Projekt unterstützen?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a15" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a15">Feedback aus echten Handballhallen ist der wichtigste Motor für DAVID! Schreib jederzeit eine E-Mail an scrum@carloslucas.de oder erstelle einen Vorschlag auf GitHub. Auch Vereins-Partnerschaften, Übersetzungs-Feedback oder freiwilliges Sponsoring, um die kostenlose Weiterentwicklung langfristig abzusichern, sind herzlich willkommen.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q16: tech -->
+          <div class="faq-item" data-faq-category="tech">
+            <button type="button" class="faq-question" data-faq-toggle aria-expanded="false" aria-controls="faq-a16">
+              <span data-s18n="faq.q16">Auf welchen Betriebssystemen läuft DAVID?</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-answer" id="faq-a16" aria-hidden="true">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-content" data-s18n="faq.a16">Das Desktop-Studio mit den fertigen Start-Skripten (start.bat / start_lan.bat) ist primär für Windows 10 und Windows 11 (64-Bit) optimiert. Da der Kern auf Python, FastAPI und Standard-Webtechnik basiert, lässt sich DAVID von erfahrenen Nutzern auch unter macOS oder Linux starten. Die Kabinen-App und der Live-Hallen-Tagger laufen plattformunabhängig auf iOS, iPadOS, Android, Windows, macOS und Linux im Browser.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="faqEmptyState" class="faq-empty mt-3" hidden>
+          <h3 data-s18n="faq.empty_title">Keine passende Frage gefunden</h3>
+          <p data-s18n="faq.empty_text">Probiere ein anderes Stichwort oder schreib uns deine Frage direkt per E-Mail!</p>
+          <button type="button" class="btn btn-secondary mt-2" data-faq-cat="all" onclick="var i=document.getElementById('faqSearchInput');if(i){i.value='';i.dispatchEvent(new Event('input'));}" data-s18n="faq.empty_reset">Filter zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section-sm mb-4">
+      <div class="container">
+        <div class="sponsor-banner">
+          <div class="sponsor-banner-body">
+            <h2 data-s18n="faq.bottom_cta_title">Deine Frage war nicht dabei?</h2>
+            <p data-s18n="faq.bottom_cta_text">Schau ins illustrierte Handbuch oder schreib uns direkt — wir antworten gern und nehmen gute Fragen hier auf.</p>
+          </div>
+          <div class="sponsor-actions">
+            <a href="./help.html" class="btn btn-primary btn-lg" data-s18n="faq.bottom_cta_help">Zu Hilfe &amp; Handbüchern</a>
+            <a href="mailto:scrum@carloslucas.de" class="btn btn-outline btn-lg" data-s18n="faq.bottom_cta_email">Frage per E-Mail stellen</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="./index.html" class="brand-logo">
+            <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+            <span class="brand-text">
+              <span class="brand-name">DAVID 1.0</span>
+              <span class="brand-sub">Handball Analysis</span>
+            </span>
+          </a>
+          <p data-s18n="footer.mission">Profi-Videoanalyse kostenlos für den Amateurhandball weltweit — 100 % lokal, datenschutzfreundlich und ohne teure Spezial-Hardware.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.links_title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+            <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+            <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+            <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+            <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.resources_title">Ressourcen</h4>
+          <ul class="footer-links">
+            <li><a href="./app/index.html" data-s18n="nav.open_app">Kabinen-App</a></li>
+            <li><a href="./app/live-tag.html" data-s18n="footer.live_tagger">Live-Hallen-Tagger</a></li>
+            <li><a href="./docs/HANDBUCH.html" data-handbook-link data-s18n="footer.handbook">Illustriertes Handbuch</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" data-s18n="nav.github">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.legal_title">Rechtliches &amp; Kontakt</h4>
+          <ul class="footer-links">
+            <li><a href="./impressum.html" data-s18n="nav.imprint">Impressum</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID/issues" target="_blank" rel="noopener noreferrer" data-s18n="footer.report_bug">Fehler melden (GitHub)</a></li>
+            <li><a href="mailto:scrum@carloslucas.de" data-s18n="footer.contact">Kontakt per E-Mail</a></li>
+            <li><a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">carloslucas.de</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-s18n="footer.copyright">© Carlos Lucas · DAVID 1.0 — Kostenlos für nicht-kommerzielle Handballvereine.</span>
+        <span data-s18n="footer.privacy_note">Diese Website speichert keine Tracking-Cookies und lädt keine Nutzervideos hoch.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/site-i18n.js"></script>
+  <script src="./js/site.js"></script>
+</body>
+</html>

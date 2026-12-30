@@ -67,6 +67,8 @@
       done: "Fertig!",
       error_prefix: "Fehler: {msg}",
       save_offline_title: "Session offline speichern",
+      live_tag_link: "⏱ Live-Tag",
+      swipe_hint: "◀ Wischen = nächste Szene ▶",
       toggle_note_title: "Coaching-Notiz anzeigen",
       toggle_tv_title: "TV / Beamer Vollbild",
       toggle_drawer_title: "Szenenliste",
@@ -146,6 +148,8 @@
       done: "Done!",
       error_prefix: "Error: {msg}",
       save_offline_title: "Save session offline",
+      live_tag_link: "⏱ Live Tag",
+      swipe_hint: "◀ Swipe = next scene ▶",
       toggle_note_title: "Show coaching note",
       toggle_tv_title: "TV / Projector fullscreen",
       toggle_drawer_title: "Scenes list",
@@ -225,6 +229,8 @@
       done: "Concluído!",
       error_prefix: "Erro: {msg}",
       save_offline_title: "Guardar sessão offline",
+      live_tag_link: "⏱ Direto",
+      swipe_hint: "◀ Deslizar = lance seguinte ▶",
       toggle_note_title: "Mostrar nota técnica",
       toggle_tv_title: "Ecrã inteiro TV / Projetor",
       toggle_drawer_title: "Lista de lances",
@@ -304,6 +310,8 @@
       done: "Concluído!",
       error_prefix: "Erro: {msg}",
       save_offline_title: "Salvar sessão offline",
+      live_tag_link: "⏱ Ao vivo",
+      swipe_hint: "◀ Deslizar = próximo lance ▶",
       toggle_note_title: "Mostrar nota técnica",
       toggle_tv_title: "Tela cheia TV / Projetor",
       toggle_drawer_title: "Lista de lances",
@@ -1940,6 +1948,57 @@
     stageWrap.addEventListener("pointercancel", onPointerEnd);
   }
 
+  // ---------- Smartphone Portrait Horizontal Swipe Mode ----------
+  function initPortraitSwipe() {
+    let startX = 0;
+    let startY = 0;
+    let startTouches = 0;
+    let eligible = false;
+    const mqPortrait = window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    const notePillEl = $("notePill");
+
+    function onTouchStart(ev) {
+      startTouches = ev.touches ? ev.touches.length : 0;
+      eligible = false;
+      if (state.view !== "player" || state.tvMode) return;
+      if (mqPortrait && !mqPortrait.matches) return;
+      if (startTouches !== 1) return;
+      if (state.zoom > 1.02) return;
+      if (sessionCanvas && sessionCanvas.isDrawEnabled()) return;
+      const target = ev.target;
+      if (target && target.closest && target.closest("button, a, input, select, .clip-drawer, .draw-palette")) {
+        return;
+      }
+      startX = ev.touches[0].clientX;
+      startY = ev.touches[0].clientY;
+      eligible = true;
+    }
+
+    function onTouchEnd(ev) {
+      if (!eligible) return;
+      eligible = false;
+      if (state.zoom > 1.02) return;
+      if (sessionCanvas && sessionCanvas.isDrawEnabled()) return;
+      if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+      const dx = ev.changedTouches[0].clientX - startX;
+      const dy = ev.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 60 && Math.abs(dy) < 45) {
+        if (dx < 0 && state.currentIndex < state.items.length - 1) {
+          loadClip(state.currentIndex + 1, true);
+        } else if (dx > 0 && state.currentIndex > 0) {
+          loadClip(state.currentIndex - 1, true);
+        }
+      }
+    }
+
+    stageWrap.addEventListener("touchstart", onTouchStart, { passive: true });
+    stageWrap.addEventListener("touchend", onTouchEnd, { passive: true });
+    if (notePillEl) {
+      notePillEl.addEventListener("touchstart", onTouchStart, { passive: true });
+      notePillEl.addEventListener("touchend", onTouchEnd, { passive: true });
+    }
+  }
+
   // ---------- Draw Mode & Drawer Helpers ----------
   function setDrawMode(enabled) {
     const on = Boolean(enabled);
@@ -2333,6 +2392,7 @@
 
     initScrubBar();
     initStageGestures();
+    initPortraitSwipe();
     initEvents();
     applyTabletTranslations();
     routeFromLocation(false);

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download &amp; Installation — DAVID 1.0</title>
+  <meta name="description" content="DAVID 1.0 kostenlos für Windows herunterladen oder die Offline-Kabinen-App und den Live-Hallen-Tagger direkt auf iPad & Smartphone öffnen.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Download & Installation — DAVID 1.0">
+  <meta property="og:description" content="Vollversion für deinen Windows-Laptop plus sofort startbare Offline-PWA für iPad, Android-Tablet und Smartphone — dauerhaft kostenlos.">
+  <meta property="og:url" content="https://david.carloslucas.de/download.html">
+  <meta property="og:image" content="https://david.carloslucas.de/assets/og-david.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="./css/site.css">
+</head>
+<body data-page-title-key="meta.title_download">
+  <!-- Sticky Glass Header -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="./index.html" class="brand-logo">
+          <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+          <span class="brand-text">
+            <span class="brand-name">DAVID 1.0</span>
+            <span class="brand-sub">Handball Analysis</span>
+          </span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+          <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+          <li><a href="./download.html" class="active" aria-current="page" data-s18n="nav.download">Download</a></li>
+          <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+          <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+        </ul>
+
+        <div class="nav-right">
+          <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+            <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+            <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+          </div>
+          <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+        </div>
+
+        <button type="button" id="btnMobileNav" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Menü öffnen oder schließen" data-s18n-aria-label="nav.menu_toggle">
+          <span class="mobile-menu-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="mobileNavBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobileNavDrawer" class="mobile-drawer" aria-hidden="true">
+    <ul class="mobile-drawer-links">
+      <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+      <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+      <li><a href="./download.html" class="active" aria-current="page" data-s18n="nav.download">Download</a></li>
+      <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+      <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+    </ul>
+    <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+      <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+      <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+    </div>
+    <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+  </div>
+
+  <main>
+    <!-- Page Hero -->
+    <section class="page-hero centered">
+      <div class="container">
+        <span class="eyebrow" data-s18n="download.badge">Download &amp; Schnellstart</span>
+        <h1 class="page-hero-title" data-s18n="download.title">DAVID 1.0 herunterladen &amp; loslegen</h1>
+        <p class="page-hero-subtitle" data-s18n="download.intro">Vollversion für deinen Windows-Laptop plus sofort startbare Web-App (Offline-PWA) für iPad, Android-Tablet und Smartphone — dauerhaft kostenlos für den Amateurhandball.</p>
+      </div>
+    </section>
+
+    <!-- Smart Auto-Detected Download Hero Box -->
+    <section class="section">
+      <div class="container">
+        <div id="smartDeviceBox" class="smart-device-box">
+          <div class="smart-device-header">
+            <span class="device-detected-label">
+              <span class="device-detected-dot" aria-hidden="true"></span>
+              <span data-s18n="download.smart_eyebrow">Automatisch für dein Gerät erkannt</span>
+            </span>
+            <div class="device-switch-wrap" role="group" aria-label="Device switcher">
+              <span class="device-switch-label" data-s18n="download.smart_switch_label">Anderes Gerät wählen:</span>
+              <button type="button" class="device-pill is-active" data-device-select="windows" aria-pressed="true" data-s18n="download.smart_pill_windows">Windows PC</button>
+              <button type="button" class="device-pill" data-device-select="mac" aria-pressed="false" data-s18n="download.smart_pill_mac">Mac</button>
+              <button type="button" class="device-pill" data-device-select="tablet" aria-pressed="false" data-s18n="download.smart_pill_tablet">iPad / Tablet</button>
+              <button type="button" class="device-pill" data-device-select="phone" aria-pressed="false" data-s18n="download.smart_pill_phone">iPhone / Handy</button>
+            </div>
+          </div>
+
+          <!-- Windows PC -->
+          <div class="smart-pane is-active" data-smart-pane="windows">
+            <span class="badge badge-cyan mb-2" data-s18n="download.smart_win_badge">Voll-Studio · 1-Klick-Installation ohne Admin-Rechte</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_win_title">DAVID 1.0 für Windows herunterladen</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_win_desc">Einfach herunterladen, doppelt anklicken und auf „Installieren“ drücken. Python, FFmpeg und das Desktop-Symbol werden vollautomatisch eingerichtet!</p>
+            <div class="smart-cta-row">
+              <a href="./downloads/DAVID-Setup.exe" download class="btn btn-primary btn-xl" data-s18n="download.smart_win_btn">⬇ DAVID-Setup.exe herunterladen (~140 KB)</a>
+              <a href="https://github.com/lusoluc/DAVID/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" data-s18n="download.smart_win_btn_offline">Offline-Komplettpaket (GitHub Releases)</a>
+            </div>
+            <div class="smart-3steps">
+              <div class="smart-step-chip" data-s18n="download.smart_win_s1">1. Datei starten</div>
+              <div class="smart-step-chip" data-s18n="download.smart_win_s2">2. „Installieren“ klicken</div>
+              <div class="smart-step-chip" data-s18n="download.smart_win_s3">3. Fertig — loslegen!</div>
+            </div>
+            <div class="smart-reassure">
+              <span aria-hidden="true">🛡️</span>
+              <div>
+                <strong data-s18n="download.smart_win_shield_title">Falls Windows beim ersten Mal blau nachfragt (SmartScreen):</strong>
+                <span data-s18n="download.smart_win_shield_desc">Das ist bei neuen kostenlosen Vereinsprogrammen ohne teures Hersteller-Zertifikat normal. Einfach auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“ klicken.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mac -->
+          <div class="smart-pane" data-smart-pane="mac" hidden>
+            <span class="badge badge-cyan mb-2" data-s18n="download.smart_mac_badge">Voll-Studio · Apple Silicon &amp; Intel</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_mac_title">DAVID 1.0 für Mac herunterladen</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_mac_desc">Einmal doppelt anklicken: Der Installer richtet DAVID in deinen Programme-Ordner ein (DAVID 1.0.app) und prüft Python &amp; FFmpeg automatisch.</p>
+            <div class="smart-cta-row">
+              <a href="./downloads/Install-DAVID-Mac.command" download class="btn btn-primary btn-xl" data-s18n="download.smart_mac_btn">⬇ DAVID für Mac herunterladen</a>
+              <a href="https://github.com/lusoluc/DAVID/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" data-s18n="download.smart_mac_btn_dmg">macOS .dmg (GitHub Releases)</a>
+            </div>
+            <div class="smart-reassure">
+              <span aria-hidden="true">🍎</span>
+              <div>
+                <span data-s18n="download.smart_mac_tip">Hinweis beim ersten Start: Rechtsklick auf die Datei → „Öffnen“ wählen, falls macOS nachfragt.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- iPad (DAVID Kabine) -->
+          <div class="smart-pane" data-smart-pane="ipad" hidden>
+            <span class="badge badge-amber mb-2" data-s18n="download.smart_ipad_badge">Tablet-Paket · Vorkonfiguriert für die Kabine</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_ipad_title">DAVID Kabine fürs iPad</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_ipad_desc">Perfekt für die Halbzeit-Besprechung im Querformat: große Zeichen-Tools für den Finger, Szenen-Clips und komplett offline nutzbar.</p>
+            <div class="smart-cta-row">
+              <a href="./app/tablet.html" class="btn btn-amber btn-xl" data-s18n="download.smart_ipad_btn">📟 DAVID Kabine öffnen</a>
+            </div>
+            <div class="smart-ios-steps">
+              <div class="smart-ios-step" data-s18n="download.smart_ipad_step1">1. Tippe oben rechts in Safari auf das Teilen-Symbol (Quadrat mit Pfeil).</div>
+              <div class="smart-ios-step" data-s18n="download.smart_ipad_step2">2. Wähle „Zum Home-Bildschirm“ → „Hinzufügen“. Fertig!</div>
+            </div>
+          </div>
+
+          <!-- Android Tablet (DAVID Kabine) -->
+          <div class="smart-pane" data-smart-pane="android-tablet" hidden>
+            <span class="badge badge-amber mb-2" data-s18n="download.smart_android_tablet_badge">Tablet-Paket · Vorkonfiguriert für die Kabine</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_android_tablet_title">DAVID Kabine fürs Android-Tablet</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_android_tablet_desc">Große Finger-Bedienung für Taktik &amp; Halbzeit-Video — mit einem Tipp als eigene App auf dem Startbildschirm (100 % offline).</p>
+            <div class="smart-cta-row">
+              <button type="button" class="btn btn-amber btn-xl" data-pwa-install-btn hidden data-s18n="download.smart_android_tablet_btn">⬇ App jetzt installieren</button>
+              <a href="./app/tablet.html" class="btn btn-primary btn-xl" data-s18n="download.smart_android_tablet_open">📟 DAVID Kabine öffnen</a>
+            </div>
+            <p class="text-muted" data-s18n="download.smart_android_tablet_tip">Falls kein Dialog erscheint: Menü (⋮) → „App installieren“ antippen.</p>
+          </div>
+
+          <!-- iPhone (DAVID Halle) -->
+          <div class="smart-pane" data-smart-pane="iphone" hidden>
+            <span class="badge badge-green mb-2" data-s18n="download.smart_iphone_badge">Handy-Paket · Einhand-Bedienung in der Halle</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_iphone_title">DAVID Halle fürs iPhone</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_iphone_desc">Sofort startklar am Spielfeldrand: große Daumen-Buttons für Tore, Paraden &amp; 3×3-Wurfecken, plus Halbzeit-Heatmap — 100 % offline!</p>
+            <div class="smart-cta-row">
+              <a href="./app/phone.html" class="btn btn-success btn-xl" data-s18n="download.smart_iphone_btn">📲 DAVID Halle öffnen</a>
+            </div>
+            <div class="smart-ios-steps">
+              <div class="smart-ios-step" data-s18n="download.smart_iphone_step1">1. Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil).</div>
+              <div class="smart-ios-step" data-s18n="download.smart_iphone_step2">2. Wähle „Zum Home-Bildschirm“ → „Hinzufügen“. Fertig!</div>
+            </div>
+          </div>
+
+          <!-- Android Phone (DAVID Halle) -->
+          <div class="smart-pane" data-smart-pane="android-phone" hidden>
+            <span class="badge badge-green mb-2" data-s18n="download.smart_android_phone_badge">Handy-Paket · Einhand-Bedienung in der Halle</span>
+            <h2 class="smart-pane-title" data-s18n="download.smart_android_phone_title">DAVID Halle fürs Android-Handy</h2>
+            <p class="smart-pane-desc" data-s18n="download.smart_android_phone_desc">Optimiert für den Daumen in der Halle: Live-Tagging, Torwart-Wurfbild und QR-Video-Upload — komplett ohne Internet nutzbar.</p>
+            <div class="smart-cta-row">
+              <button type="button" class="btn btn-success btn-xl" data-pwa-install-btn hidden data-s18n="download.smart_android_phone_btn">⬇ App jetzt installieren</button>
+              <a href="./app/phone.html" class="btn btn-primary btn-xl" data-s18n="download.smart_android_phone_open">📲 DAVID Halle öffnen</a>
+            </div>
+            <p class="text-muted" data-s18n="download.smart_android_phone_tip">Falls kein Dialog erscheint: Menü (⋮) → „App installieren“ antippen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Tailored Device Packages Overview -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-s18n="download.pkgs_title">Vier abgestimmte Pakete — für jedes Gerät genau das Richtige</h2>
+          <p class="section-subtitle" data-s18n="download.pkgs_subtitle">Schicke deinem Co-Trainer, Torwart-Trainer oder den Eltern einfach das passende Paket.</p>
+        </div>
+
+        <div class="card-grid-4">
+          <div class="feature-card accent-cyan pkg-card is-selected" data-pkg-select="windows">
+            <div class="card-icon" aria-hidden="true">💻</div>
+            <h3 class="card-title" data-s18n="download.pkg_win_title">Windows PC (Voll-Studio)</h3>
+            <p class="card-text" data-s18n="download.pkg_win_desc">DAVID-Setup.exe mit automatischem Python &amp; FFmpeg, Videoschnitt, 3×3-Wurfbild, Playbook &amp; Reels.</p>
+            <div class="card-footer">
+              <a href="./downloads/DAVID-Setup.exe" download class="btn btn-primary btn-sm">DAVID-Setup.exe</a>
+            </div>
+          </div>
+
+          <div class="feature-card accent-primary pkg-card" data-pkg-select="mac">
+            <div class="card-icon" aria-hidden="true">🍎</div>
+            <h3 class="card-title" data-s18n="download.pkg_mac_title">Mac (Voll-Studio)</h3>
+            <p class="card-text" data-s18n="download.pkg_mac_desc">1-Klick-Installer legt DAVID 1.0.app direkt im Programme-Ordner an — inklusive Offline-DMG auf GitHub.</p>
+            <div class="card-footer">
+              <a href="./downloads/Install-DAVID-Mac.command" download class="btn btn-secondary btn-sm">Mac-Installer</a>
+            </div>
+          </div>
+
+          <div class="feature-card accent-amber pkg-card" data-pkg-select="tablet">
+            <div class="card-icon" aria-hidden="true">📟</div>
+            <h3 class="card-title" data-s18n="download.pkg_tablet_title">Tablet / iPad — DAVID Kabine</h3>
+            <p class="card-text" data-s18n="download.pkg_tablet_desc">Querformat-App mit eigenem Symbol für Taktik-Zeichnungen &amp; Halbzeit-Clips im Flugmodus.</p>
+            <div class="card-footer">
+              <a href="./app/tablet.html" class="btn btn-amber btn-sm" data-s18n="download.pkg_open">Auswählen</a>
+            </div>
+          </div>
+
+          <div class="feature-card accent-green pkg-card" data-pkg-select="phone">
+            <div class="card-icon" aria-hidden="true">📲</div>
+            <h3 class="card-title" data-s18n="download.pkg_phone_title">Handy / iPhone — DAVID Halle</h3>
+            <p class="card-text" data-s18n="download.pkg_phone_desc">Hochformat-App für den Live-Hallen-Tagger am Spielfeldrand &amp; schnelles Teilen.</p>
+            <div class="card-footer">
+              <a href="./app/phone.html" class="btn btn-success btn-sm" data-s18n="download.pkg_open">Auswählen</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Expert / Manual ZIP Installation -->
+    <section class="section">
+      <div class="container">
+        <details class="expert-details">
+          <summary data-s18n="download.expert_summary">Für Profis &amp; IT-Fans: Manuelle ZIP-Installation, Quellcode &amp; optionale KI-Stufe B</summary>
+          <div class="expert-details-body">
+            <div class="download-grid mt-3 mb-3">
+              <div>
+                <h3 data-s18n="download.win_title">DAVID 1.0 für Windows PC</h3>
+                <p class="text-muted mt-1" data-s18n="download.win_desc">Das komplette Analyse-Studio läuft lokal auf deinem Rechner. Deine Videos verlassen niemals deinen PC — kein Account, keine Cloud, keine laufenden Kosten.</p>
+                <div class="download-actions mt-2">
+                  <a href="https://github.com/lusoluc/DAVID/archive/refs/heads/main.zip" class="btn btn-secondary" data-s18n="download.win_btn_zip">Aktuelles ZIP herunterladen</a>
+                  <a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-s18n="download.win_btn_github">Auf GitHub ansehen &amp; Releases</a>
+                </div>
+                <p class="text-muted mt-2" data-s18n="download.win_note">Tipp: Entpacke DAVID am besten in einen kurzen Pfad ohne Sonderzeichen, z. B. C:\DAVID.</p>
+              </div>
+              <div>
+                <ul class="req-list">
+                  <li><span aria-hidden="true">💻</span><strong data-s18n="download.win_req_title">Systemvoraussetzungen</strong></li>
+                  <li><span aria-hidden="true">✓</span><span data-s18n="download.win_req_os">Windows 10 oder Windows 11 (64-Bit)</span></li>
+                  <li><span aria-hidden="true">✓</span><span data-s18n="download.win_req_py">Python 3.10 oder neuer (kostenlos von python.org)</span></li>
+                  <li><span aria-hidden="true">✓</span><span data-s18n="download.win_req_ffmpeg">FFmpeg für schnellen Videoschnitt (im Handbuch Schritt für Schritt erklärt)</span></li>
+                  <li><span aria-hidden="true">✓</span><span data-s18n="download.win_req_gpu">Keine NVIDIA-Grafikkarte nötig — läuft flüssig auf normalen Vereins-Laptops!</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-timeline mt-3">
+              <div class="step-item">
+                <span class="step-num" aria-hidden="true">1</span>
+                <div class="step-body">
+                  <h4 class="step-title" data-s18n="download.step1_title">1. Entpacken &amp; Pakete installieren</h4>
+                  <p class="step-text" data-s18n="download.step1_desc">ZIP-Datei von GitHub entpacken, Terminal im DAVID-Ordner öffnen und einmalig die Basis-Pakete installieren:</p>
+                  <pre><code data-s18n="download.step1_cmd">pip install -r requirements.txt</code></pre>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <span class="step-num" aria-hidden="true">2</span>
+                <div class="step-body">
+                  <h4 class="step-title" data-s18n="download.step2_title">2. Mit Doppelklick starten</h4>
+                  <p class="step-text" data-s18n="download.step2_desc">Starte start.bat für die lokale Nutzung am Laptop — oder start_lan.bat, wenn du Videos kabellos vom Handy (QR-Code) hochladen oder das Tablet im WLAN verbinden möchtest.</p>
+                  <pre><code data-s18n="download.step2_cmd">start.bat   (oder start_lan.bat für WLAN / QR-Upload)</code></pre>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <span class="step-num" aria-hidden="true">3</span>
+                <div class="step-body">
+                  <h4 class="step-title" data-s18n="download.step3_title">3. 60-Sekunden-Assistent &amp; optional KI-Stufe B</h4>
+                  <p class="step-text" data-s18n="download.step3_desc">Dein Browser öffnet DAVID automatisch. Der 60-Sekunden-Assistent richtet Team &amp; Sprache ein. Optional kannst du später jederzeit die KI-Stufe B nachinstallieren.</p>
+                  <pre><code data-s18n="download.step3_cmd">http://127.0.0.1:8765</code></pre>
+                  <p class="text-muted mt-1" style="font-size: 0.85rem;">CPU: <code>install_ai_cpu.bat</code></p>
+                </div>
+              </div>
+            </div>
+            <p class="text-muted mt-3" data-s18n="download.pwa_offline_note">Deine gewählte Sprache wird automatisch aus dieser Website in die Kabinen-App übernommen.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- .davidteam Team-Starter-Pack Callout -->
+    <section class="section-sm mb-4">
+      <div class="container">
+        <div class="callout-box callout-amber">
+          <div class="callout-icon" aria-hidden="true">🤝</div>
+          <div class="callout-body">
+            <span class="badge badge-amber mb-1" data-s18n="download.team_badge">Für Trainerteams</span>
+            <h4 data-s18n="download.team_title">Co-Trainer Schnellstart mit .davidteam</h4>
+            <p data-s18n="download.team_desc">Du arbeitest im Trainerteam? Nur eine Person muss Kader, Trikotnummern und Spielzüge anlegen — alle anderen importieren sie in 5 Sekunden.</p>
+            <ul class="card-list">
+              <li data-s18n="download.team_b1">Im DAVID-Studio unter Team → „Team exportieren (.davidteam)“ klicken.</li>
+              <li data-s18n="download.team_b2">Die kleine Datei per WhatsApp, E-Mail oder USB an den Co-Trainer senden.</li>
+              <li data-s18n="download.team_b3">Der Co-Trainer importiert die Datei im Assistenten oder Team-Menü — fertig!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="./index.html" class="brand-logo">
+            <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+            <span class="brand-text">
+              <span class="brand-name">DAVID 1.0</span>
+              <span class="brand-sub">Handball Analysis</span>
+            </span>
+          </a>
+          <p data-s18n="footer.mission">Profi-Videoanalyse kostenlos für den Amateurhandball weltweit — 100 % lokal, datenschutzfreundlich und ohne teure Spezial-Hardware.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.links_title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+            <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+            <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+            <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+            <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.resources_title">Ressourcen</h4>
+          <ul class="footer-links">
+            <li><a href="./app/index.html" data-s18n="nav.open_app">Kabinen-App</a></li>
+            <li><a href="./app/live-tag.html" data-s18n="footer.live_tagger">Live-Hallen-Tagger</a></li>
+            <li><a href="./docs/HANDBUCH.html" data-handbook-link data-s18n="footer.handbook">Illustriertes Handbuch</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" data-s18n="nav.github">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.legal_title">Rechtliches &amp; Kontakt</h4>
+          <ul class="footer-links">
+            <li><a href="./impressum.html" data-s18n="nav.imprint">Impressum</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID/issues" target="_blank" rel="noopener noreferrer" data-s18n="footer.report_bug">Fehler melden (GitHub)</a></li>
+            <li><a href="mailto:scrum@carloslucas.de" data-s18n="footer.contact">Kontakt per E-Mail</a></li>
+            <li><a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">carloslucas.de</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-s18n="footer.copyright">© Carlos Lucas · DAVID 1.0 — Kostenlos für nicht-kommerzielle Handballvereine.</span>
+        <span data-s18n="footer.privacy_note">Diese Website speichert keine Tracking-Cookies und lädt keine Nutzervideos hoch.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/site-i18n.js"></script>
+  <script src="./js/site.js"></script>
+</body>
+</html>

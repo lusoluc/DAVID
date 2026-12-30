@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>DAVID – Video vom Handy senden</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-elev: #111b2e;
+      --bg-panel: #162238;
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.38);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.18);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.18);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mu-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(16px + var(--safe-t)) 16px calc(24px + var(--safe-b));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100dvh;
+    }
+    .mu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mu-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mu-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0b1220;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    }
+    .mu-brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .mu-brand p { margin: 1px 0 0; font-size: 12px; color: var(--text-muted); }
+    .mu-lang {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 38px;
+      padding: 0 24px 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 7px center;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mu-lang option { background: var(--bg-elev); color: var(--text); }
+
+    .mu-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mu-intro { margin: 0; font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+    .mu-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .mu-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .mu-btn:active { transform: scale(0.97); }
+    .mu-btn:disabled { opacity: 0.42; cursor: default; transform: none; }
+    .mu-btn.primary {
+      background: var(--amber);
+      border-color: #fbbf24;
+      color: #0b1220;
+    }
+    .mu-btn.pick {
+      border-style: dashed;
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+    }
+
+    .mu-file-info {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mu-file-info strong { font-size: 14px; word-break: break-word; }
+    .mu-file-info span { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .mu-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mu-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .mu-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.18s ease;
+    }
+    .mu-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fde68a;
+    }
+    .mu-sub-stat { font-size: 12px; color: var(--text-muted); text-align: center; }
+
+    .mu-success {
+      text-align: center;
+      padding: 24px 18px;
+      border-radius: 16px;
+      background: var(--green-dim);
+      border: 1.5px solid rgba(34, 197, 94, 0.58);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .mu-success .big-ico { font-size: 46px; line-height: 1; }
+    .mu-success h2 { margin: 0; font-size: 20px; color: #dcfce7; }
+    .mu-success p { margin: 0; font-size: 14px; color: #bbf7d0; line-height: 1.4; }
+
+    .mu-error {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--red-dim);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .mu-footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="mu-wrap">
+    <header class="mu-header">
+      <div class="mu-brand">
+        <div class="mu-logo">D</div>
+        <div>
+          <h1 id="muTitle">DAVID Handy-Upload</h1>
+          <p id="muSubtitle">Direkt per WLAN an deinen PC</p>
+        </div>
+      </div>
+      <select id="muLang" class="mu-lang" aria-label="Language">
+        <option value="de">🇩🇪 DE</option>
+        <option value="en">🇬🇧 EN</option>
+        <option value="pt-PT">🇵🇹 PT-PT</option>
+        <option value="pt-BR">🇧🇷 PT-BR</option>
+      </select>
+    </header>
+
+    <main id="muMainCard" class="mu-card">
+      <p id="muIntro" class="mu-intro">Wähle ein aufgenommenes Spielvideo aus deiner Galerie. Es wird ohne Cloud direkt über dein lokales WLAN an DAVID übertragen.</p>
+
+      <input id="muFileInput" class="mu-file-input" type="file" accept="video/*">
+      <button id="muPickBtn" class="mu-btn pick" type="button">🎬 Video aus Galerie wählen</button>
+
+      <div id="muFileInfo" class="mu-file-info hidden">
+        <strong id="muFileName">video.mp4</strong>
+        <span id="muFileSize">0 MB</span>
+      </div>
+
+      <button id="muUploadBtn" class="mu-btn primary" type="button" disabled>⬆ Jetzt an DAVID-PC senden</button>
+
+      <div id="muProgressWrap" class="mu-progress-wrap hidden">
+        <div class="mu-track"><div id="muFill" class="mu-fill"></div></div>
+        <div class="mu-stats">
+          <span id="muPct">0%</span>
+          <span id="muSpeed">0.0 MB/s</span>
+        </div>
+        <div id="muBytes" class="mu-sub-stat">0 / 0 MB</div>
+        <div id="muKeepAwake" class="mu-sub-stat">Bitte Bildschirm geöffnet lassen…</div>
+      </div>
+
+      <div id="muError" class="mu-error hidden" role="alert"></div>
+    </main>
+
+    <section id="muSuccessCard" class="mu-success hidden" role="status">
+      <div class="big-ico">✅</div>
+      <h2 id="muSuccessTitle">Video sicher am PC angekommen!</h2>
+      <p id="muSuccessDesc">Du kannst es jetzt direkt in DAVID am Computer öffnen und schneiden.</p>
+      <button id="muSendAnotherBtn" class="mu-btn" type="button">➕ Weiteres Video senden</button>
+    </section>
+
+    <footer id="muFooter" class="mu-footer">🔒 100 % lokal im WLAN · Keine Cloud</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const I18N = {
+        de: {
+          page_title: "DAVID – Video vom Handy senden",
+          title: "DAVID Handy-Upload",
+          subtitle: "Direkt per WLAN an deinen PC",
+          intro: "Wähle ein aufgenommenes Spielvideo aus deiner Galerie. Es wird ohne Cloud direkt über dein lokales WLAN an DAVID übertragen.",
+          pick: "🎬 Video aus Galerie wählen",
+          send: "⬆ Jetzt an DAVID-PC senden",
+          sending: "⏳ Übertragung läuft…",
+          keep_awake: "Bitte Bildschirm geöffnet lassen, bis 100 % erreicht sind.",
+          success_title: "Video sicher am PC angekommen!",
+          success_desc: "Du kannst es jetzt direkt in DAVID am Computer öffnen und schneiden.",
+          send_another: "➕ Weiteres Video senden",
+          footer: "🔒 100 % lokal im WLAN · Keine Cloud",
+          err_no_token: "Ungültiger Upload-Link. Bitte QR-Code in DAVID erneut scannen.",
+          err_507: "Auf dem DAVID-PC ist nicht genug freier Speicherplatz vorhanden (HTTP 507).",
+          err_404: "Upload-Link ist abgelaufen oder ungültig. Bitte QR-Code in DAVID neu öffnen.",
+          err_413: "Die Videodatei ist zu groß für den Upload-Limit.",
+          err_network: "Verbindung zum DAVID-PC unterbrochen. Prüfe, ob Handy und PC im gleichen WLAN sind.",
+          err_generic: "Upload fehlgeschlagen (HTTP {status}).",
+        },
+        en: {
+          page_title: "DAVID – Send Video from Phone",
+          title: "DAVID Phone Upload",
+          subtitle: "Directly over Wi-Fi to your PC",
+          intro: "Choose a recorded match video from your gallery. It is transferred locally over Wi-Fi straight to DAVID — no cloud involved.",
+          pick: "🎬 Choose video from gallery",
+          send: "⬆ Send to DAVID PC now",
+          sending: "⏳ Uploading…",
+          keep_awake: "Please keep your screen open until upload reaches 100%.",
+          success_title: "Video safely arrived on PC!",
+          success_desc: "You can now open and analyze it directly inside DAVID on your computer.",
+          send_another: "➕ Send another video",
+          footer: "🔒 100% local Wi-Fi · No cloud",
+          err_no_token: "Invalid upload link. Please scan the QR code in DAVID again.",
+          err_507: "Not enough free disk space on the DAVID PC (HTTP 507).",
+          err_404: "Upload link expired or invalid. Please reopen the QR code in DAVID.",
+          err_413: "This video file exceeds the upload size limit.",
+          err_network: "Connection to the DAVID PC was lost. Make sure phone and PC share the same Wi-Fi.",
+          err_generic: "Upload failed (HTTP {status}).",
+        },
+        "pt-PT": {
+          page_title: "DAVID – Enviar Vídeo do Telemóvel",
+          title: "DAVID Upload Telemóvel",
+          subtitle: "Diretamente por Wi-Fi para o PC",
+          intro: "Escolhe um vídeo de jogo da tua galeria. É transferido localmente por Wi-Fi diretamente para o DAVID — sem cloud.",
+          pick: "🎬 Escolher vídeo da galeria",
+          send: "⬆ Enviar agora para o PC DAVID",
+          sending: "⏳ A transferir…",
+          keep_awake: "Mantém o ecrã ligado até chegar a 100%.",
+          success_title: "Vídeo recebido com segurança no PC!",
+          success_desc: "Já o podes abrir e analisar diretamente no DAVID no computador.",
+          send_another: "➕ Enviar outro vídeo",
+          footer: "🔒 100% local por Wi-Fi · Sem cloud",
+          err_no_token: "Ligação de upload inválida. Lê novamente o código QR no DAVID.",
+          err_507: "Espaço insuficiente no disco do PC DAVID (HTTP 507).",
+          err_404: "Ligação expirada ou inválida. Reabre o código QR no DAVID.",
+          err_413: "O ficheiro de vídeo excede o limite permitido.",
+          err_network: "Ligação ao PC DAVID interrompida. Confirma se o telemóvel e o PC estão no mesmo Wi-Fi.",
+          err_generic: "Falha no envio (HTTP {status}).",
+        },
+        "pt-BR": {
+          page_title: "DAVID – Enviar Vídeo do Celular",
+          title: "DAVID Upload Celular",
+          subtitle: "Diretamente pelo Wi-Fi para o PC",
+          intro: "Escolha um vídeo de jogo da sua galeria. Ele é enviado localmente pelo Wi-Fi direto para o DAVID — sem nuvem.",
+          pick: "🎬 Escolher vídeo da galeria",
+          send: "⬆ Enviar agora para o PC DAVID",
+          sending: "⏳ Enviando…",
+          keep_awake: "Mantenha a tela aberta até chegar a 100%.",
+          success_title: "Vídeo recebido com segurança no PC!",
+          success_desc: "Você já pode abri-lo e analisá-lo diretamente no DAVID no computador.",
+          send_another: "➕ Enviar outro vídeo",
+          footer: "🔒 100% local pelo Wi-Fi · Sem nuvem",
+          err_no_token: "Link de upload inválido. Escaneie novamente o QR Code no DAVID.",
+          err_507: "Espaço insuficiente no disco do PC DAVID (HTTP 507).",
+          err_404: "Link expirado ou inválido. Reabra o QR Code no DAVID.",
+          err_413: "O arquivo de vídeo excede o limite permitido.",
+          err_network: "Conexão com o PC DAVID perdida. Verifique se o celular e o PC estão no mesmo Wi-Fi.",
+          err_generic: "Falha no envio (HTTP {status}).",
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function normLang(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (s === "en" || s.startsWith("en-")) return "en";
+        if (s === "pt-br" || s === "pt_br") return "pt-BR";
+        if (s === "pt-pt" || s === "pt_pt" || s === "pt") return "pt-PT";
+        return "de";
+      }
+
+      let curLang = (() => {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get("lang")) return normLang(sp.get("lang"));
+          const saved = localStorage.getItem("david_lang");
+          if (saved) return normLang(saved);
+        } catch {}
+        return normLang(navigator.language || "de");
+      })();
+
+      function L(key, vars) {
+        const d = I18N[curLang] || I18N.de;
+        let s = d[key] || I18N.de[key] || key;
+        if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ""));
+        return s;
+      }
+
+      function applyLang() {
+        document.documentElement.lang = curLang;
+        document.title = L("page_title");
+        $("muLang").value = curLang;
+        $("muTitle").textContent = L("title");
+        $("muSubtitle").textContent = L("subtitle");
+        $("muIntro").textContent = L("intro");
+        $("muPickBtn").textContent = L("pick");
+        if (!uploading) $("muUploadBtn").textContent = L("send");
+        else $("muUploadBtn").textContent = L("sending");
+        $("muKeepAwake").textContent = L("keep_awake");
+        $("muSuccessTitle").textContent = L("success_title");
+        $("muSuccessDesc").textContent = L("success_desc");
+        $("muSendAnotherBtn").textContent = L("send_another");
+        $("muFooter").textContent = L("footer");
+      }
+
+      function fmtMB(bytes) {
+        return (Number(bytes || 0) / (1024 * 1024)).toFixed(1);
+      }
+
+      function extractToken() {
+        const m = window.location.pathname.match(/\/mobile-upload\/([^/]+)\/?$/);
+        if (m && m[1]) return decodeURIComponent(m[1]);
+        const sp = new URLSearchParams(window.location.search);
+        return sp.get("token") || "";
+      }
+
+      const token = extractToken();
+      let selectedFile = null;
+      let uploading = false;
+      let wakeLock = null;
+
+      async function acquireWake() {
+        try {
+          if ("wakeLock" in navigator) {
+            wakeLock = await navigator.wakeLock.request("screen");
+          }
+        } catch {}
+      }
+
+      function releaseWake() {
+        if (wakeLock) {
+          wakeLock.release().catch(() => {});
+          wakeLock = null;
+        }
+      }
+
+      function showError(msg) {
+        const el = $("muError");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function clearError() {
+        $("muError").textContent = "";
+        $("muError").classList.add("hidden");
+      }
+
+      function resetForm() {
+        selectedFile = null;
+        uploading = false;
+        $("muFileInput").value = "";
+        $("muFileInfo").classList.add("hidden");
+        $("muProgressWrap").classList.add("hidden");
+        $("muFill").style.width = "0%";
+        $("muUploadBtn").disabled = true;
+        $("muPickBtn").disabled = false;
+        $("muMainCard").classList.remove("hidden");
+        $("muSuccessCard").classList.add("hidden");
+        clearError();
+        applyLang();
+      }
+
+      $("muLang").addEventListener("change", (ev) => {
+        curLang = normLang(ev.target.value);
+        try { localStorage.setItem("david_lang", curLang); } catch {}
+        applyLang();
+      });
+
+      $("muPickBtn").addEventListener("click", () => {
+        clearError();
+        $("muFileInput").click();
+      });
+
+      $("muFileInput").addEventListener("change", () => {
+        const file = $("muFileInput").files && $("muFileInput").files[0];
+        if (!file) return;
+        selectedFile = file;
+        $("muFileName").textContent = file.name || "video.mp4";
+        $("muFileSize").textContent = `${fmtMB(file.size)} MB`;
+        $("muFileInfo").classList.remove("hidden");
+        $("muUploadBtn").disabled = !token;
+        clearError();
+      });
+
+      $("muUploadBtn").addEventListener("click", async () => {
+        if (!token) {
+          showError(L("err_no_token"));
+          return;
+        }
+        if (!selectedFile || uploading) return;
+
+        uploading = true;
+        clearError();
+        $("muUploadBtn").disabled = true;
+        $("muPickBtn").disabled = true;
+        $("muUploadBtn").textContent = L("sending");
+        $("muProgressWrap").classList.remove("hidden");
+        $("muFill").style.width = "0%";
+        $("muPct").textContent = "0%";
+        $("muSpeed").textContent = "0.0 MB/s";
+        $("muBytes").textContent = `0.0 / ${fmtMB(selectedFile.size)} MB`;
+
+        await acquireWake();
+
+        const startMs = Date.now();
+        const xhr = new XMLHttpRequest();
+        const safeName = selectedFile.name || "mobile_video.mp4";
+        const uploadEndpoint = `/api/mobile-upload/${encodeURIComponent(token)}/upload?filename=${encodeURIComponent(safeName)}`;
+
+        xhr.open("POST", uploadEndpoint, true);
+        xhr.setRequestHeader("Content-Type", selectedFile.type || "application/octet-stream");
+        xhr.setRequestHeader("Accept-Language", curLang);
+        xhr.setRequestHeader("X-David-Lang", curLang);
+
+        xhr.upload.addEventListener("progress", (ev) => {
+          if (!ev.lengthComputable) return;
+          const pct = Math.min(100, Math.round((ev.loaded / Math.max(1, ev.total)) * 100));
+          const elapsedSec = Math.max(0.25, (Date.now() - startMs) / 1000);
+          const mbps = (ev.loaded / (1024 * 1024)) / elapsedSec;
+          $("muFill").style.width = `${pct}%`;
+          $("muPct").textContent = `${pct}%`;
+          $("muSpeed").textContent = `${mbps.toFixed(1)} MB/s`;
+          $("muBytes").textContent = `${fmtMB(ev.loaded)} / ${fmtMB(ev.total)} MB`;
+        });
+
+        xhr.addEventListener("load", () => {
+          releaseWake();
+          uploading = false;
+          if (xhr.status >= 200 && xhr.status < 300) {
+            $("muMainCard").classList.add("hidden");
+            $("muSuccessCard").classList.remove("hidden");
+            return;
+          }
+          $("muUploadBtn").disabled = false;
+          $("muPickBtn").disabled = false;
+          $("muUploadBtn").textContent = L("send");
+          if (xhr.status === 507) showError(L("err_507"));
+          else if (xhr.status === 404 || xhr.status === 410) showError(L("err_404"));
+          else if (xhr.status === 413) showError(L("err_413"));
+          else {
+            let detail = "";
+            try {
+              const j = JSON.parse(xhr.responseText);
+              detail = j && j.detail ? ` — ${j.detail}` : "";
+            } catch {}
+            showError(L("err_generic", { status: xhr.status }) + detail);
+          }
+        });
+
+        xhr.addEventListener("error", () => {
+          releaseWake();
+          uploading = false;
+          $("muUploadBtn").disabled = false;
+          $("muPickBtn").disabled = false;
+          $("muUploadBtn").textContent = L("send");
+          showError(L("err_network"));
+        });
+
+        xhr.send(selectedFile);
+      });
+
+      $("muSendAnotherBtn").addEventListener("click", resetForm);
+
+      applyLang();
+      if (!token) {
+        showError(L("err_no_token"));
+      }
+    })();
+  </script>
+</body>
+</html>

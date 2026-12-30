@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import socket
 import sys
 import threading
@@ -28,6 +29,22 @@ from backend.settings_store import get_settings
 from backend.system_check import anonymize_text, setup_rotating_logger
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _prepend_bundled_bin_to_path() -> None:
+    """Prepend bundled FFmpeg/bin directories (if present) so zero-admin installs find ffmpeg immediately."""
+    extra_dirs = [str(d) for d in (BASE_DIR / "bin", BASE_DIR / "ffmpeg") if d.is_dir()]
+    if not extra_dirs:
+        return
+    current_path = os.environ.get("PATH", "")
+    existing = [p for p in current_path.split(os.pathsep) if p]
+    existing_norm = {os.path.normcase(os.path.normpath(p)) for p in existing}
+    to_prepend = [d for d in extra_dirs if os.path.normcase(os.path.normpath(d)) not in existing_norm]
+    if to_prepend:
+        os.environ["PATH"] = os.pathsep.join(to_prepend + existing)
+
+
+_prepend_bundled_bin_to_path()
 FRONTEND_DIR = BASE_DIR / "frontend"
 DOCS_DIR = BASE_DIR / "docs"
 I18N_DIR = BASE_DIR / "i18n"
@@ -108,6 +125,17 @@ def create_app() -> FastAPI:
         _ = share_token
         session_file = FRONTEND_DIR / "session.html"
         return FileResponse(str(session_file), media_type="text/html; charset=utf-8")
+
+    @app.get("/live-tag")
+    def live_tag_page():
+        live_tag_file = FRONTEND_DIR / "live-tag.html"
+        return FileResponse(str(live_tag_file), media_type="text/html; charset=utf-8")
+
+    @app.get("/mobile-upload/{token}")
+    def mobile_upload_page(token: str):
+        _ = token
+        upload_file = FRONTEND_DIR / "mobile-upload.html"
+        return FileResponse(str(upload_file), media_type="text/html; charset=utf-8")
 
     @app.get("/manifest.webmanifest")
     def pwa_manifest():

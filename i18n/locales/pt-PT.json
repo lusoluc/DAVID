@@ -97,7 +97,13 @@
       "archive": "📦 Arquivo",
       "export": "⬇ Exportar",
       "help": "❓ Ajuda"
-    }
+    },
+    "kabine_mobile_upload": "📲 Vídeo do Telemóvel (QR)",
+    "kabine_mobile_upload_hint": "Envio Wi-Fi",
+    "kabine_live_tag": "⏱ Marcação em Direto (Telemóvel)",
+    "kabine_live_tag_hint": "App offline (QR)",
+    "kabine_import_tags": "📥 Importar Marcações (.davidtags)",
+    "kabine_import_tags_hint": "Wi-Fi / Ficheiro"
   },
   "roles": {
     "goalkeeper": "Treinador de Guarda-redes",
@@ -178,7 +184,10 @@
       "stats_only": "📊 Ver apenas estatísticas",
       "link_path": "Associar",
       "kabine_sessions": "📱 Sessões Balneário"
-    }
+    },
+    "qr_upload_title": "📲 Receber do telemóvel por código QR",
+    "qr_upload_desc": "Leia o código QR — o vídeo segue diretamente por Wi-Fi para o DAVID.",
+    "qr_upload_link": "📲 Do telemóvel (QR)"
   },
   "controls": {
     "play": "▶ Reproduzir",
@@ -627,7 +636,8 @@
     "qr_mode_pack": "📦 QR para transferência (.davidpack)",
     "qr_share_link": "Ligação para partilhar / abrir",
     "qr_placeholder": "Seleciona uma sessão para ver o código QR.",
-    "wifi_tip": "Permite a porta 8765 na firewall. Wi-Fi do pavilhão bloqueado? Usa o hotspot do telemóvel!"
+    "wifi_tip": "Permite a porta 8765 na firewall. Wi-Fi do pavilhão bloqueado? Usa o hotspot do telemóvel!",
+    "export_whatsapp_option": "💬 Vídeo WhatsApp (cartões de título + câmara lenta, <12 MB)"
   },
   "tablet": {
     "app_title": "DAVID Balneário",
@@ -826,5 +836,85 @@
     "Auto-Analyse": "Análise Automática",
     "Aufstellung & Nummern": "Convocatória e Números",
     "Handball-Szene": "Lance de Andebol"
+  },
+  "mobile_upload": {
+    "title": "📲 Vídeo do Telemóvel (Código QR)",
+    "subtitle": "Leia o código QR com a câmara do telemóvel e envie o vídeo por Wi-Fi — sem cabos.",
+    "copy_url": "Copiar",
+    "open_url": "Abrir",
+    "waiting": "⏳ A aguardar ligação do telemóvel…",
+    "uploading": "⬆ A enviar…",
+    "completed": "✅ Vídeo recebido em segurança no PC!",
+    "failed": "Falha no envio.",
+    "open_video": "▶ Abrir vídeo agora",
+    "new_qr": "🔄 Novo código QR",
+    "lan_ip": "IP Wi-Fi:",
+    "creating_qr": "⏳ A criar código QR…",
+    "link_copied": "Ligação copiada!",
+    "qr_start_failed": "Não foi possível iniciar a sessão QR."
+  },
+  "live_tag_import": {
+    "title": "⏱ Marcação em Direto & Importação",
+    "subtitle": "Marque lances offline no pavilhão com o telemóvel e importe tudo para o vídeo com 1 clique.",
+    "tab_qr": "📱 Abrir app no telemóvel (QR)",
+    "tab_import": "📥 Importar marcações (.davidtags)",
+    "qr_desc": "Leia o código QR antes do jogo. Depois a app funciona 100% offline em modo de avião!",
+    "open_app": "▶ Abrir",
+    "target_video": "Vídeo de destino",
+    "no_video": "— Nenhum vídeo disponível —",
+    "source_inbox": "📡 Caixa Wi-Fi",
+    "source_file": "📂 Escolher ficheiro .davidtags",
+    "file_hint": "Do WhatsApp, AirDrop ou Transferências (máx. 2 MB).",
+    "inbox_empty": "Ainda sem marcações na caixa Wi-Fi.",
+    "refresh": "🔄 Atualizar",
+    "events_label": "Eventos",
+    "gk_shots_label": "Remates GR (3×3)",
+    "kickoff1_label": "Início da 1.ª parte no vídeo (seg ou MM:SS)",
+    "kickoff2_label": "Início da 2.ª parte no vídeo (opcional)",
+    "use_current_time": "⏱ Tempo atual do vídeo",
+    "pre_roll": "Antes (s)",
+    "post_roll": "Depois (s)",
+    "import_btn": "✅ Importar todas as cenas para o vídeo",
+    "import_success": "✅ {count} cenas importadas para o vídeo!",
+    "file_too_large": "O ficheiro tem mais de 2 MB.",
+    "invalid_file": "Ficheiro .davidtags inválido (lista events em falta).",
+    "delete_confirm": "Eliminar esta entrada da caixa Wi-Fi?",
+    "creating_qr": "⏳ A criar código QR…",
+    "pick_file": "📂 Selecionar ficheiro (.davidtags / .json)",
+    "select_source_first": "Escolha primeiro marcações da caixa Wi-Fi ou de um ficheiro.",
+    "import_failed": "Falha ao importar marcações.",
+    "delete_failed": "Falha ao eliminar.",
+    "qr_app_title": "Marcação em Direto",
+    "inbox_summary": "{events} tags · {gk} GR 3×3"
+  },
+  "bug_report": {
+    "title": "🐞 Reportar Problema (Depuração IA 1 Clique)",
+    "subtitle": "Cria automaticamente um resumo de depuração anonimizado para suporte rápido.",
+    "privacy_badge": "🔒 Privacidade ativa: Sem vídeos, sem nomes de jogadores, sem caminhos do PC",
+    "category_label": "O que não está a funcionar?",
+    "cat_button_dead": "Botão não responde",
+    "cat_video_load": "Vídeo não carrega",
+    "cat_analysis_export": "Análise / exportação parada",
+    "cat_ui_glitch": "Erro de apresentação",
+    "cat_ipad_wifi": "iPad / Wi-Fi",
+    "cat_other": "Outro",
+    "note_label": "Nota curta (opcional, 1 frase basta):",
+    "note_placeholder": "ex.: Não acontece nada ao clicar em Exportar...",
+    "preview_title": "Dados de depuração IA recolhidos automaticamente",
+    "preview_summary": "{steps} cliques · {errors} erros UI · {api} alertas API · Idioma: {lang} · Modo: {mode} · {viewport}",
+    "btn_copy_ai": "📋 Copiar para IA / Suporte",
+    "btn_download_zip": "📦 Guardar Pacote Debug (.zip)",
+    "btn_send_email": "✉ Enviar por E-mail",
+    "btn_github_issue": "🐙 Abrir Issue no GitHub",
+    "copied_toast": "✅ Dados de debug copiados — basta colar!",
+    "zip_saved_toast": "✅ Pacote debug guardado: {filename}",
+    "copy_failed": "Cópia bloqueada — guarde o pacote debug (.zip).",
+    "generating": "A gerar relatório de debug anonimizado…",
+    "error_toast": "Não foi possível criar o pacote debug.",
+    "opening_mail": "A abrir programa de e-mail…",
+    "opening_github": "Rascunho de issue no GitHub aberto.",
+    "report_action": "🐞 Reportar",
+    "btn_open_from_help": "🐞 Reportar problema",
+    "btn_open_from_settings": "Reportar problema (Debug IA)"
   }
 }

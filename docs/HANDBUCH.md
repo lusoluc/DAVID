@@ -1,7 +1,7 @@
 # DAVID 1.0 – Handbuch für Trainer, Torwart-Trainer, Eltern & Ehrenamtliche
 
 > **Version:** DAVID 1.0 · **100 % lokal & kostenlos für den Amateurhandball** · **Druck- & PDF-fähig**  
-> **Tipp:** Im Browser (`HANDBUCH.html`) findest du links ein anklickbares Inhaltsverzeichnis, Sofortsuche, Hell-/Dunkel-Umschalter, Großansicht-Zoom für alle 12 Screenshots und einen **Drucken / Als PDF speichern**-Knopf.
+> **Tipp:** Im Browser (`HANDBUCH.html`) findest du links ein anklickbares Inhaltsverzeichnis, Sofortsuche, Hell-/Dunkel-Umschalter, Großansicht-Zoom für alle 15 Screenshots und einen **Drucken / Als PDF speichern**-Knopf.
 
 ---
 
@@ -19,12 +19,13 @@
   - [1.5 Team-Starter-Paket (.davidteam) teilen & per Smart-Merge übernehmen](#15-team-starter-paket-davidteam-teilen-per-smart-merge-uebernehmen)
 - [Kapitel 2: Video hochladen, organisieren & automatisch analysieren](#kapitel-2-video-hochladen-organisieren-automatisch-analysieren)
   - [2.1 Video hinzufügen auf dem Startbildschirm](#21-video-hinzufuegen-auf-dem-startbildschirm)
-  - [2.2 Video-Labels, Spiel-Datum, Gegner & das Video-Archiv (📦 Archiv)](#22-video-labels-spiel-datum-gegner-das-video-archiv-archiv)
-  - [2.3 Amateur-Video-Qualitäts-Ampel & 4-Punkte-Spielfeld-Kalibrierung](#23-amateur-video-qualitaets-ampel-4-punkte-spielfeld-kalibrierung)
-  - [2.4 Der Hauptbildschirm im Überblick](#24-der-hauptbildschirm-im-ueberblick)
-  - [2.5 Automatische 2-Phasen-Analyse](#25-automatische-2-phasen-analyse)
-  - [2.6 Turbo-Zuordnung mit 6-Bilder-Bewegungs-GIF & rotem Zielkasten](#26-turbo-zuordnung-mit-6-bilder-bewegungs-gif-rotem-zielkasten)
-- [Kapitel 3: Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-T1 bis UC-T8)](#kapitel-3-trainer-funktionen-schritt-fuer-schritt-use-cases-uc-t1-bis-uc-t8)
+  - [2.2 Kabelloser Handy-Video-Upload per QR-Code (📲 Video vom Handy (QR))](#22-kabelloser-handy-video-upload-per-qr-code-video-vom-handy-qr)
+  - [2.3 Video-Labels, Spiel-Datum, Gegner & das Video-Archiv (📦 Archiv)](#23-video-labels-spiel-datum-gegner-das-video-archiv-archiv)
+  - [2.4 Amateur-Video-Qualitäts-Ampel & 4-Punkte-Spielfeld-Kalibrierung](#24-amateur-video-qualitaets-ampel-4-punkte-spielfeld-kalibrierung)
+  - [2.5 Der Hauptbildschirm im Überblick](#25-der-hauptbildschirm-im-ueberblick)
+  - [2.6 Automatische 2-Phasen-Analyse](#26-automatische-2-phasen-analyse)
+  - [2.7 Turbo-Zuordnung mit 6-Bilder-Bewegungs-GIF & rotem Zielkasten](#27-turbo-zuordnung-mit-6-bilder-bewegungs-gif-rotem-zielkasten)
+- [Kapitel 3: Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-T1 bis UC-T10)](#kapitel-3-trainer-funktionen-schritt-fuer-schritt-use-cases-uc-t1-bis-uc-t10)
   - [Kompakter Überblick über alle Trainer-Werkzeuge](#kompakter-ueberblick-ueber-alle-trainer-werkzeuge)
   - [UC-T1: Spielzüge & Gegner-Playbook anlegen, bearbeiten (✎) und Vorbereitungs-/Umbau-Muster ohne KI erkennen lassen](#uc-t1-spielzuege-gegner-playbook-anlegen-bearbeiten-und-vorbereitungs-umbau-muster-ohne-ki-erkennen-lassen)
   - [UC-T2: Ein ganzes Spiel in 10 Minuten sichten & Schlüsselszenen markieren](#uc-t2-ein-ganzes-spiel-in-10-minuten-sichten-schluesselszenen-markieren)
@@ -34,14 +35,17 @@
   - [UC-T6: Spieltags-Aufstellung, wechselnde Trikotnummern & Gastspieler sauber verwalten](#uc-t6-spieltags-aufstellung-wechselnde-trikotnummern-gastspieler-sauber-verwalten)
   - [UC-T7: Gegner-Scouting vorbereiten (gegnerische Spielzüge, Schützen & Schwachstellen)](#uc-t7-gegner-scouting-vorbereiten-gegnerische-spielzuege-schuetzen-schwachstellen)
   - [UC-T8: Eigenes Team-Setup & Kader in 10 Sekunden an einen neuen Co-Trainer weitergeben (.davidteam)](#uc-t8-eigenes-team-setup-kader-in-10-sekunden-an-einen-neuen-co-trainer-weitergeben-davidteam)
+  - [UC-T9: Live-Hallen-Tagger (/live-tag) – 100 % offline in der Halle mit-taggen & per 1-Klick-Anpfiff-Sync ins Video importieren](#uc-t9-live-hallen-tagger-live-tag-100-offline-in-der-halle-mit-taggen-per-1-klick-anpfiff-sync-ins-video-importieren)
+  - [UC-T10: WhatsApp-Feedback-Clip (< 12 MB), Smartphone-Hochformat-Swipe & kostenlose Offline-PWA (pwa-static/)](#uc-t10-whatsapp-feedback-clip-12-mb-smartphone-hochformat-swipe-kostenlose-offline-pwa-pwa-static)
 - [Kapitel 3B: Eltern & Einzelspieler (2 kompakte Schritt-für-Schritt Use Cases)](#kapitel-3b-eltern-einzelspieler-2-kompakte-schritt-fuer-schritt-use-cases)
   - [UC-E1: Alle Spielszenen meines Kindes herausschneiden, mit Spotlight markieren & als Erinnerungs-Video speichern](#uc-e1-alle-spielszenen-meines-kindes-herausschneiden-mit-spotlight-markieren-als-erinnerungs-video-speichern)
   - [UC-E2: Einen Spieler über mehrere Mannschaften (z. B. Verein + Stadt-/Landesauswahl) hinweg auswerten](#uc-e2-einen-spieler-ueber-mehrere-mannschaften-z-b-verein-stadt-landesauswahl-hinweg-auswerten)
-- [Kapitel 4: Torwart-Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-TW1 bis UC-TW4)](#kapitel-4-torwart-trainer-funktionen-schritt-fuer-schritt-use-cases-uc-tw1-bis-uc-tw4)
+- [Kapitel 4: Torwart-Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-TW1 bis UC-TW5)](#kapitel-4-torwart-trainer-funktionen-schritt-fuer-schritt-use-cases-uc-tw1-bis-uc-tw5)
   - [UC-TW1: Torwart-Szenen blitzschnell erfassen (3×3-Wurfecke + Wurfposition + Ergebnis in 3 Klicks)](#uc-tw1-torwart-szenen-blitzschnell-erfassen-3x3-wurfecke-wurfposition-ergebnis-in-3-klicks)
   - [UC-TW2: Fangquoten-Heatmap nach Wurfecken & Wurfpositionen auswerten (Schwachstellen gezielt trainieren)](#uc-tw2-fangquoten-heatmap-nach-wurfecken-wurfpositionen-auswerten-schwachstellen-gezielt-trainieren)
   - [UC-TW3: Gegnerschützen-Vorbereitung vor dem Spiel (Typische Wurfecken des Gegners clippen & als Kabinen-Session aufs iPad bringen)](#uc-tw3-gegnerschuetzen-vorbereitung-vor-dem-spiel-typische-wurfecken-des-gegners-clippen-als-kabinen-session-aufs-ipad-bringen)
   - [UC-TW4: Technik-Feedback im Torwart-Training (0.25× Zeitlupe, Einzelbild-Schritt & Finger-Taktikstift)](#uc-tw4-technik-feedback-im-torwart-training-025x-zeitlupe-einzelbild-schritt-finger-taktikstift)
+  - [UC-TW5: Live-3×3-Halbzeit-Scouting auf Handy/Tablet (/live-tag → 🧤 Torwart Live)](#uc-tw5-live-3x3-halbzeit-scouting-auf-handytablet-live-tag-torwart-live)
 - [Kapitel 5: Instagram- & Vereins-Promo-Funktionen & Schritt-für-Schritt Use Cases (UC-IG1 bis UC-IG4)](#kapitel-5-instagram-vereins-promo-funktionen-schritt-fuer-schritt-use-cases-uc-ig1-bis-uc-ig4)
   - [UC-IG1: Einmalig ein wiederverwendbares Vereins-Layout-Template anlegen (Farben, Format, Titel-Stil)](#uc-ig1-einmalig-ein-wiederverwendbares-vereins-layout-template-anlegen-farben-format-titel-stil)
   - [UC-IG2: „Top-Szenen des Spieltags“ als 9:16-Instagram-Reel erstellen (Querformat-Spiel mit Fokus-Crop perfekt zentrieren!)](#uc-ig2-top-szenen-des-spieltags-als-916-instagram-reel-erstellen-querformat-spiel-mit-fokus-crop-perfekt-zentrieren)
@@ -71,6 +75,8 @@
   - [14. Doppelklick oder verklemmte Taste – es „passiert nichts“](#14-doppelklick-oder-verklemmte-taste-es-passiert-nichts)
   - [15. Rote Fehlermeldung (ERR-XXXXXX) oder kaputte Datei vermutet](#15-rote-fehlermeldung-err-xxxxxx-oder-kaputte-datei-vermutet)
   - [16. Bug gefunden oder persönliche Hilfe nötig](#16-bug-gefunden-oder-persoenliche-hilfe-noetig)
+  - [17. Kabelloser Handy-Video-Upload per QR-Code verbindet nicht oder bricht ab (HTTP 507)](#17-kabelloser-handy-video-upload-per-qr-code-verbindet-nicht-oder-bricht-ab-http-507)
+  - [18. Live-Tags (.davidtags) sind im Video zeitlich verschoben](#18-live-tags-davidtags-sind-im-video-zeitlich-verschoben)
 - [Abschluss, Kontakt & Druckhinweis](#abschluss-kontakt-druckhinweis)
 
 ---
@@ -208,7 +214,7 @@ Das Zahnrad-Symbol **`⚙`** findest du jederzeit oben rechts in der Kopfleiste 
 | **⚡ KI & Leistung** | Wie schnell und gründlich DAVID analysiert und welche Standard-Kameraperspektive gilt. | **🔄 PC neu prüfen & automatisch optimieren**, Standard-Analysemodus, CPU-Profil (`🌿 Schonend` / `⚖ Ausgewogen` / `🚀 Schnell`), YOLO-Auflösung (`384`/`480`/`640 px`), Abtastrate (`1.0–8.0 FPS`), Status & Installation der **🤖 KI-Stufe B**. |
 | **💾 Speicher & Archiv** | Wo archivierte Videos liegen, wie Videos importiert & komprimiert werden und wie viel Speicher DAVID belegt. | **📂 Wählen** & **🔍 Offline-Videos wiederfinden**, Standard-Importmodus, Komprimierungs-Preset (`1080p CRF 24`, `720p CRF 26`, `720p CRF 28`), **🧹 Ausgewählten Cache leeren** (löscht nur temporäre Dateien – Originalvideos & Clips bleiben geschützt!). |
 | **📱 Kabine & Export** | Standardwerte für Tablet-Besprechungen, WLAN-Freigabe und MP4-/ZIP-Videoexporte. | Standard-Exportformat (`.davidpack` / `Einzel-MP4s (ZIP)` / `Zusammengefügtes MP4`), Render-Profil (`720p` / `540p`), Standard-PIN, Auto-Archiv-Kopie, **WLAN-Freigabe beim Start**, Standard-Auflösung (`720p`/`1080p`) & Haken für *Info-Balken*, *Zeichnungen*, *Freeze-Frames* und *Fokus-Crop*. |
-| **🛠 System & Wartung** | Selbstheilung, Datensicherung und Support-Hilfe bei Problemen. | **🩺 System-Doktor** (**🔄 Prüfen** & **🔧 Automatisch reparieren**), **💾 Auto-Backups (letzte 7 Tage)** (**➕ Jetzt sichern**, **⬇ Herunterladen**, **♻ Wiederherstellen**), **🐞 Diagnose-Paket (.zip) erstellen**, **📜 Live-Log-Ansicht**, **🪄 60-Sek.-Einrichtungs-Assistent neu starten**, **🗑 Lerndaten zurücksetzen**, **ℹ Impressum & Lizenz**. |
+| **🛠 System & Wartung** | Selbstheilung, Datensicherung und Support-Hilfe bei Problemen. | **🩺 System-Doktor** (**🔄 Prüfen** & **🔧 Automatisch reparieren**), **💾 Auto-Backups (letzte 7 Tage)** (**➕ Jetzt sichern**, **⬇ Herunterladen**, **♻ Wiederherstellen**), **🐞 Problem melden (1-Klick KI-Debug)** & **🐞 Diagnose-Paket (.zip) erstellen**, **📜 Live-Log-Ansicht**, **🪄 60-Sek.-Einrichtungs-Assistent neu starten**, **🗑 Lerndaten zurücksetzen**, **ℹ Impressum & Lizenz**. |
 
 > ⚠️ **Wichtig:** Beim **🧹 Ausgewählten Cache leeren** (im Reiter **💾 Speicher & Archiv**) werden deine Originalvideos, Clips, Zeichnungen und Saison-Statistiken **niemals** gelöscht – du gibst nur zwischengespeicherte 720p-Tablet-Clips, Vorschau-GIFs oder alte Exporte frei. Und beim **♻ Wiederherstellen** eines Backups legt DAVID vorher automatisch eine Sicherheitskopie des aktuellen Standes an.
 
@@ -243,10 +249,28 @@ Klicke rechts auf den großen blauen Knopf **📂 Video hinzufügen**. Er öffne
 
 - **⚡ Direkt vom PC öffnen (Empfohlen):** Du wählst einfach die Videodatei (z. B. MP4 oder MOV) auf deinem PC oder deiner externen Festplatte. Das Video wird **nicht** kopiert – es startet in einer Sekunde und verbraucht keinen zusätzlichen Speicherplatz.
 - **📥 Kopie in DAVID hochladen:** Direkt unter dem Hauptknopf findest du den schnellen Link **Kopie hochladen** (und **Pfad einfügen**). Nutze *Kopie hochladen*, wenn das Video auf einer SD-Karte oder einem USB-Stick liegt, den du später wieder abziehst.
+- **📲 Vom Handy per QR-Code empfangen:** Du hast das Spiel mit dem iPhone oder Android-Handy gefilmt? Klicke direkt auf **📲 Vom Handy per QR-Code empfangen** – kein USB-Kabel, kein iTunes, keine Cloud nötig (siehe Schritt-für-Schritt-Anleitung direkt im nächsten Abschnitt 2.2)!
 
 ---
 
-### 2.2 Video-Labels, Spiel-Datum, Gegner & das Video-Archiv (`📦 Archiv`)
+### 2.2 Kabelloser Handy-Video-Upload per QR-Code (`📲 Video vom Handy (QR)`)
+
+Ein Klassiker am Sonntagabend nach dem Auswärtsspiel: Das ganze Handballspiel liegt als 3-GB-Video auf dem iPhone oder Android-Smartphone – aber das passende USB-Kabel fehlt, iTunes zickt oder der Upload in eine Cloud dauert eine Ewigkeit. Mit dem **kabellosen Handy-Video-Upload per QR-Code** landet dein Spielvideo **100 % lokal über dein eigenes WLAN** direkt in DAVID 1.0!
+
+![Kabelloser Handy-Video-Upload per QR-Code](images/14_mobile_qr_upload.png)
+
+**So überträgst du ein Video in 4 einfachen Schritten vom Handy auf deinen PC:**
+
+1. **DAVID im WLAN starten:** Starte DAVID über **`start_lan.bat`** (oder aktiviere den WLAN-Autostart dauerhaft unter **⚙ Einstellungen → 📱 Kabine & Export**). PC und Smartphone müssen sich im selben WLAN (oder Handy-Hotspot) befinden.
+2. **QR-Code am PC öffnen:** Klicke im Startbildschirm auf **📲 Vom Handy per QR-Code empfangen** – oder im Haupteditor oben in der Kopfleiste auf **📱 Kabine → 📲 Video vom Handy (QR)**. DAVID erzeugt sofort einen einmaligen, sitzungsgeschützten QR-Code samt direkter WLAN-Adresse.
+3. **QR-Code scannen & Video wählen:** Halte einfach die normale Kamera-App deines **iPhones** oder **Android-Handys** auf den QR-Code und tippe auf den Link. Tippe auf der mobilen Upload-Seite auf **🎬 Video aus Galerie wählen**, wähle dein aufgenommenes Spielvideo (MP4/MOV) und tippe auf **⬆ Jetzt an DAVID-PC senden**.
+4. **Live-Fortschritt & sofort loslegen:** Sowohl auf dem Handy als auch im PC-Fenster siehst du live Fortschritt, übertragene Megabyte und Geschwindigkeit (MB/s) – dein Handy-Bildschirm bleibt dabei automatisch wach. Sobald **✅ Video sicher am PC angekommen!** erscheint, klicke am PC auf **▶ Video jetzt öffnen** und starte sofort mit der Analyse!
+
+> 💡 **Praxis-Tipp:** Die Übertragung läuft direkt im lokalen WLAN – es werden **keine mobilen Daten** verbraucht, nichts landet in einer fremden Cloud und DAVID schützt deinen PC automatisch vor vollen Festplatten (bei zu wenig freiem Speicher meldet DAVID sofort sauber `HTTP 507`) sowie vor ungültigen Windows-Dateinamen.
+
+---
+
+### 2.3 Video-Labels, Spiel-Datum, Gegner & das Video-Archiv (`📦 Archiv`)
 
 Sobald ein Video geladen oder in der Liste *Zuletzt / Video-Archiv* ausgewählt ist, öffnet sich darunter die Karte **🎬 Video-Details**:
 
@@ -267,7 +291,7 @@ Handball-Videos in Full-HD sind schnell mehrere Gigabyte groß. Klicke oben auf 
 
 ---
 
-### 2.3 Amateur-Video-Qualitäts-Ampel & 4-Punkte-Spielfeld-Kalibrierung
+### 2.4 Amateur-Video-Qualitäts-Ampel & 4-Punkte-Spielfeld-Kalibrierung
 
 In echten Amateurhallen steht die Kamera selten wie im Fernsehen: Mal flimmert das Hallenlicht, mal wackelt das Handy auf der Tribüne, mal filmt man schräg aus der Ecke. DAVID hilft dir automatisch dabei:
 
@@ -293,7 +317,7 @@ Damit DAVID Laufwege und Spielzüge auch aus schrägen Tribünen- oder Eckwinkel
 
 ---
 
-### 2.4 Der Hauptbildschirm im Überblick
+### 2.5 Der Hauptbildschirm im Überblick
 
 Klickst du im Startbildschirm auf **Analyse starten →**, öffnet sich dein Arbeitsbereich. Er ist bewusst aufgeräumt aufgebaut:
 
@@ -305,10 +329,10 @@ Ganz links siehst du das DAVID-Logo, den **Modus-Umschalter** (z. B. `🎬 Vollm
 
 1. **👥 Team** → **👥 Team & Kader** (Mannschaften, Spieler & Spielzüge verwalten) und **👕 Aufstellung & Nummern** (Spieltags-Trikotnummern & Gastspieler).
 2. **⚡ Analyse** → **⚡ Auto-Analyse**, **📊 Saison-Statistik** (Trends & On/Off-Werte) und **🧠 Lern-Status** (zeigt, was DAVID bereits gelernt hat).
-3. **📱 Kabine** → **➕ Neue Kabinen-Session**, **📋 Gespeicherte Sessions**, **▶ Sofort im Kabinen-Modus**, **📱 Tablet & WLAN (QR)** und **📦 Offline-Exporte**.
+3. **📱 Kabine** → **➕ Neue Kabinen-Session**, **📋 Gespeicherte Sessions**, **▶ Sofort im Kabinen-Modus**, **📱 Tablet & WLAN (QR)**, **📦 Offline-Exporte**, **📲 Video vom Handy (QR)**, **⏱ Live-Hallen-Tagger (Handy)** und **📥 Live-Tags importieren (.davidtags)**.
 4. **📦 Archiv** → Öffnet direkt den Video-Archiv- & Speicher-Manager.
 5. **🔧 Ansicht** → Blendet bei Bedarf zusätzliche Bereiche ein oder aus (*Wurfbild (3×3 Tor)*, *Gegner-Scouting*, *Instagram-Reel Studio*, *Erweiterte Filter*) oder schaltet mit **👁 Alle Optionen** vorübergehend alles sichtbar.
-6. **⬇ Export**, **❓ Hilfe** & **⚙** → Video-Export, durchsuchbares Schritt-für-Schritt-Hilfe-Center (inkl. Impressum) und die zentralen Einstellungen.
+6. **⬇ Export**, **❓ Hilfe** & **⚙** → Video-Export, durchsuchbares Schritt-für-Schritt-Hilfe-Center (inkl. **🐞 Problem melden** & Impressum) und die zentralen Einstellungen.
 
 #### 2. Video-Bühne & Wiedergabe-Leiste
 
@@ -332,7 +356,7 @@ Hier siehst du das gesamte Spiel auf einen Blick: farbige Marker-Punkte für **P
 
 ---
 
-### 2.5 Automatische 2-Phasen-Analyse
+### 2.6 Automatische 2-Phasen-Analyse
 
 Keine Lust, 60 Minuten Spielzeit manuell durchzuspulen? Klicke oben auf **⚡ Analyse → ⚡ Auto-Analyse**.
 
@@ -350,7 +374,7 @@ DAVID zeigt dir direkt die für deinen PC empfohlene Analyse-Variante inklusive 
 
 ---
 
-### 2.6 Turbo-Zuordnung mit 6-Bilder-Bewegungs-GIF & rotem Zielkasten
+### 2.7 Turbo-Zuordnung mit 6-Bilder-Bewegungs-GIF & rotem Zielkasten
 
 Nach einer Tiefen-Analyse erkennt DAVID oft Trikotnummern, die noch nicht eindeutig im Kader stehen (z. B. ein neuer Jugendspieler, ein verknittertes Trikot wie „8“ statt „3“ oder ein Gegner). Über dem Video erscheint dann das Banner **👤 Neuer Spieler erkannt … – Jetzt zuordnen**.
 
@@ -367,7 +391,7 @@ Ein Klick auf **Jetzt zuordnen** öffnet das Fenster **⚡ Spieler-Turbo-Zuordnu
 
 ---
 
-## Kapitel 3: Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-T1 bis UC-T8)
+## Kapitel 3: Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-T1 bis UC-T10)
 
 ### Kompakter Überblick über alle Trainer-Werkzeuge
 
@@ -375,7 +399,8 @@ Ein Klick auf **Jetzt zuordnen** öffnet das Fenster **⚡ Spieler-Turbo-Zuordnu
 - **Spielzüge & Gegner-Playbook (`👥 Team → 👥 Team & Kader → Spielzüge`):** Eigene Angriffskonzepte und gegnerische Spielzüge inklusive Vorbereitungs-/Umbau-Merkmalen verwalten – DAVID erkennt sie **ohne KI** selbstständig wieder.
 - **Spieltags-Aufstellung & „Auf dem Feld“ (`👕 Aufstellung & Nummern` & `🏃 Auf dem Feld`):** Wechselnde Trikotnummern pro Spiel, Gastspieler und 1-Klick-Wechselprotokoll für Spielzeiten und Plus/Minus-Werte.
 - **Taktik-Zeichnungen & Fokus (`🎨 Zeichnen & Fokus`):** Laufweg-Pfeile, gestrichelte Passwege, Abwehrlinien, Kreise, animierbares Spieler-Spotlight, Standbild-Pausen (*Freeze-Frame*) und Ausschnitt-Zoom (*Fokus-Crop*).
-- **Kabinen-Sessions (`📱 Kabine`):** Besprechungen blitzschnell zusammenstellen, sofort live ohne Export auf PC oder per QR-Code auf iPad/Android zeigen – oder als `.davidpack` komplett offline mit zum Auswärtsspiel nehmen.
+- **Kabinen-Sessions, WhatsApp-Feedback & Offline-PWA (`📱 Kabine`):** Besprechungen blitzschnell zusammenstellen, sofort live ohne Export auf PC oder per QR-Code auf iPad/Android zeigen, als `.davidpack` offline mitnehmen oder als kompakten **WhatsApp-Feedback-Clip (`< 12 MB`)** verschicken.
+- **Live-Hallen-Tagger (`/live-tag` & `.davidtags`):** Direkt während des Spiels 100 % offline am Smartphone/Tablet mit-taggen und nach Abpfiff per 1-Klick-Anpfiff-Sync automatisch als fertige Clips auf das Spielvideo legen.
 
 ---
 
@@ -534,6 +559,48 @@ Ein Klick auf **Jetzt zuordnen** öffnet das Fenster **⚡ Spieler-Turbo-Zuordnu
 
 ---
 
+### UC-T9: Live-Hallen-Tagger (`/live-tag`) – 100 % offline in der Halle mit-taggen & per 1-Klick-Anpfiff-Sync ins Video importieren
+
+- **Ziel:** Ein Co-Trainer, verletzter Spieler oder Elternteil markiert wichtige Szenen bereits **live auf der Bank oder Tribüne** am Smartphone/Tablet – **100 % offline im Flugmodus** – und nach dem Spiel landen alle Szenen mit einem Klick sekundengenau auf dem aufgenommenen Spielvideo.
+- **Voraussetzung:** Die Seite `/live-tag` wurde einmal vorab per QR-Code (oder über die statische Offline-PWA) auf dem Handy/Tablet geöffnet.
+
+![Live-Hallen-Tagger & Halbzeit-Heatmap](images/13_live_tagger.png)
+
+**Schritt-für-Schritt:**
+1. **Live-Hallen-Tagger auf dem Handy öffnen:** Klicke in DAVID am PC auf **📱 Kabine → ⏱ Live-Hallen-Tagger (Handy)**, scanne den QR-Code im Reiter **📱 Handy-App starten (QR)** mit deinem Smartphone (oder tippe in der installierten DAVID-Kabinen-App oben rechts auf **⏱ Live-Tag**). Ab diesem Moment läuft die App **100 % offline** – sogar im Flugmodus ohne Hallen-WLAN!
+2. **Spiel benennen & Spieluhr beim Anpfiff starten:** Trage oben kurz Gegner/Spiel ein (z. B. `vs. TV Musterstadt`), tippe optional auf **`☀`** (Wake-Lock), damit das Display nicht ausgeht, und drücke beim Anpfiff des Schiedsrichters auf **`▶ Anpfiff 1. HZ`**. Mit **`−5s`** / **`+5s`** korrigierst du die Uhr jederzeit sekundengenau; zu Beginn der zweiten Hälfte tippst du einfach auf **`▶ 2. HZ`**.
+3. **Mit 9 großen Daumen-Tasten live mit-taggen:** Im Tab **`⚡ Live-Tag`** tippst du bei jeder Schlüsselszene blitzschnell auf eine der 9 großen Tasten: **`⚽ Tor`**, **`🧤 Parade`**, **`❌ Fehlwurf`**, **`⚡ Gegenstoß`**, **`🎯 Spielzug`**, **`🛡️ Abwehr`**, **`🔄 Ballgewinn`**, **`⚠ Techn. Fehler`** oder **`⏱ 7m`**. Optional wählst du vorher per 1-Tap die **`Spieler #`** in der Nummernleiste (oder über **`# ⌨`**). Verklickt? **`↩ Undo`** entfernt den letzten Eintrag sofort!
+4. **Live-Tags nach dem Spiel an DAVID senden (2 Wege):**
+   - *Im Heim-WLAN direkt an den PC:* Tippe ganz unten auf **`📡 Direkt an DAVID-PC senden`** – dein Protokoll landet sofort im WLAN-Posteingang von DAVID!
+   - *Ohne WLAN / unterwegs per Datei:* Tippe auf **`📤 Teilen / .davidtags speichern`** und schicke die winzige `.davidtags`-Datei per AirDrop, WhatsApp oder E-Mail an deinen PC.
+5. **1-Klick-Anpfiff-Sync auf das Spielvideo:** Öffne dein aufgenommenes Spielvideo in DAVID am PC, spule exakt zum Anpfiff der 1. Halbzeit (Pfiff des Schiedsrichters) und klicke oben auf **📱 Kabine → 📥 Live-Tags importieren (.davidtags)**.
+6. **Import abschließen:** Wähle dein Protokoll aus dem **`📡 WLAN-Posteingang`** (oder klicke **`📂 Datei auswählen (.davidtags / .json)`**). Klicke neben **`Anpfiff 1. HZ im Video`** auf **`⏱ Aktuelle Videozeit`** (und bei Bedarf ebenso beim Anpfiff der 2. Halbzeit, falls die Halbzeitpause herausgeschnitten oder die Uhr pausiert wurde). Passe optional Vor- und Nachlauf (Standard: `5 s` / `4 s`) an und klicke auf **`✅ Alle Szenen ins Video importieren`** – fertig!
+
+> 💡 **Praxis-Tipp:** Alle Live-Tags bleiben lokal auf dem Handy gespeichert (`localStorage`), selbst wenn du zwischendurch die App wechselst oder den Bildschirm kurz sperrst. So sparst du am Sonntagabend locker 30 Minuten manuelles Durchspulen!
+
+---
+
+### UC-T10: WhatsApp-Feedback-Clip (`< 12 MB`), Smartphone-Hochformat-Swipe & kostenlose Offline-PWA (`pwa-static/`)
+
+- **Ziel:** Einzelnen Spielern oder der Mannschaftsgruppe in 60 Sekunden ein direkt abspielbares, kompaktes Feedback-Video (`< 12 MB`) per WhatsApp/Signal schicken, Kabinen-Sessions komfortabel am Smartphone im Hochformat durchwischen und die Offline-App kostenlos für den ganzen Verein bereitstellen.
+- **Voraussetzung:** Eine Kabinen-Session mit 2–5 ausgewählten Szenen (siehe UC-T4).
+
+**Schritt-für-Schritt:**
+1. **WhatsApp-Feedback-Clip (`< 12 MB`) mit automatischen Titelkarten erstellen:**
+   - Öffne **📱 Kabine → ➕ Neue Kabinen-Session** (oder bearbeite eine bestehende Session) und wähle 2–5 lehrreiche Szenen inklusive kurzer Coaching-Notizen und optionaler Zeitlupe (`0.5×`) bzw. Taktik-Zeichnungen.
+   - Klappe unten **`📦 Offline-Export erstellen (.davidpack / MP4-ZIP / Gesamt-MP4)`** auf, klicke auf **`⚙ Anpassen`** und wähle als Format **`💬 WhatsApp-Feedback-Clip (Titelkarten + Zeitlupe, <12 MB)`**.
+   - Klicke auf **`⬇ Export erstellen`**. DAVID erzeugt automatisch vor jeder Szene eine gut lesbare **2-Sekunden-Coaching-Titelkarte**, brennt deine Zeichnungen, Spotlights und Zeitlupe sauber ein und komprimiert das gesamte MP4 zuverlässig unter **12 MB** – perfekt für den sofortigen Versand in WhatsApp, Signal oder Telegram (selbst bei schwachem Empfang in der Halle!).
+2. **Smartphone-Hochformat-Swipe in der Kabinen-App (`/session`):**
+   - Öffnen Spieler oder Trainer eine Kabinen-Session auf einem Smartphone im Hochformat, passt sich der Player automatisch an: Oben läuft das Video, direkt darunter steht groß deine Coaching-Notiz, und die Hinweispille **`◀ Wischen = nächste Szene ▶`** zeigt an, dass du einfach mit dem Daumen nach links oder rechts durch alle Szenen wischen kannst!
+3. **Kostenlose statische Offline-PWA (`pwa-static/`) für den ganzen Verein hosten:**
+   - Möchtest du, dass alle Trainer, Torwart-Trainer und Tablets im Verein **DAVID Kabine** und den **Live-Hallen-Tagger** einmalig installieren können – ohne dass dein PC dafür online sein muss?
+   - Im DAVID-Ordner liegt der fertige Ordner **`pwa-static/`** (nur ca. 120–250 KB, komplett statisch). Lade seinen Inhalt kostenlos auf **GitHub Pages** oder auf eigenen HTTPS-Webspace (z. B. `david.carloslucas.de`) hoch – die exakte 5-Schritte-Anleitung steht direkt in **`pwa-static/DEPLOY_ANLEITUNG.md`**.
+   - **100 % Datenschutz-Garantie:** Über die statische PWA werden **niemals** Videos, Spielernamen oder Vereinsdaten auf einen Server hochgeladen! Alle `.davidpack`-Videos und `.davidtags`-Protokolle bleiben ausschließlich lokal im Speicher des iPads/Smartphones (IndexedDB & localStorage) und laufen nach dem ersten Aufruf komplett im Flugmodus.
+
+> 💡 **Praxis-Tipp:** Kombiniere den **WhatsApp-Feedback-Clip** mit einem kurzen Lob und genau einem konkreten Tipp (z. B. *„Super Auftaktbewegung – beim nächsten Mal noch 1 Schritt weiter raus ziehen!“*). Ein 35-Sekunden-Clip mit eingebranntem Pfeil bewirkt im Jugend- und Amateurhandball mehr als jede lange Textnachricht!
+
+---
+
 ## Kapitel 3B: Eltern & Einzelspieler (2 kompakte Schritt-für-Schritt Use Cases)
 
 DAVID 1.0 ist genauso für Eltern, Jugendspielerinnen und Einzelspieler gedacht, die ganz ohne Trainer-Fachchinesisch tolle Erinnerungs-Videos oder persönliche Entwicklungs-Rückblicke erstellen möchten.
@@ -572,7 +639,7 @@ DAVID 1.0 ist genauso für Eltern, Jugendspielerinnen und Einzelspieler gedacht,
 
 ---
 
-## Kapitel 4: Torwart-Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-TW1 bis UC-TW4)
+## Kapitel 4: Torwart-Trainer-Funktionen & Schritt-für-Schritt Use Cases (UC-TW1 bis UC-TW5)
 
 Torwart-Training ist eine eigene Welt im Handball. Wenn du nach dem Spiel wissen willst, warum Würfe aus dem Rückraum immer wieder unten links einschlagen oder wie dein Torhüter beim 7-Meter steht, brauchst du keine Spielzug-Listen und keine 6:0-/5:1-Abwehr-Menüs – du brauchst Tempo, Klarheit und das Tor direkt vor Augen.
 
@@ -668,6 +735,27 @@ Genau dafür gibt es in DAVID 1.0 den eigenen Modus **`🧤 Torwart-Trainer`**. 
 5. **Sauber wegwischen & weiter:** In der Kabinen-App ist standardmäßig **`✨ Bei Play ausblenden`** aktiv: Sobald du wieder auf Play tippst, blenden sich deine Live-Fingerstriche elegant aus – oder du tippst auf **`🧹 Wegwischen`** bzw. **`↩ Undo`**.
 
 > 💡 **Tipp:** Deine Live-Zeichnungen mit dem **`✏️ Stift`** in der Kabinen-App liegen auf einer eigenen temporären Ebene und überschreiben niemals deine vorbereiteten PC-Zeichnungen! Mit **`👁 PC-Grafik`** kannst du die am PC vorbereiteten Pfeile jederzeit ein- und ausblenden.
+
+---
+
+### UC-TW5: Live-3×3-Halbzeit-Scouting auf Handy/Tablet (`/live-tag` → `🧤 Torwart Live`)
+
+**Ziel:** Schon beim Pausenpfiff in der Kabine weißt du schwarz auf weiß, wohin die gegnerischen Rückraumschützen und Außenspieler in der 1. Halbzeit geworfen haben – als farbige **3×3-Halbzeit-Heatmap inklusive Auswertung pro Schütze**, noch lange bevor ein einziges Video auf dem PC liegt!
+
+**Dauer:** 2 Sekunden pro Wurf während der 1. Halbzeit, sofort einsatzbereit in der Pause
+
+**Schritt für Schritt:**
+
+1. **Tab `🧤 Torwart Live` auf Handy oder Tablet öffnen:** Öffne `/live-tag` (100 % offline über die installierte PWA oder per QR-Code aus **📱 Kabine → ⏱ Live-Hallen-Tagger (Handy)**) und tippe oben auf den zweiten Tab **`🧤 Torwart Live`**.
+2. **In 2–3 schnellen Tipps jeden gegnerischen Wurf erfassen:**
+   - **Gegner-Schütze `#`:** Tippe die Trikotnummer des Werfers ein (z. B. `#9`) – bereits erfasste Schützen erscheinen sofort als 1-Tap-Pills direkt daneben!
+   - **Wurfposition (optional):** Tippe kurz auf `LA`, `RL`, `RM`, `RR`, `RA`, `KM` oder `7m`.
+   - **3×3-Zielzone & Ergebnis:** Tippe direkt im großen Touch-Tor auf die getroffene Ecke (`OL` bis `UR`) und danach auf **`🧤 Parade`**, **`⚽ Gegentor`** oder **`🧱 Vorbei/Block`**. (Verklickt? **`↩ Undo`** korrigiert sofort!)
+3. **Sofortige Halbzeit-Heatmap & Schützen-Liste ablesen:** Direkt darunter baut DAVID live deine **`Halbzeit-Heatmap`** auf – mit Kennzahlen (**`Quote`**, **`Paraden`**, **`Gegentore`**, **`Vorbei/Block`**), farbcodiertem 3×3-Tor (Grün / Gelb / Rot) und der Liste **`Pro Schütze`**, die für jeden Hauptwerfer des Gegners exakt seine bevorzugten Wurfecken zeigt!
+4. **In der Halbzeitpause direkt dem Torwart zeigen:** Halte in der Kabine einfach dein Smartphone oder Tablet hin – dein Keeper sieht in 15 Sekunden Muster wie *„#9 RL wirft 3 von 4 Mal tief in UL – auf den freien Fuß achten!“*.
+5. **Nach Abpfiff ins Spielvideo übernehmen:** Sende das Protokoll per **`📡 Direkt an DAVID-PC senden`** oder teile die `.davidtags`-Datei (**`📤 Teilen / .davidtags speichern`**). Beim 1-Klick-Import in DAVID am PC (siehe UC-T9) werden sämtliche 3×3-Torecken, Wurfpositionen, Schützennummern und Ergebnisse automatisch an die passenden Video-Clips gehängt!
+
+> 💡 **Tipp:** Perfekte Aufgabenteilung auf der Bank: Wenn ein Ersatz-Torwart oder verletzter Spieler während der 1. Halbzeit **`🧤 Torwart Live`** mitklickt, bleibt er voll im Spiel – und liefert dem gesamten Torwart-Team das wertvollste Halbzeit-Briefing überhaupt!
 
 ---
 
@@ -910,7 +998,7 @@ DAVID 1.0 wertet alle deine markierten Clips, Wurfbilder, Spielzüge und Ein-/Au
 
 ## Kapitel 7: Alphabetische Übersicht aller Funktionen (A–Z)
 
-Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button versteckt ist? Hier findest du **alle 48 wichtigen Funktionen von DAVID 1.0** sauber von A bis Z sortiert – mit klarem Nutzen und dem exakten Klickpfad.
+Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button versteckt ist? Hier findest du **alle 54 wichtigen Funktionen von DAVID 1.0** sauber von A bis Z sortiert – mit klarem Nutzen und dem exakten Klickpfad.
 
 | Funktion | Wofür es gut ist | Wo du es findest (Klickpfad) |
 | :--- | :--- | :--- |
@@ -931,7 +1019,8 @@ Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button ve
 | **Fokus-Crop & Zoom→Crop** | Legt pro Clip einen exakten Bildausschnitt fest (per Rechteck ziehen oder direkt aus dem aktuellen Zoom übernehmen) – ideal für 9:16-Reels und Torraum-Zooms. | Unter dem Video → **`🎨 Zeichnen & Fokus`** → **`✂ Crop`** oder hineinzoomen (`+`) & **`🔍 Zoom→Crop`** |
 | **Freeze-Frame (Standbild-Pause)** | Hält das Video an einer gezeichneten Taktik-Stelle beim Abspielen und im Export für 0,5 bis 10 Sekunden automatisch an. | Unter dem Video → **`🎨 Zeichnen & Fokus`** → Eingabefeld **`Freeze: … s`** |
 | **Gegner-Playbook & Gegner-Scouting** | Eigene Datenbank für gegnerische Spielzüge inkl. Vorbereitungs-Merkmalen, gegnerspezifischem Lernen sowie Scouting-Notizen und Spezial-Tags (`Schlüsselspieler`, `TW-Schwäche` usw.). | **`👥 Team ▾`** → **`👥 Team & Kader`** → **`Spielzüge`** → **`🎯 Gegner-Playbook`** (und Modus **`Trainer – Fokus-Thema`** → **`🎯 Gegner-Analyse / Scouting`**) |
-| **Hilfe-Center & Tastenkürzel** | 16 interaktive Schritt-für-Schritt-Anleitungen mit Suchfeld, direkten „Loslegen“-Buttons sowie vollständiger Tastenkürzel-Tabelle. | Obere Leiste → **`❓ Hilfe`** (oder im Eingangsbildschirm → **`❓ Hilfe`**) |
+| **Handy-Video-Upload (QR)** | Überträgt aufgenommene Spielvideos von iPhone & Android ohne USB-Kabel, ohne iTunes und ohne Cloud direkt per QR-Code über das lokale WLAN auf deinen DAVID-PC. | Startbildschirm → **`📲 Vom Handy per QR-Code empfangen`** (oder obere Leiste → **`📱 Kabine ▾`** → **`📲 Video vom Handy (QR)`**) |
+| **Hilfe-Center & Tastenkürzel** | 23 interaktive Schritt-für-Schritt-Anleitungen mit Suchfeld, direkten „Zeig mir“-Buttons, **`🐞 Problem melden`** sowie vollständiger Tastenkürzel-Tabelle. | Obere Leiste → **`❓ Hilfe`** (oder im Eingangsbildschirm → **`❓ Hilfe`**) |
 | **Hintergrund-Aufträge (Job-Pille)** | Zeigt oben rechts live Fortschritt, Restzeit und Download-Links laufender Analysen, Exporte und Komprimierungen – du kannst einfach weiterarbeiten. | Obere Leiste (erscheint automatisch bei aktiven/fertigen Jobs, Klick öffnet die Auftragsliste) |
 | **Impressum & Lizenz** | Rechtliche Angaben, kostenlose Nutzungsbedingungen für den Amateurhandball (Deutsch, Portugiesisch, Englisch) und direkter Kontakt für Feedback/Sponsoring. | **`❓ Hilfe`** → **`ℹ Impressum`** (oder **`⚙`** → **`🛠 System & Wartung`** → **`ℹ Impressum & Lizenz`**) |
 | **Instagram-Reel Studio & Vereins-Templates** | Erstellt Hochformat-Highlights (`9:16` / `4:5`) mit wiederverwendbaren Vereinsfarben, Stilen (`Matchday Clean`, `Neon Energy`, `Club Classic`), `@Handle`, CTA & Reel-Längen-Ampel. | Eingangsbildschirm → **`📱 Instagram / Promo`** → Tab **`📱 Reel & Tags`** (oder über **`🔧 Ansicht ▾`** → **`Instagram-Reel Studio`**) |
@@ -942,12 +1031,15 @@ Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button ve
 | **Klick-Flut- & Eingabeschutz** | Verhindert automatisch doppelte Aktionen bei versehentlichen Doppelklicks/klemmenden Tasten und bereinigt unzulässige Dateinamen (z. B. Sonderzeichen, Windows-Namen `CON`/`NUL`). | Läuft unsichtbar überall in DAVID 1.0 zum Schutz deiner Daten |
 | **Labels (`HTN`, `WSV`, Standard-Stern `★`)** | Farbige 1-Klick-Etiketten für Videos (z. B. Punktspiel, Pokal, Turnier), nach denen du im Archiv und in der Saison-Statistik blitzschnell filterst; `★ Standard` setzt Labels automatisch. | Verwaltung: **`⚙`** → **`👤 Profil & Start`** → **`🏷 Video-Labels verwalten`**; Zuweisen im Eingangsbildschirm oder in **`📦 Archiv`** |
 | **Lern-Status (Selbstlernende Engine)** | Zeigt transparent, wie viele Clip-Längen, Spielzug-Muster, Gegner-Korrekturen und Trikot-OCR-Regeln DAVID bereits für dein Team gelernt hat. | Obere Leiste → **`⚡ Analyse ▾`** → **`🧠 Lern-Status`** (Zurücksetzen unter **`⚙`** → **`🛠 System & Wartung`**) |
+| **Live-Hallen-Tagger (`.davidtags`)** | 100 % offline nutzbare Handy-/Tablet-App (`/live-tag`) mit 1./2.-Halbzeit-Stoppuhr und 9 Daumen-Tasten zum Live-Taggen in der Halle; 1-Klick-Anpfiff-Sync importiert alle Szenen aufs Video. | **`📱 Kabine ▾`** → **`⏱ Live-Hallen-Tagger (Handy)`** (QR) & **`📥 Live-Tags importieren (.davidtags)`** |
 | **Loop & Playlist** | **`🔁 Loop`** (`L`) wiederholt den aktuellen Clip endlos; **`📋 Playlist`** spielt alle aktuell gefilterten Clips automatisch hintereinander ab. | Steuerleiste direkt unter dem Video → **`🔁 Loop`** / **`📋 Playlist`** |
 | **Modus- & Ansicht-Umschalter (`🔧 Ansicht ▾`)** | Wechselt deinen Haupt-Arbeitsmodus oder blendet einzelne Zusatz-Panels (`Wurfbild`, `Gegner-Scouting`, `Instagram-Reel Studio`, `Erweiterte Filter`) sowie **`👁 Alle Optionen`** sofort ein. | Obere Leiste links (Modus-Button) bzw. oben rechts → **`🔧 Ansicht ▾`** |
 | **Nur-Statistik-Modus (Speicher freigeben)** | Löscht auf Wunsch die große lokale Rohvideo-Datei, behält aber 100 % aller Clips, Wurfbilder, Trends und Saison-Statistiken dauerhaft in der Datenbank. | Obere Leiste → **`📦 Archiv`** → am jeweiligen Video auf **`📊 Nur Statistik`** |
-| **Offline-PWA (Kabinen-App fürs Tablet)** | Installierbare Web-App fürs iPad/Android („Zum Home-Bildschirm“), die `.davidpack`-Sessions lokal im Gerätespeicher (IndexedDB) komplett ohne Internet abspielt. | Im Tablet-Browser `/session` öffnen (per QR-Code aus **`📱 Kabine ▾`** → **`📱 Tablet & WLAN (QR)`**) |
+| **Offline-PWA (Kabinen-App fürs Tablet)** | Installierbare Web-App fürs iPad/Android („Zum Home-Bildschirm“), die `.davidpack`-Sessions lokal im Gerätespeicher (IndexedDB) komplett ohne Internet abspielt (inkl. Hochformat-Swipe am Handy). | Im Tablet-Browser `/session` öffnen (per QR-Code aus **`📱 Kabine ▾`** → **`📱 Tablet & WLAN (QR)`**) |
+| **Offline-PWA (`pwa-static`)** | Eigenständiges, kostenloses Statik-Paket (~120–250 KB) zum Hosten von Kabinen-App & Live-Hallen-Tagger auf GitHub Pages oder eigenem HTTPS-Webspace (z. B. `david.carloslucas.de`) – 0 Videos auf dem Server! | Im DAVID-Ordner unter **`pwa-static/`** (5-Schritte-Anleitung in **`pwa-static/DEPLOY_ANLEITUNG.md`**) |
 | **On/Off-Statistik („Mit vs. Ohne Spieler“)** | Vergleicht 7 Kennzahlen (z. B. Tech. Fehler, Wurfquote, Gegentore) des Teams mit vs. ohne einen bestimmten Spieler – exakt per Stints oder als Szenen-Heuristik. | **`⚡ Analyse ▾`** → **`📊 Saison-Statistik`** → Tab **`💡 Erkenntnisse & Mit/Ohne`** |
 | **PC-Check & Auto-Optimierung** | Misst CPU-Kerne, Arbeitsspeicher und freien Festplattenplatz und stellt Profil (`🌿 Schonend` / `⚖ Ausgewogen` / `🚀 Schnell`), FPS und Auflösung optimal ein. | **`⚙`** → **`⚡ KI & Leistung`** → **`🔄 PC neu prüfen & automatisch optimieren`** |
+| **Problem melden (AI-Fix-Ready Debug)** | 1-Klick-Fehlermeldung mit anonymisierten 30-Klick-Breadcrumbs, API-Trace & striktem Datenschutz (`***`-PINs, `<USER>`-Pfade, 0 Videos/Spielernamen) – per Kopieren, ZIP, E-Mail oder GitHub-Issue. | **`❓ Hilfe`** → **`🐞 Problem melden`** oder **`⚙`** → **`🛠 System & Wartung`** → **`🐞 Problem melden`** (auch direkt am roten Fehler-Toast) |
 | **QR-Code & WLAN-Freigabe** | Erzeugt einen QR-Code für Live-Ansicht oder `.davidpack`-Direktdownload aufs Tablet; WLAN-Autostart lässt sich mit einem Haken dauerhaft einschalten. | **`📱 Kabine ▾`** → **`📱 Tablet & WLAN (QR)`**; Autostart unter **`⚙`** → **`📱 Kabine & Export`** (oder `start_lan.bat`) |
 | **Saison-Statistik & Entwicklungs-Trends** | Wertet beliebig viele Spiele gemeinsam aus: Trend-Pfeile (`↑`/`↓`), Verlaufs-Diagramme, Spielzug-Quoten, Einzelspieler-Karten, 3×3-Wurfbild, Gegner-Scouting, CSV-Export & Druck. | **`⚡ Analyse ▾`** → **`📊 Saison-Statistik`** (oder Tab **`📊 Werte`** → **`📈 Große Saison-Statistik öffnen →`**) |
 | **Schnell-Tagging (Tasten `1`–`9`)** | Legt per 1 Klick oder Zifferntaste `1`–`9` sofort einen Clip mit gelernter Vor-/Nachlaufzeit für die wichtigsten Aktionen deines aktuellen Modus an. | Rechte Seitenleiste → Tab **`⚡ Markieren`** (im Instagram-Modus **`📱 Reel & Tags`**) oder direkt Tasten **`1`–`9`** |
@@ -957,9 +1049,11 @@ Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button ve
 | **Taktik-Stift (PC-Zeichnen & Finger/Pencil in der Kabine)** | Am PC dauerhafte Pfeile, Passwege, Linien, Kreise, Spotlights & Texte auf Clips; in der Kabinen-App ein epischer Finger-/Apple-Pencil-Stift, der nichts überschreibt und bei Play ausblendet. | PC: Unter dem Video → **`🎨 Zeichnen & Fokus`**; Tablet/Kabine: Finger-Dock → **`✏️ Stift`** |
 | **Team, Kader & Mehrfach-Anlage** | Legt Mannschaften (mit Feld-/TW-Farben), Spieler einzeln oder per **`📋 Mehrfach anlegen`** (Liste einfügen) sowie Spielzüge dauerhaft an. | Obere Leiste → **`👥 Team ▾`** → **`👥 Team & Kader`** (spontan im Schnitt: **`+`** neben dem Spieler-Dropdown) |
 | **Timeline-Filter & KI-Clips-Umschalter** | Zeigt alle Clips, Pfiff-/Jubel-/Pausen-Marker und lässt unbestätigte KI-Vorschläge bei Bedarf mit 1 Klick aus- und wieder einblenden. | Timeline direkt unter dem Video → **`🤖 KI-Clips`**; Clip-Filter im Tab **`🎞 Clips`** |
+| **Torwart Live-Heatmap (3×3)** | 2-Tap-Live-Scouting auf Handy/Tablet (Gegner-Schütze `#` + 3×3-Torecke + Ergebnis) für eine sofortige farbcodierte Halbzeit-Heatmap inklusive Auswertung pro Schütze – noch bevor ein Video am PC ist. | In **`/live-tag`** (Handy/Tablet) → Tab **`🧤 Torwart Live`** (danach per `.davidtags` ins Spielvideo importierbar) |
 | **Torwart-Trainer-Modus** | Fokussierter Modus für Keeper-Analyse mit 0.75×-Starttempo, Torwart-Schnell-Tags, 3×3-Wurfbild-Heatmap und Fangquoten ohne Spielzug-Ballast. | Eingangsbildschirm (oder Modus-Button oben links) → **`🧤 Torwart-Trainer`** |
 | **Turbo-Zuordnung (6-Bilder-GIF)** | Klärt erkannte Trikotnummern nach Stufe B mit animierter 6-Bilder-Vorschau (roter Kasten = Spieler), Tasten `1`–`3`/`G`/`S`/`V` und Stapel-Buttons für 1×-Ausreißer & Gegnerfarben in Sekunden. | Banner über dem Video (`Neuer Spieler erkannt …`) → **`Jetzt zuordnen`** |
 | **Video-Qualitäts-Ampel** | Prüft Videos automatisch auf Helligkeit, Flimmern, Wackler & schwarze Ränder (`🟢` / `🟡` / `🔴`) und schaltet Bildausgleich automatisch ein. | Eingangsbildschirm unter **`🎬 Video-Details`** sowie oben in der Leiste neben dem Videotitel (Klick prüft neu) |
+| **WhatsApp-Feedback-Clip (`< 12 MB`)** | Exportiert ausgewählte Kabinen-Szenen mit automatischen 2-Sekunden-Coaching-Titelkarten, eingebrannten Zeichnungen & Zeitlupe als kompaktes MP4 unter 12 MB – sofort teilbar in WhatsApp/Signal. | **`📱 Kabine ▾`** → **`➕ Neue Kabinen-Session`** → **`📦 Offline-Export erstellen`** → **`⚙ Anpassen`** → **`💬 WhatsApp-Feedback-Clip`** |
 | **Wurfbild-Matrix (3×3 Tor)** | Interaktives 9-Felder-Handballtor (`OL`–`UR`) mit Wurfpositionen (`LA`–`7m`), Ergebnis (`Parade`/`Gegentor`/`Vorbei/Block`) und farbiger Fangquoten-Heatmap. | Im Torwart-Modus direkt im Tab **`⚡ Markieren`**; sonst über **`🔧 Ansicht ▾`** → **`Wurfbild (3×3 Tor)`** (oder Tab **`🎯 Taktik`**) |
 | **Zeitlupe & Einzelbild-Schritt** | Regelt das Tempo von **`0.25× Zeitlupe`** bis **`2.0× Schnell`** und springt bildgenau vor/zurück (`⏮` / `⏭` bzw. `←` / `→` oder `,` / `.`). | Steuerleiste unter dem Video (in der Kabinen-App: **`0.25×`**, **`0.5×`**, **`1.0×`** und **`◀1f`** / **`1f▶`**) |
 
@@ -971,11 +1065,13 @@ In der Halle, nach einem langen Spieltag oder am späten Sonntagabend passiert e
 
 - **`🩺 System-Doktor`** (**`⚙`** → **`🛠 System & Wartung`**): Prüft Datenbank, Ordner, Video-Werkzeuge (FFmpeg) und freien Speicherplatz mit klaren Ampeln (`🟢`/`🟡`/`🔴`) und behebt typische Störungen per **`🔧 Automatisch reparieren`**.
 - **`💾 Auto-Backups (letzte 7 Tage)`**: DAVID sichert deine Datenbank automatisch. Sollte jemals etwas schiefgehen, stellst du mit einem Klick auf **`♻ Wiederherstellen`** einen früheren Stand wieder her (vorher legt DAVID sogar automatisch noch eine Sicherheitskopie an!).
-- **`🐞 Diagnose-Paket (.zip)`**: Erstellt auf Knopfdruck ein kleines Fehlerpaket ohne Videos und **100 % datenschutzbereinigt** (Windows-Benutzernamen und persönliche Pfade werden automatisch anonymisiert), das du direkt per **`✉ Per E-Mail melden`** einsenden kannst.
+- **`🐞 Problem melden (1-Klick AI-Fix-Ready Debug)`**: Direkt aus **`❓ Hilfe`**, **`⚙ Einstellungen → 🛠 System & Wartung`** oder dem Knopf **`🐞 Melden`** an jedem roten Fehler-Toast erreichbar! DAVID sammelt automatisch anonymisierte **30-Klick-Breadcrumbs** (deine letzten 30 Schritte), langsame oder fehlgeschlagene **API-Aufrufe (Trace & Fehler-IDs)**, UI-Fehler sowie den aktuellen Modus – und schützt deine Privatsphäre strikt (**PINs werden durch `***` ersetzt, PC-Pfade durch `<USER>`, es werden niemals Videos oder Spielernamen übertragen**). Du hast 3 bequeme Wege zur Übergabe: **`📋 Für KI / Support kopieren`**, **`📦 Debug-Paket (.zip) speichern`** oder direkt **`✉ Per E-Mail senden`** / **`🐙 GitHub-Issue öffnen`**.
 
 ![System-Doktor & Wartung](images/12_system_doctor.png)
 
-Hier sind die **16 häufigsten Alltags-Pannen** und wie du sie in Sekunden selbst löst:
+![Problem melden & AI-Debug-Paket](images/15_bug_report_debug.png)
+
+Hier sind die **18 häufigsten Alltags-Pannen** und wie du sie in Sekunden selbst löst:
 
 ---
 
@@ -1147,20 +1243,46 @@ Hier sind die **16 häufigsten Alltags-Pannen** und wie du sie in Sekunden selbs
 
 ### 16. Bug gefunden oder persönliche Hilfe nötig
 
-- **❓ Problem / Symptom:** Ein Problem tritt wiederholt auf, oder du möchtest einen Fehler bzw. einen Verbesserungsvorschlag direkt an den Entwickler melden.
-- **🔎 Wahrscheinliche Ursache:** Manchmal braucht es für echte Fehlersuche die genauen technischen Protokolle – ohne dass du mühsam Log-Dateien auf deiner Festplatte zusammensuchen musst.
+- **❓ Problem / Symptom:** Ein Button reagiert nicht, ein Export hängt oder du möchtest einen Fehler bzw. Verbesserungsvorschlag direkt melden – ohne selbst Log-Dateien auf dem PC zu suchen.
+- **🔎 Wahrscheinliche Ursache:** Für eine schnelle Fehlerbehebung braucht der Entwickler (oder eine KI-Analyse) die exakte Schrittfolge und Fehlermeldung – genau das sammelt DAVID 1.0 jetzt automatisch im Hintergrund für dich.
 - **✅ Lösung Schritt für Schritt:**
-  1. Öffne **`⚙`** → **`🛠 System & Wartung`** (oder in **`❓ Hilfe`** unten links auf **`🐞 Diagnose-Paket`**).
-  2. Schreibe im Feld **`Was hast du gerade gemacht? (optional)`** 1–2 kurze Sätze (z. B. `Beim 9:16-Export kam Fehler ERR-4F2A19`).
-  3. Klicke auf **`🐞 Diagnose-Paket (.zip) erstellen`**. DAVID lädt eine winzige `.zip`-Datei herunter – **ohne deine Videos** und **100 % datenschutzbereinigt** (keine privaten Benutzernamen oder Pfade).
-  4. Klicke daneben auf **`✉ Per E-Mail melden`**: Dein E-Mail-Programm öffnet sofort eine vorausgefüllte Nachricht an `scrum@carloslucas.de`. Hänge einfach die erzeugte `.zip`-Datei an und schicke sie ab!
+  1. **1-Klick-Dialog öffnen:** Klicke in **`❓ Hilfe`** auf **`🐞 Problem melden`**, unter **`⚙`** → **`🛠 System & Wartung`** auf **`🐞 Problem melden (1-Klick KI-Debug)`** – oder direkt auf **`🐞 Melden`**, wenn ein roter Fehler-Hinweis erscheint.
+  2. **Kategorie antippen & optional 1 Satz ergänzen:** Wähle einen der 6 Schnell-Chips (z. B. *Button reagiert nicht*, *Video lädt nicht*, *Analyse / Export hängt*, *iPad / WLAN*) und schreibe optional 1 kurzen Satz dazu. Darunter siehst du live die erfassten **30-Klick-Breadcrumbs**, API-Hinweise und die aktive Datenschutz-Garantie (**`🔒 Keine Videos, keine Spielernamen, keine PC-Pfade`**, PINs als `***`, Benutzerpfade als `<USER>`).
+  3. **Einen der 3 einfachen Wege wählen:**
+     - **`📋 Für KI / Support kopieren`:** Kopiert die fertige, anonymisierte Markdown-Zusammenfassung in die Zwischenablage – einfach in WhatsApp, E-Mail oder Chat einfügen!
+     - **`📦 Debug-Paket (.zip) speichern`:** Lädt eine kompakte 4-Dateien-ZIP mit Systeminfos, Breadcrumbs, API-Trace und bereinigten Logs herunter.
+     - **`✉ Per E-Mail senden` / `🐙 GitHub-Issue öffnen`:** Öffnet mit 1 Klick eine vorausgefüllte E-Mail an `scrum@carloslucas.de` oder ein fertiges GitHub-Issue.
 
-> 💡 **Tipp:** Wenn du selbst einen schnellen Blick ins Protokoll werfen möchtest, klappe im selben Bereich einfach **`📜 Live-Log-Ansicht anzeigen`** auf (aktualisierbar über **`🔄 Logs aktualisieren`**).
+> 💡 **Tipp:** Wenn du selbst einen schnellen Blick ins Protokoll werfen möchtest, klappe unter **`⚙`** → **`🛠 System & Wartung`** einfach **`📜 Live-Log-Ansicht anzeigen`** auf (aktualisierbar über **`🔄 Logs aktualisieren`**).
+
+---
+
+### 17. Kabelloser Handy-Video-Upload per QR-Code verbindet nicht oder bricht ab (`HTTP 507`)
+
+- **❓ Problem / Symptom:** Nach dem Scannen des QR-Codes unter **`📲 Video vom Handy (QR)`** lädt die Seite auf dem Smartphone nicht, die Übertragung bricht ab oder es erscheint **`HTTP 507`** (*nicht genug freier Speicherplatz*).
+- **🔎 Wahrscheinliche Ursache:** Entweder läuft DAVID nur lokal statt im LAN-Modus, das Hallen-/Gäste-WLAN trennt Geräte voneinander (*Client-Isolation*), das Smartphone hat den Bildschirm gesperrt – oder auf der PC-Festplatte ist weniger Speicher frei als die Videodatei benötigt.
+- **✅ Lösung Schritt für Schritt:**
+  1. **WLAN / LAN-Modus prüfen:** Starte DAVID über **`start_lan.bat`** (oder aktiviere den WLAN-Autostart unter **`⚙`** → **`📱 Kabine & Export`**) und prüfe oben im QR-Fenster, ob die richtige **`WLAN-IP`** gewählt ist. PC und Handy müssen im selben WLAN sein (in Hallen mit gesperrtem WLAN einfach kurz einen **Handy-Hotspot** nutzen!).
+  2. **Bei abgelaufenem Link (`HTTP 404`):** Klicke im PC-Fenster auf **`🔄 Neuer QR-Code`** und scanne den neuen Code kurz ab.
+  3. **Bildschirm wach lassen:** Lasse das Browser-Fenster am Smartphone während großer Mehr-Gigabyte-Uploads geöffnet, bis **100 %** erreicht sind.
+  4. **Bei Meldung `HTTP 507` (Speicher voll):** Öffne am PC **`⚙`** → **`💾 Speicher & Archiv`** und klicke **`🧹 Ausgewählten Cache leeren`**, oder komprimiere ältere Spiele unter **`📦 Archiv`** mit **`📦 Platz sparen`**. Danach klappt der Upload sofort!
+
+---
+
+### 18. Live-Tags (`.davidtags`) sind im Video zeitlich verschoben
+
+- **❓ Problem / Symptom:** Nach dem Import deiner Live-Tags aus dem **Live-Hallen-Tagger (`/live-tag`)** liegen die erstellten Clips alle um z. B. 45 Sekunden zu früh oder zu spät (oder die 2. Halbzeit ist um mehrere Minuten verschoben).
+- **🔎 Wahrscheinliche Ursache:** Die Kamera auf der Tribüne wurde meistens schon einige Minuten vor dem Anpfiff gestartet – oder die Halbzeitpause im Video war länger bzw. wurde beim Schneiden gekürzt, während die Stoppuhr auf dem Handy neu gestartet wurde.
+- **✅ Lösung Schritt für Schritt:**
+  1. **Exakten Anpfiff 1. HZ im Video ansteuern:** Spule dein Spielvideo im Haupteditor exakt auf den Pfiff zum Anpfiff der 1. Halbzeit (z. B. `01:42`) und pausiere dort.
+  2. **1-Klick-Anpfiff-Sync nutzen:** Öffne **`📱 Kabine → 📥 Live-Tags importieren (.davidtags)`**, wähle dein Protokoll und klicke bei **`Anpfiff 1. HZ im Video`** einfach auf **`⏱ Aktuelle Videozeit`**. DAVID trägt exakt `01:42` ein und verschiebt alle 1.-Halbzeit-Tags sekundengenau passend!
+  3. **2. Halbzeit separat abgleichen (falls nötig):** Spule kurz zum Anpfiff der 2. Halbzeit im Video und klicke bei **`Anpfiff 2. HZ im Video (optional)`** ebenfalls auf **`⏱ Aktuelle Videozeit`** – so sitzen auch alle Szenen nach der Pause auf die Sekunde genau.
+  4. **Vor-/Nachlauf anpassen:** Falls Aktionen etwas zu knapp beginnen, erhöhe **`Vorlauf (s)`** z. B. von `5` auf `7` Sekunden und klicke auf **`✅ Alle Szenen ins Video importieren`**.
 
 ---
 
 ## Abschluss, Kontakt & Druckhinweis
 
 - **Interaktive Hilfe direkt in DAVID 1.0:** Über **❓ Hilfe** oben rechts erreichst du jederzeit die durchsuchbaren Schritt-für-Schritt-Karten und Tastenkürzel – plus direkten Link zurück zu diesem Handbuch.
-- **Selbsthilfe & Support:** Bei Fragen oder Problemen hilft der **🩺 System-Doktor** unter **⚙ Einstellungen → 🛠 System & Wartung**. Für Feedback oder Bug-Meldungen erstelle einfach ein datenschutzbereinigtes **🐞 Diagnose-Paket (.zip)** und sende es an **scrum@carloslucas.de**.
+- **Selbsthilfe & Support:** Bei Fragen oder Problemen hilft der **🩺 System-Doktor** unter **⚙ Einstellungen → 🛠 System & Wartung**. Für Feedback oder Bug-Meldungen nutze einfach **🐞 Problem melden (1-Klick KI-Debug)** (Kopieren, `.zip`, GitHub-Issue oder E-Mail an **scrum@carloslucas.de**).
 - **Als PDF speichern:** Öffne `docs/HANDBUCH.html` (oder `/handbuch` in DAVID 1.0) und klicke auf **🖨 Drucken / Als PDF speichern** – alle Seiten, Tabellen, Tipps und Bilder werden sauber auf hellem Hintergrund formatiert.

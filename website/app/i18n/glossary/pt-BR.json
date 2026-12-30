@@ -1,0 +1,76 @@
+{
+  "locale": "pt-BR",
+  "sport": "Handebol",
+  "positions": {
+    "goalkeeper": "Goleiro",
+    "left_wing": "Ponta Esquerda",
+    "right_wing": "Ponta Direita",
+    "left_back": "Armador Esquerdo",
+    "center_back": "Central",
+    "right_back": "Armador Direito",
+    "pivot": "Pivô"
+  },
+  "abbreviations": {
+    "GK": "GOL",
+    "LW": "PE",
+    "RW": "PD",
+    "LB": "AE",
+    "CB": "C",
+    "RB": "AD",
+    "PV": "PV",
+    "FB": "CA",
+    "7m": "7m",
+    "2min": "2 min"
+  },
+  "actions": {
+    "shot": "Arremesso",
+    "jump_shot": "Arremesso em suspensão",
+    "standing_shot": "Arremesso com apoio",
+    "lob": "Cobertura",
+    "spin_shot": "Arremesso com efeito",
+    "save": "Defesa",
+    "fast_break": "Contra-ataque",
+    "first_wave": "1ª onda",
+    "second_wave": "2ª onda",
+    "steal": "Roubo de bola",
+    "assist": "Assistência",
+    "screen": "Bloqueio",
+    "block": "Bloqueio defensivo"
+  },
+  "errors_and_penalties": {
+    "technical_fault": "Erro técnico",
+    "steps": "Andada",
+    "offensive_foul": "Falta de ataque",
+    "area_violation": "Invasão de área",
+    "free_throw_9m": "Tiro livre",
+    "penalty_7m": "Tiro de 7 metros",
+    "suspension_2min": "Exclusão (2 min)",
+    "yellow_card": "Cartão amarelo",
+    "red_card": "Cartão vermelho",
+    "blue_card": "Cartão azul",
+    "timeout": "Pedido de tempo",
+    "passive_play": "Jogo passivo"
+  },
+  "tactics_and_phases": {
+    "first_half": "1º tempo",
+    "second_half": "2º tempo",
+    "overtime": "Prorrogação",
+    "offense": "Ataque",
+    "defense": "Defesa",
+    "power_play": "Superioridade numérica",
+    "short_handed": "Inferioridade numérica",
+    "empty_goal_7v6": "Gol vazio (7x6)"
+  },
+  "analytics_ui": {
+    "shooting_efficiency": "Aproveitamento de arremesso",
+    "goalkeeper_efficiency": "Aproveitamento do goleiro",
+    "match_report": "Súmula",
+    "possession": "Posse de bola",
+    "turnovers": "Perdas de bola",
+    "goals": "Gols",
+    "missed_shots": "Arremessos errados",
+    "shot_chart": "Mapa de arremessos",
+    "live_tagging": "Análise ao vivo",
+    "export_stats": "Exportar estatísticas"
+  }
+}

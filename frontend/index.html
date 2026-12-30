@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png" type="image/png">
   <title>DAVID 1.0 – Handball Video-Analyse &amp; Schnitt</title>
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
@@ -100,6 +101,18 @@
         <button id="btnKabineTablet" type="button" class="topbar-dropdown-item" role="menuitem">
           <span data-i18n="topbar.kabine_tablet">📱 Tablet &amp; WLAN (QR)</span>
           <span class="dropdown-hint" data-i18n="topbar.kabine_tablet_hint">iPad &amp; Android</span>
+        </button>
+        <button id="btnKabineMobileUpload" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_mobile_upload">📲 Video vom Handy (QR)</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_mobile_upload_hint">WLAN-Upload</span>
+        </button>
+        <button id="btnKabineLiveTag" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_live_tag">⏱ Live-Hallen-Tagger (Handy)</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_live_tag_hint">Offline-App (QR)</span>
+        </button>
+        <button id="btnKabineImportLiveTags" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="topbar.kabine_import_tags">📥 Live-Tags importieren (.davidtags)</span>
+          <span class="dropdown-hint" data-i18n="topbar.kabine_import_tags_hint">WLAN / Datei</span>
         </button>
         <button id="btnKabineExports" type="button" class="topbar-dropdown-item" role="menuitem">
           <span data-i18n="topbar.kabine_exports">📦 Offline-Exporte</span>
@@ -807,6 +820,8 @@
             </div>
             <div id="welcomeAltImportLine" class="welcome-alt-import small muted">
               oder:
+              <button id="btnWelcomeAltQr" type="button" class="link-btn" data-i18n="welcome.qr_upload_link">📲 Vom Handy (QR)</button>
+              ·
               <button id="btnWelcomeAltUpload" type="button" class="link-btn">Kopie hochladen</button>
               ·
               <button id="btnWelcomeAltPath" type="button" class="link-btn">Pfad einfügen</button>
@@ -826,6 +841,12 @@
                     <span>📥 Kopie in DAVID hochladen</span>
                   </div>
                   <div class="video-choice-desc">Ideal für USB-Stick / SD-Karte – speichert eine feste Kopie in DAVID.</div>
+                </button>
+                <button id="btnWelcomeQrUpload" type="button" class="video-choice-card">
+                  <div class="video-choice-head">
+                    <span data-i18n="welcome.qr_upload_title">📲 Vom Handy per QR-Code empfangen</span>
+                  </div>
+                  <div class="video-choice-desc" data-i18n="welcome.qr_upload_desc">Einfach QR-Code scannen – Video fliegt direkt über dein WLAN in DAVID.</div>
                 </button>
               </div>
               <input id="hiddenFileUpload" type="file" accept="video/*" class="hidden">
@@ -1476,7 +1497,7 @@
       <div id="helpCategoryTabs" class="help-tabs"></div>
       <div id="helpContentArea" class="help-content-area"></div>
       <div class="row" style="padding-top:4px;border-top:1px solid var(--border)">
-        <button id="btnHelpOpenDiagnostics" type="button" class="sm" title="System-Doktor, Backups &amp; Diagnose-Paket (.zip) öffnen">🐞 Diagnose-Paket</button>
+        <button id="btnHelpOpenDiagnostics" type="button" class="sm" data-i18n="bug_report.btn_open_from_help" title="Problem melden &amp; KI-Debug-Paket öffnen">🐞 Problem melden</button>
         <div class="spacer"></div>
         <button data-close="helpModal" type="button" class="primary sm">Schließen</button>
       </div>
@@ -1754,6 +1775,7 @@
                   <option value="davidpack">📦 .davidpack (Offline-PWA fürs iPad/Android, empfohlen)</option>
                   <option value="mp4_zip">🗜 MP4-ZIP (nummerierte Clips für Dateien/VLC)</option>
                   <option value="merged_mp4">🎬 1 Gesamt-MP4 (durchlaufend)</option>
+                  <option value="whatsapp_feedback" data-i18n="kabine.export_whatsapp_option">💬 WhatsApp-Feedback-Clip (Titelkarten + Zeitlupe, &lt;12 MB)</option>
                 </select>
               </div>
               <div class="row-wrap" style="gap:14px">
@@ -1896,6 +1918,188 @@
     </div>
   </div>
 
+  <!-- ================= BUG REPORT / AI DEBUG MODAL ================= -->
+  <div id="bugReportModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Problem melden">
+    <div class="modal-card bug-report-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0" data-i18n="bug_report.title">🐞 Problem melden (1-Klick KI-Debug)</h3>
+          <div class="small muted" data-i18n="bug_report.subtitle">Erstellt automatisch eine anonymisierte Debug-Zusammenfassung für schnellen Support.</div>
+        </div>
+        <button data-close="bugReportModal" type="button" class="ghost sm" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="bug-privacy-badge" data-i18n="bug_report.privacy_badge">🔒 Datenschutz aktiv: Keine Videos, keine Spielernamen, keine PC-Pfade</div>
+
+      <div>
+        <div class="small muted" style="margin-bottom:6px" data-i18n="bug_report.category_label">Was funktioniert nicht?</div>
+        <div id="bugReportChips" class="bug-chips-grid"></div>
+      </div>
+
+      <div>
+        <label for="bugReportNote" class="small muted" style="display:block;margin-bottom:4px" data-i18n="bug_report.note_label">Kurze Notiz (optional, 1 Satz reicht):</label>
+        <textarea id="bugReportNote" rows="2" maxlength="1000" data-i18n-placeholder="bug_report.note_placeholder" placeholder="z. B. Nach Klick auf Export passiert nichts..."></textarea>
+      </div>
+
+      <div id="bugReportPreview" class="bug-preview-box"></div>
+      <div id="bugReportStatus" class="bug-report-status hidden"></div>
+
+      <div class="bug-actions-primary">
+        <button id="btnBugCopyAiPrompt" type="button" class="primary lg" style="flex:1" data-i18n="bug_report.btn_copy_ai">📋 Für KI / Support kopieren</button>
+        <button id="btnBugDownloadZip" type="button" class="lg" data-i18n="bug_report.btn_download_zip">📦 Debug-Paket (.zip) speichern</button>
+      </div>
+      <div class="bug-actions-secondary">
+        <button id="btnBugSendEmail" type="button" class="sm" data-i18n="bug_report.btn_send_email">✉ Per E-Mail senden</button>
+        <button id="btnBugOpenGithub" type="button" class="sm" data-i18n="bug_report.btn_github_issue">🐙 GitHub-Issue öffnen</button>
+        <div class="spacer"></div>
+        <button data-close="bugReportModal" type="button" class="ghost sm" data-i18n="common.close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE QR VIDEO UPLOAD MODAL ================= -->
+  <div id="mobileUploadModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Video vom Handy empfangen">
+    <div class="modal-card mobile-qr-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0" data-i18n="mobile_upload.title">📲 Video vom Handy (QR-Code)</h3>
+          <div class="small muted" data-i18n="mobile_upload.subtitle">QR-Code mit der Handy-Kamera scannen und Video direkt ins WLAN senden – ohne Kabel.</div>
+        </div>
+        <button data-close="mobileUploadModal" type="button" class="ghost sm" aria-label="Schließen">✕</button>
+      </div>
+
+      <div id="mobileUploadNetBanner" class="sess-net-banner is-local">
+        <span>⏳ Prüfe Netzwerk-Status...</span>
+      </div>
+
+      <div id="mobileUploadHostWrap" class="row hidden" style="gap:8px;align-items:center">
+        <span class="small muted">WLAN-IP:</span>
+        <select id="mobileUploadHostSelect" style="flex:1"></select>
+      </div>
+
+      <div class="mobile-qr-layout">
+        <div class="mobile-qr-box">
+          <img id="mobileUploadQrImg" src="" alt="QR-Code für Handy-Video-Upload" class="hidden">
+          <div id="mobileUploadQrPlaceholder" class="small muted">⏳ Erstelle QR-Code…</div>
+        </div>
+        <div class="col" style="flex:1;min-width:220px;gap:8px">
+          <div class="row" style="gap:6px">
+            <input id="mobileUploadUrlInput" type="text" readonly class="mono small" style="flex:1">
+            <button id="btnMobileUploadCopyUrl" type="button" class="sm" data-i18n="mobile_upload.copy_url">Kopieren</button>
+            <button id="btnMobileUploadOpenUrl" type="button" class="sm" data-i18n="mobile_upload.open_url">Öffnen</button>
+          </div>
+          <div id="mobileUploadStatusBox" class="mobile-upload-status-box">
+            <div id="mobileUploadStatusText" class="small" data-i18n="mobile_upload.waiting">⏳ Warte auf Verbindung vom Handy…</div>
+            <div class="progress-bar" style="margin-top:6px"><div id="mobileUploadProgressFill" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div class="row-wrap" style="gap:8px;margin-top:4px">
+            <button id="btnMobileUploadOpenVideo" type="button" class="success lg hidden" data-i18n="mobile_upload.open_video">▶ Video jetzt öffnen</button>
+            <button id="btnMobileUploadNewQr" type="button" class="sm" data-i18n="mobile_upload.new_qr">🔄 Neuer QR-Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIVE-HALLEN-TAGGER & .DAVIDTAGS IMPORT MODAL ================= -->
+  <div id="liveTagImportModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Live-Hallen-Tagger">
+    <div class="modal-card live-tag-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0" data-i18n="live_tag_import.title">⏱ Live-Hallen-Tagger &amp; Import</h3>
+          <div class="small muted" data-i18n="live_tag_import.subtitle">Auf dem Handy offline in der Halle mit-taggen und danach mit 1 Klick ins Spielvideo importieren.</div>
+        </div>
+        <button data-close="liveTagImportModal" type="button" class="ghost sm" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="sm active" data-lt-tab="qr" role="tab" aria-selected="true" data-i18n="live_tag_import.tab_qr">📱 Handy-App starten (QR)</button>
+        <button type="button" class="sm" data-lt-tab="import" role="tab" aria-selected="false" data-i18n="live_tag_import.tab_import">📥 Live-Tags importieren (.davidtags)</button>
+      </div>
+
+      <!-- Tab: QR -->
+      <div id="liveTagPaneQr" class="col" style="gap:10px">
+        <div id="liveTagNetBanner" class="sess-net-banner is-local">
+          <span>⏳ Prüfe Netzwerk-Status...</span>
+        </div>
+        <div id="liveTagHostWrap" class="row hidden" style="gap:8px;align-items:center">
+          <span class="small muted">WLAN-IP:</span>
+          <select id="liveTagHostSelect" style="flex:1"></select>
+        </div>
+        <div class="mobile-qr-layout">
+          <div class="mobile-qr-box">
+            <img id="liveTagQrImg" src="" alt="QR-Code für Live-Hallen-Tagger" class="hidden">
+            <div id="liveTagQrPlaceholder" class="small muted">⏳ Erstelle QR-Code…</div>
+          </div>
+          <div class="col" style="flex:1;min-width:220px;gap:8px">
+            <div class="small muted" data-i18n="live_tag_import.qr_desc">Scanne den QR-Code in der Halle oder vor dem Spiel. Die App funktioniert danach auch 100 % offline im Flugmodus!</div>
+            <div class="row" style="gap:6px">
+              <input id="liveTagUrlInput" type="text" readonly class="mono small" style="flex:1">
+              <button id="btnLiveTagCopyUrl" type="button" class="sm" data-i18n="mobile_upload.copy_url">Kopieren</button>
+              <button id="btnLiveTagOpenUrl" type="button" class="primary sm" data-i18n="live_tag_import.open_app">▶ Öffnen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Import -->
+      <div id="liveTagPaneImport" class="col hidden" style="gap:10px">
+        <div class="setup-box">
+          <div class="small muted" style="margin-bottom:4px" data-i18n="live_tag_import.target_video">Ziel-Video</div>
+          <select id="liveTagVideoSelect"></select>
+        </div>
+
+        <div class="live-tag-source-grid">
+          <div class="setup-box col" style="gap:6px">
+            <div class="row" style="justify-content:space-between">
+              <strong class="small" data-i18n="live_tag_import.source_inbox">📡 WLAN-Posteingang</strong>
+              <button id="btnLiveTagRefreshInbox" type="button" class="ghost sm" data-i18n="live_tag_import.refresh">🔄 Aktualisieren</button>
+            </div>
+            <div id="liveTagInboxList" class="live-tag-inbox-list"></div>
+          </div>
+
+          <div class="setup-box col" style="gap:6px">
+            <strong class="small" data-i18n="live_tag_import.source_file">📂 .davidtags-Datei wählen</strong>
+            <div class="small muted" data-i18n="live_tag_import.file_hint">Aus WhatsApp, AirDrop oder Downloads (max. 2 MB).</div>
+            <button id="btnLiveTagPickFile" type="button" class="sm">📂 Datei auswählen (.davidtags / .json)</button>
+            <input id="liveTagFileInput" type="file" accept=".davidtags,.json" class="hidden">
+          </div>
+        </div>
+
+        <div id="liveTagPreviewBox" class="setup-box hidden" style="border-color:rgba(34,197,94,0.5);background:rgba(20,83,45,0.16)">
+          <div id="liveTagPreviewContent"></div>
+          <div class="live-tag-sync-grid" style="margin-top:10px">
+            <div>
+              <div class="small muted" data-i18n="live_tag_import.kickoff1_label">Anpfiff 1. HZ im Video (Sek. oder MM:SS)</div>
+              <div class="row" style="gap:5px;margin-top:3px">
+                <input id="liveTagKickoff1Input" type="text" value="0" class="mono" style="width:92px">
+                <button id="btnLiveTagUseCurrentK1" type="button" class="sm" data-i18n="live_tag_import.use_current_time">⏱ Aktuelle Videozeit</button>
+              </div>
+            </div>
+            <div>
+              <div class="small muted" data-i18n="live_tag_import.kickoff2_label">Anpfiff 2. HZ im Video (optional)</div>
+              <div class="row" style="gap:5px;margin-top:3px">
+                <input id="liveTagKickoff2Input" type="text" placeholder="auto" class="mono" style="width:92px">
+                <button id="btnLiveTagUseCurrentK2" type="button" class="sm" data-i18n="live_tag_import.use_current_time">⏱ Aktuelle Videozeit</button>
+              </div>
+            </div>
+            <div>
+              <div class="small muted" data-i18n="live_tag_import.pre_roll">Vorlauf (s)</div>
+              <input id="liveTagPreRollInput" type="number" min="0" max="20" step="0.5" value="5" style="width:72px;margin-top:3px">
+            </div>
+            <div>
+              <div class="small muted" data-i18n="live_tag_import.post_roll">Nachlauf (s)</div>
+              <input id="liveTagPostRollInput" type="number" min="0" max="20" step="0.5" value="4" style="width:72px;margin-top:3px">
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button id="btnLiveTagDoImport" type="button" class="success lg" data-i18n="live_tag_import.import_btn">✅ Alle Szenen ins Video importieren</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= HELP SCREENSHOT PREVIEW MODAL ================= -->
   <div id="helpImgPreviewModal" class="overlay-backdrop hidden" style="z-index:9600">
     <div class="modal-card help-img-preview-card">
@@ -1929,6 +2133,7 @@
   <script src="/static/js/session-builder.js"></script>
   <script src="/static/js/setup-wizard.js"></script>
   <script src="/static/js/settings.js"></script>
+  <script src="/static/js/bug-report.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

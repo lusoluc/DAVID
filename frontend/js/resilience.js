@@ -1,6 +1,8 @@
 /* DAVID 1.0 - Client Resilience, Input Guards & Error Shield (window.DavidGuard) */
 window.DavidGuard = (() => {
   const MAX_CLIENT_ERRORS = 50;
+  const MAX_BREADCRUMBS = 30;
+  const MAX_API_HISTORY = 20;
   const MAX_LOG_SENDS_PER_MIN = 8;
   const WINDOWS_RESERVED_NAMES = new Set([
     "CON", "PRN", "AUX", "NUL",
@@ -9,16 +11,25 @@ window.DavidGuard = (() => {
   ]);
   const FORBIDDEN_FILENAME_RE = /[<>:"/\\|?*]/g;
   const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
+  const SENSITIVE_DATA_KEY_RE = /pin|pass|pwd|token|secret|auth|cookie|email|phone|name|note|text|value|path|url/i;
+  const LOCAL_PATH_RE = /(?:[A-Za-z]:\\|\/Users\/|\/home\/)[^\s"'`<>|]+/g;
 
   const inFlight = new Set();
   const cooldowns = new Map();
   const toastTimes = new Map();
   const clientErrors = [];
+  const _breadcrumbs = [];
+  const _apiHistory = [];
   const logSendTimestamps = [];
 
   let handlersInstalled = false;
+  let telemetryInstalled = false;
   let isSendingLog = false;
   let toastHandler = null;
+  let bugReportHook = null;
+  let lastLang = null;
+  let modalObserver = null;
+  const openModalState = new WeakMap();
 
   function esc(str) {
     return String(str ?? "")
@@ -323,17 +334,217 @@ window.DavidGuard = (() => {
     });
   }
 
-  function notifyGlobalError() {
+  function scrubTelemetryText(raw, maxLen = 140) {
+    return String(raw ?? "")
+      .replace(LOCAL_PATH_RE, "<PATH>")
+      .replace(CONTROL_CHARS_RE, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function sanitizeDetail(detail) {
+    if (!detail) return {};
+    if (typeof detail === "string") return { label: scrubTelemetryText(detail, 120) };
+    if (typeof detail !== "object") return { value: scrubTelemetryText(detail, 80) };
+    const out = {};
+    let keys = 0;
+    for (const [k, v] of Object.entries(detail)) {
+      if (keys >= 8) break;
+      const key = scrubTelemetryText(k, 40);
+      if (!key || SENSITIVE_DATA_KEY_RE.test(key)) continue;
+      if (typeof v === "boolean" || typeof v === "number") {
+        out[key] = v;
+      } else if (v !== null && v !== undefined) {
+        out[key] = scrubTelemetryText(v, 90);
+      }
+      keys += 1;
+    }
+    return out;
+  }
+
+  function recordBreadcrumb(type, detail = {}) {
+    try {
+      const entry = {
+        ts: new Date().toISOString(),
+        type: scrubTelemetryText(type || "action", 32),
+        detail: sanitizeDetail(detail),
+      };
+      _breadcrumbs.push(entry);
+      while (_breadcrumbs.length > MAX_BREADCRUMBS) {
+        _breadcrumbs.shift();
+      }
+    } catch (_e) {
+      // never throw from breadcrumb recorder
+    }
+  }
+
+  function getBreadcrumbs() {
+    return _breadcrumbs.slice();
+  }
+
+  function recordApiEvent(evt = {}) {
+    try {
+      const entry = {
+        ts: new Date().toISOString(),
+        method: scrubTelemetryText(evt.method || "GET", 10).toUpperCase(),
+        path: scrubTelemetryText(String(evt.path || "").split("?")[0], 160),
+        status: Number(evt.status || 0),
+        durationMs: Math.max(0, Math.round(Number(evt.durationMs || 0))),
+        ok: Boolean(evt.ok),
+        errorId: scrubTelemetryText(evt.errorId || "", 48),
+        message: scrubTelemetryText(evt.message || "", 200),
+      };
+      _apiHistory.push(entry);
+      while (_apiHistory.length > MAX_API_HISTORY) {
+        _apiHistory.shift();
+      }
+    } catch (_e) {
+      // never throw from API event recorder
+    }
+  }
+
+  function getApiHistory() {
+    return _apiHistory.slice();
+  }
+
+  function setBugReportHook(fn) {
+    bugReportHook = typeof fn === "function" ? fn : null;
+  }
+
+  function installTelemetryObservers() {
+    if (telemetryInstalled || typeof document === "undefined") return;
+    telemetryInstalled = true;
+
+    // Lightweight capture-phase click recorder (anonymized: NEVER reads input text/PIN/passwords!)
+    document.addEventListener("click", (ev) => {
+      try {
+        const target = ev?.target;
+        if (!target || typeof target.closest !== "function") return;
+        const el = target.closest("button, a, [role='button'], [role='menuitem'], [role='tab'], .role-card, .topic-chip, [data-lang-switch], [data-mode], [data-settings-tab], [data-sess-tab], [data-close]");
+        if (!el) return;
+        const tag = String(el.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        const detail = { tag };
+        if (el.id) detail.id = scrubTelemetryText(el.id, 60);
+
+        const safeData = {};
+        let dc = 0;
+        if (el.dataset) {
+          for (const [dk, dv] of Object.entries(el.dataset)) {
+            if (dc >= 4) break;
+            if (SENSITIVE_DATA_KEY_RE.test(dk)) continue;
+            const sv = scrubTelemetryText(dv, 48);
+            if (sv) {
+              safeData[dk] = sv;
+              dc += 1;
+            }
+          }
+        }
+        if (dc > 0) Object.assign(detail, safeData);
+
+        if (el.dataset?.langSwitch) {
+          recordBreadcrumb("lang_switch", { to: scrubTelemetryText(el.dataset.langSwitch, 12) });
+        } else if (el.dataset?.mode) {
+          recordBreadcrumb("mode_switch", { mode: scrubTelemetryText(el.dataset.mode, 24) });
+        } else {
+          recordBreadcrumb("click", detail);
+        }
+      } catch (_e) {
+        // never interfere with click handling
+      }
+    }, true);
+
+    // Language select change recorder
+    document.addEventListener("change", (ev) => {
+      try {
+        const t = ev?.target;
+        if (!t || !t.id) return;
+        if (t.id === "topbarLangSelect" || t.id === "setDefLanguage") {
+          recordBreadcrumb("lang_switch", { to: scrubTelemetryText(t.value, 12), via: t.id });
+        }
+      } catch (_e) {
+        // ignore
+      }
+    }, true);
+
+    // Observe modal open transitions without touching every modal caller
+    const attachModalObserver = () => {
+      if (modalObserver || !document.body || typeof MutationObserver === "undefined") return;
+      document.querySelectorAll(".overlay-backdrop").forEach((m) => {
+        openModalState.set(m, !m.classList.contains("hidden"));
+      });
+      modalObserver = new MutationObserver((mutations) => {
+        for (const mu of mutations) {
+          const el = mu.target;
+          if (!el || !el.classList || !el.classList.contains("overlay-backdrop")) continue;
+          const isOpenNow = !el.classList.contains("hidden");
+          const wasOpen = Boolean(openModalState.get(el));
+          if (isOpenNow !== wasOpen) {
+            openModalState.set(el, isOpenNow);
+            if (isOpenNow && el.id) {
+              recordBreadcrumb("modal_open", { id: scrubTelemetryText(el.id, 60) });
+            }
+          }
+        }
+      });
+      modalObserver.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    };
+
+    if (document.body) attachModalObserver();
+    else document.addEventListener("DOMContentLoaded", attachModalObserver, { once: true });
+
+    // Record i18n change events safely
+    const hookI18n = () => {
+      try {
+        const cur = window.DavidI18n?.getLang?.();
+        if (cur) lastLang = cur;
+        window.DavidI18n?.onChange?.((next) => {
+          const nl = typeof next === "string" ? next : window.DavidI18n?.getLang?.();
+          if (nl && nl !== lastLang) {
+            lastLang = nl;
+            recordBreadcrumb("lang_changed", { lang: scrubTelemetryText(nl, 12) });
+          }
+        });
+      } catch (_e) {
+        // ignore
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", hookI18n, { once: true });
+    } else {
+      hookI18n();
+    }
+  }
+
+  function notifyGlobalError(entry = null) {
     const msg = _tr(
-      "Unerwarteter Anzeigefehler – DAVID läuft weiter. Details findest du unter ⚙ Einstellungen → System → Diagnose-Paket.",
-      "Unexpected display error – DAVID keeps running. Find details under ⚙ Settings → System → Diagnostics Pack.",
-      "Erro de apresentação inesperado – o DAVID continua a funcionar. Encontre detalhes em ⚙ Definições → Sistema → Pacote de Diagnóstico.",
-      "Erro de exibição inesperado – o DAVID continua funcionando. Veja detalhes em ⚙ Configurações → Sistema → Pacote de Diagnóstico."
+      "Unerwarteter Anzeigefehler – DAVID läuft weiter.",
+      "Unexpected display error – DAVID keeps running.",
+      "Erro de apresentação inesperado – o DAVID continua a funcionar.",
+      "Erro de exibição inesperado – o DAVID continua funcionando."
     );
     if (!shouldShowToast(msg, 8000)) return;
     if (typeof toastHandler === "function") {
       try {
-        toastHandler(msg, "error");
+        const action = typeof bugReportHook === "function"
+          ? {
+              label: _tr("🐞 Melden", "🐞 Report", "🐞 Reportar", "🐞 Reportar"),
+              onClick: () => {
+                try {
+                  bugReportHook({ category: "other", autoError: entry });
+                } catch (_e) {
+                  // ignore
+                }
+              },
+            }
+          : null;
+        toastHandler(msg, "error", action);
       } catch (_e) {
         // ignore toast error
       }
@@ -357,12 +568,14 @@ window.DavidGuard = (() => {
     };
     pushClientError(entry);
     sendClientLogThrottled(entry);
-    notifyGlobalError();
+    notifyGlobalError(entry);
   }
 
-  function installGlobalHandlers(toastFn = null) {
+  function installGlobalHandlers(toastFn = null, onBugReportFn = null) {
     const fn = typeof toastFn === "function" ? toastFn : toastFn?.toast;
     if (typeof fn === "function") toastHandler = fn;
+    if (typeof onBugReportFn === "function") bugReportHook = onBugReportFn;
+    installTelemetryObservers();
     if (handlersInstalled) return;
     handlersInstalled = true;
 
@@ -414,6 +627,11 @@ window.DavidGuard = (() => {
     checkFileSize,
     bindSafeClick,
     installGlobalHandlers,
+    setBugReportHook,
+    recordBreadcrumb,
+    getBreadcrumbs,
+    recordApiEvent,
+    getApiHistory,
     getClientErrors,
     clearClientErrors,
   };

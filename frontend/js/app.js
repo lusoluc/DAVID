@@ -70,6 +70,15 @@
   }
 
   function toast(msg, kind = "", action = null) {
+    // Allow callers to pass action === false to explicitly suppress auto bug-report button
+    let effectiveAction = action === false ? null : action;
+    if (!effectiveAction && action !== false && kind === "error" && window.DavidBugReport && typeof window.DavidBugReport.open === "function") {
+      effectiveAction = {
+        label: _t("bug_report.report_action", "🐞 Melden"),
+        className: "is-bug-report",
+        onClick: () => window.DavidBugReport.open({ autoError: String(msg || "") }),
+      };
+    }
     if (!action && window.DavidGuard?.shouldShowToast && !window.DavidGuard.shouldShowToast(msg)) {
       return;
     }
@@ -80,19 +89,19 @@
     const span = document.createElement("span");
     span.textContent = msg;
     el.appendChild(span);
-    if (action && action.label && typeof action.onClick === "function") {
+    if (effectiveAction && effectiveAction.label && typeof effectiveAction.onClick === "function") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "toast-action";
-      btn.textContent = action.label;
+      btn.className = `toast-action${effectiveAction.className ? ` ${effectiveAction.className}` : ""}`;
+      btn.textContent = effectiveAction.label;
       btn.addEventListener("click", () => {
-        action.onClick();
+        effectiveAction.onClick();
         el.remove();
       });
       el.appendChild(btn);
     }
     box.appendChild(el);
-    setTimeout(() => el.remove(), action ? 7500 : 3600);
+    setTimeout(() => el.remove(), effectiveAction ? 7500 : 3600);
   }
 
   function isJobActive(job) {
@@ -1818,6 +1827,18 @@
     document.getElementById("btnKabineList")?.addEventListener("click", () => window.DavidSessionBuilder?.openHub?.("sessions"));
     document.getElementById("btnKabineLiveNow")?.addEventListener("click", () => window.DavidSessionBuilder?.quickOpenLive?.());
     document.getElementById("btnKabineTablet")?.addEventListener("click", () => window.DavidSessionBuilder?.openHub?.("tablet"));
+    document.getElementById("btnKabineMobileUpload")?.addEventListener("click", () => {
+      closeAllTopbarMenus();
+      openMobileUploadModal(state.teamId);
+    });
+    document.getElementById("btnKabineLiveTag")?.addEventListener("click", () => {
+      closeAllTopbarMenus();
+      openLiveTagModal("qr");
+    });
+    document.getElementById("btnKabineImportLiveTags")?.addEventListener("click", () => {
+      closeAllTopbarMenus();
+      openLiveTagModal("import");
+    });
     document.getElementById("btnKabineExports")?.addEventListener("click", () => window.DavidSessionBuilder?.openHub?.("exports"));
     document.getElementById("btnQuickKabineFromClips")?.addEventListener("click", () => window.DavidSessionBuilder?.openNewFromCurrentClips?.());
     document.getElementById("btnWelcomeKabine")?.addEventListener("click", () => window.DavidSessionBuilder?.openHub?.("sessions"));
@@ -1890,7 +1911,8 @@
     document.getElementById("btnWelcomeOpenSettings")?.addEventListener("click", () => openSettings("profile"));
     document.getElementById("btnHelpOpenDiagnostics")?.addEventListener("click", () => {
       window.DavidModals.closeModal("helpModal");
-      openSettings("system");
+      if (window.DavidBugReport?.open) window.DavidBugReport.open();
+      else openSettings("system");
     });
     document.getElementById("btnLearningOpenSystem")?.addEventListener("click", () => {
       window.DavidModals.closeModal("learningModal");
@@ -2315,7 +2337,11 @@
           "membershipsModal",
           "sessionHubModal",
           "settingsModal",
+          "bugReportModal",
+          "mobileUploadModal",
+          "liveTagImportModal",
         ].forEach((id) => window.DavidModals.closeModal(id));
+        stopMobileUploadPoll();
         if (window.DavidSettings?.close) window.DavidSettings.close();
         if (window.DavidSetupWizard?.close) window.DavidSetupWizard.close();
         if (window.DavidHelp?.stopGuide && !document.querySelector(".overlay-backdrop:not(.hidden)")) {
@@ -2376,8 +2402,507 @@
     }
   }
 
+  // =========================================================================
+  // MOBILE QR VIDEO UPLOAD & LIVE-HALLEN-TAGGER (.davidtags) IMPORT
+  // =========================================================================
+  let mobileUploadToken = "";
+  let mobileUploadServerUrl = "";
+  let mobileUploadNet = null;
+  let mobileUploadPollTimer = null;
+  let mobileUploadCompletedVideoId = null;
+
+  let liveTagNet = null;
+  let liveTagActiveTab = "qr";
+  let liveTagInboxItems = [];
+  let liveTagSelectedPacket = null;
+  let liveTagSelectedInboxId = null;
+  let liveTagVideosCache = [];
+  let mobLiveBound = false;
+
+  function parseClockOrSeconds(raw, fallback = 0) {
+    const s = String(raw ?? "").trim().replace(",", ".");
+    if (!s) return fallback;
+    if (s.includes(":")) {
+      const parts = s.split(":").map((x) => Number(x));
+      if (parts.some((n) => !Number.isFinite(n) || n < 0)) return fallback;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    }
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+
+  function renderLanBanner(el, net) {
+    if (!el) return;
+    const isLan = Boolean(net?.lan_enabled);
+    el.className = `sess-net-banner ${isLan ? "is-lan" : "is-local"}`;
+    if (isLan) {
+      const ips = Array.isArray(net?.lan_ips) ? net.lan_ips.join(", ") : "";
+      el.innerHTML = `<strong>🟢 ${esc(_tr("WLAN-Modus aktiv", "Wi-Fi mode active", "Modo Wi-Fi ativo", "Modo Wi-Fi ativo"))} (${esc(net.bind_host || "0.0.0.0")}:${esc(net.port || "")})</strong><span>${esc(_tr("Handy & Tablet können den QR-Code direkt scannen", "Phone & tablet can scan the QR code directly", "Telemóvel e tablet podem ler o código QR diretamente", "Celular e tablet podem ler o código QR diretamente"))}${ips ? ` (${esc(ips)})` : ""}.</span>`;
+    } else {
+      el.innerHTML = `<strong>🟡 ${esc(_tr("Nur lokal gestartet (127.0.0.1)", "Local only (127.0.0.1)", "Apenas local (127.0.0.1)", "Apenas local (127.0.0.1)"))}</strong><span>${esc(_tr("Für Handy/iPad im WLAN einfach start_lan.bat starten!", "Start DAVID with start_lan.bat for Wi-Fi phone/iPad access!", "Inicie o DAVID com start_lan.bat para acesso Wi-Fi no telemóvel/iPad!", "Inicie o DAVID com start_lan.bat para acesso Wi-Fi no celular/iPad!"))}</span>`;
+    }
+  }
+
+  function populateHostSelect(selId, wrapId, net) {
+    const sel = document.getElementById(selId);
+    const wrap = document.getElementById(wrapId);
+    if (!sel) return;
+    const ips = Array.isArray(net?.lan_ips) ? net.lan_ips : [];
+    if (ips.length > 0) {
+      sel.innerHTML = ips.map((ip) => `<option value="${esc(ip)}">${esc(ip)}</option>`).join("");
+      wrap?.classList.toggle("hidden", ips.length <= 1);
+    } else {
+      sel.innerHTML = `<option value="127.0.0.1">127.0.0.1</option>`;
+      wrap?.classList.add("hidden");
+    }
+  }
+
+  function stopMobileUploadPoll() {
+    if (mobileUploadPollTimer) {
+      clearInterval(mobileUploadPollTimer);
+      mobileUploadPollTimer = null;
+    }
+  }
+
+  function renderMobileUploadQr() {
+    const img = document.getElementById("mobileUploadQrImg");
+    const ph = document.getElementById("mobileUploadQrPlaceholder");
+    const urlInput = document.getElementById("mobileUploadUrlInput");
+    const host = document.getElementById("mobileUploadHostSelect")?.value || "";
+    const port = mobileUploadNet?.port || window.location.port || "";
+    const hostWithPort = host ? `${host}${port ? `:${port}` : ""}` : window.location.host;
+    if (!mobileUploadToken) {
+      img?.classList.add("hidden");
+      ph?.classList.remove("hidden");
+      if (urlInput) urlInput.value = "";
+      return;
+    }
+    const qs = host ? `?host=${encodeURIComponent(host)}` : "";
+    if (img) {
+      img.src = `/api/mobile-upload/${encodeURIComponent(mobileUploadToken)}/qr.svg${qs}`;
+      img.classList.remove("hidden");
+    }
+    ph?.classList.add("hidden");
+    if (urlInput) {
+      urlInput.value = mobileUploadServerUrl || `${window.location.protocol || "http:"}//${hostWithPort}/mobile-upload/${encodeURIComponent(mobileUploadToken)}`;
+    }
+  }
+
+  async function createNewMobileUploadSession(teamId = null) {
+    stopMobileUploadPoll();
+    mobileUploadCompletedVideoId = null;
+    mobileUploadServerUrl = "";
+    const statusBox = document.getElementById("mobileUploadStatusBox");
+    const statusTxt = document.getElementById("mobileUploadStatusText");
+    const fill = document.getElementById("mobileUploadProgressFill");
+    const openVidBtn = document.getElementById("btnMobileUploadOpenVideo");
+    if (statusBox) statusBox.className = "mobile-upload-status-box";
+    if (statusTxt) statusTxt.textContent = _t("mobile_upload.waiting", "⏳ Warte auf Verbindung vom Handy…");
+    if (fill) fill.style.width = "0%";
+    openVidBtn?.classList.add("hidden");
+
+    try {
+      const hostHint = document.getElementById("mobileUploadHostSelect")?.value || "";
+      const res = await window.DavidAPI.createMobileUploadSession({
+        team_id: teamId || state.teamId || null,
+        host_hint: hostHint || null,
+      });
+      mobileUploadToken = res?.token || "";
+      mobileUploadServerUrl = res?.upload_url || "";
+      renderMobileUploadQr();
+      if (mobileUploadToken) {
+        mobileUploadPollTimer = setInterval(pollMobileUploadStatus, 1200);
+      }
+    } catch (err) {
+      if (statusBox) statusBox.className = "mobile-upload-status-box is-error";
+      if (statusTxt) statusTxt.textContent = `⚠ ${err.message || _t("mobile_upload.qr_start_failed", "QR-Session konnte nicht gestartet werden.")}`;
+    }
+  }
+
+  async function pollMobileUploadStatus() {
+    const modal = document.getElementById("mobileUploadModal");
+    if (!modal || modal.classList.contains("hidden") || !mobileUploadToken) {
+      stopMobileUploadPoll();
+      return;
+    }
+    try {
+      const st = await window.DavidAPI.getMobileUploadStatus(mobileUploadToken);
+      const statusBox = document.getElementById("mobileUploadStatusBox");
+      const statusTxt = document.getElementById("mobileUploadStatusText");
+      const fill = document.getElementById("mobileUploadProgressFill");
+      const openVidBtn = document.getElementById("btnMobileUploadOpenVideo");
+      const status = String(st?.status || "waiting").toLowerCase();
+
+      if (status === "uploading") {
+        const total = Number(st?.content_length || st?.total_bytes || 0);
+        const loaded = Number(st?.progress_bytes || 0);
+        const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 50;
+        if (fill) fill.style.width = `${pct}%`;
+        const mb = (loaded / 1048576).toFixed(1);
+        const totalMb = total > 0 ? ` / ${(total / 1048576).toFixed(1)} MB` : " MB";
+        if (statusTxt) statusTxt.textContent = `${_t("mobile_upload.uploading", "⬆ Upload läuft…")} ${mb}${totalMb}`;
+      } else if (status === "completed" || status === "done") {
+        stopMobileUploadPoll();
+        mobileUploadCompletedVideoId = Number(st?.video_id || 0) || null;
+        if (statusBox) statusBox.className = "mobile-upload-status-box is-done";
+        if (fill) fill.style.width = "100%";
+        if (statusTxt) statusTxt.textContent = _t("mobile_upload.completed", "✅ Video sicher am PC angekommen!");
+        if (mobileUploadCompletedVideoId) openVidBtn?.classList.remove("hidden");
+        await window.DavidWelcome?.refreshData?.();
+        toast(_t("mobile_upload.completed", "✅ Video sicher am PC angekommen!"), "success");
+      } else if (status === "error" || status === "failed" || status === "expired") {
+        stopMobileUploadPoll();
+        if (statusBox) statusBox.className = "mobile-upload-status-box is-error";
+        if (statusTxt) statusTxt.textContent = `⚠ ${st?.error || _t("mobile_upload.failed", "Upload fehlgeschlagen.")}`;
+      }
+    } catch (_e) {
+      // keep polling quietly through transient network hiccups
+    }
+  }
+
+  async function openMobileUploadModal(teamId = null) {
+    bindMobileAndLiveTagEvents();
+    window.DavidModals.openModal("mobileUploadModal");
+    try {
+      mobileUploadNet = await window.DavidAPI.getNetworkInfo().catch(() => null);
+    } catch (_e) {
+      mobileUploadNet = null;
+    }
+    renderLanBanner(document.getElementById("mobileUploadNetBanner"), mobileUploadNet);
+    populateHostSelect("mobileUploadHostSelect", "mobileUploadHostWrap", mobileUploadNet);
+    await createNewMobileUploadSession(teamId || state.teamId);
+  }
+
+  function renderLiveTagQr() {
+    const img = document.getElementById("liveTagQrImg");
+    const ph = document.getElementById("liveTagQrPlaceholder");
+    const urlInput = document.getElementById("liveTagUrlInput");
+    const host = document.getElementById("liveTagHostSelect")?.value || "";
+    const port = liveTagNet?.port || window.location.port || "";
+    const hostWithPort = host ? `${host}${port ? `:${port}` : ""}` : window.location.host;
+    const targetUrl = `${window.location.protocol || "http:"}//${hostWithPort}/live-tag`;
+    if (urlInput) urlInput.value = targetUrl;
+    if (img) {
+      img.removeAttribute("src");
+      img.classList.add("hidden");
+    }
+    if (ph) {
+      ph.innerHTML = `<div style="text-align:center;color:#0f172a;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center"><div style="font-size:40px;line-height:1">⏱</div><div style="font-weight:800;font-size:13px">${esc(_t("live_tag_import.qr_app_title", "Live-Hallen-Tagger"))}</div><div class="mono" style="font-size:11px;word-break:break-all;color:#1d4ed8">${esc(targetUrl)}</div></div>`;
+      ph.classList.remove("hidden");
+    }
+  }
+
+  function switchLiveTagTab(tab) {
+    liveTagActiveTab = tab === "import" ? "import" : "qr";
+    document.querySelectorAll("#liveTagImportModal [data-lt-tab]").forEach((btn) => {
+      const active = btn.dataset.ltTab === liveTagActiveTab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.getElementById("liveTagPaneQr")?.classList.toggle("hidden", liveTagActiveTab !== "qr");
+    document.getElementById("liveTagPaneImport")?.classList.toggle("hidden", liveTagActiveTab !== "import");
+    if (liveTagActiveTab === "import") {
+      loadLiveTagImportSources();
+    } else {
+      renderLiveTagQr();
+    }
+  }
+
+  function countGkShotsInPacket(pkt) {
+    const events = Array.isArray(pkt?.events) ? pkt.events : [];
+    return events.filter((e) => e && (e.shot_zone || e.shot_origin || e.shot_outcome)).length;
+  }
+
+  function renderLiveTagPreview() {
+    const box = document.getElementById("liveTagPreviewBox");
+    const content = document.getElementById("liveTagPreviewContent");
+    if (!box || !content) return;
+    if (!liveTagSelectedPacket) {
+      box.classList.add("hidden");
+      content.innerHTML = "";
+      return;
+    }
+    const events = Array.isArray(liveTagSelectedPacket.events) ? liveTagSelectedPacket.events : [];
+    const gkCount = countGkShotsInPacket(liveTagSelectedPacket);
+    const title = liveTagSelectedPacket.opponent_name
+      ? `vs. ${liveTagSelectedPacket.opponent_name}`
+      : (liveTagSelectedPacket.team_name || "Live-Tags");
+    const sample = events.slice(0, 5).map((e) => {
+      const sec = Math.max(0, Math.round(Number(e.t || 0)));
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      const num = e.player_number ? ` #${e.player_number}` : "";
+      const zone = e.shot_zone ? ` [${e.shot_zone}]` : "";
+      return `<span class="chip">${mm}:${ss} ${esc(e.tag || "tag")}${esc(num)}${esc(zone)}</span>`;
+    }).join(" ");
+
+    content.innerHTML = `
+      <div class="row-wrap" style="justify-content:space-between;gap:8px">
+        <strong>✅ ${esc(title)}${liveTagSelectedPacket.match_date ? ` · ${esc(liveTagSelectedPacket.match_date)}` : ""}</strong>
+        <div class="row" style="gap:6px">
+          <span class="badge blue">${events.length} ${esc(_t("live_tag_import.events_label", "Ereignisse"))}</span>
+          <span class="badge green">${gkCount} ${esc(_t("live_tag_import.gk_shots_label", "TW-Würfe (3×3)"))}</span>
+        </div>
+      </div>
+      ${sample ? `<div class="row-wrap" style="gap:5px;margin-top:6px">${sample}${events.length > 5 ? `<span class="small muted">+${events.length - 5}</span>` : ""}</div>` : ""}
+    `;
+    box.classList.remove("hidden");
+  }
+
+  function renderLiveTagInbox() {
+    const listEl = document.getElementById("liveTagInboxList");
+    if (!listEl) return;
+    if (!Array.isArray(liveTagInboxItems) || liveTagInboxItems.length === 0) {
+      listEl.innerHTML = `<div class="small muted">${esc(_t("live_tag_import.inbox_empty", "Noch keine Live-Tags im WLAN-Posteingang."))}</div>`;
+      return;
+    }
+    listEl.innerHTML = liveTagInboxItems.map((it) => {
+      const id = String(it.id || it.inbox_id || "");
+      const pkt = it.packet || it;
+      const evCount = Array.isArray(pkt.events) ? pkt.events.length : Number(it.event_count || 0);
+      const gkCount = Array.isArray(pkt.events) ? countGkShotsInPacket(pkt) : Number(it.gk_shot_count || 0);
+      const label = it.opponent_name || pkt.opponent_name || it.team_name || pkt.team_name || id;
+      const active = liveTagSelectedInboxId && liveTagSelectedInboxId === id;
+      return `
+        <div class="live-tag-inbox-item ${active ? "active" : ""}" data-lt-inbox-id="${esc(id)}">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(label)}</div>
+            <div class="small muted">${esc(_t("live_tag_import.inbox_summary", "{events} Tags · {gk} TW-3×3").replace("{events}", String(evCount)).replace("{gk}", String(gkCount)))}${it.match_date ? ` · ${esc(it.match_date)}` : ""}</div>
+          </div>
+          <button type="button" class="danger sm" data-lt-del-id="${esc(id)}" title="${esc(_t("common.delete", "Löschen"))}">🗑</button>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll("[data-lt-inbox-id]").forEach((row) => {
+      row.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-lt-del-id]")) return;
+        const id = row.dataset.ltInboxId;
+        const found = liveTagInboxItems.find((x) => String(x.id || x.inbox_id || "") === id);
+        if (!found) return;
+        liveTagSelectedInboxId = id;
+        liveTagSelectedPacket = found.packet || found;
+        renderLiveTagInbox();
+        renderLiveTagPreview();
+      });
+    });
+
+    listEl.querySelectorAll("[data-lt-del-id]").forEach((btn) => {
+      btn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        const id = btn.dataset.ltDelId;
+        if (!id || !window.confirm(_t("live_tag_import.delete_confirm", "Diesen Eintrag aus dem Posteingang löschen?"))) return;
+        try {
+          await window.DavidAPI.deleteLiveTagInbox(id);
+          if (liveTagSelectedInboxId === id) {
+            liveTagSelectedInboxId = null;
+            liveTagSelectedPacket = null;
+            renderLiveTagPreview();
+          }
+          await loadLiveTagImportSources();
+        } catch (err) {
+          toast(err.message || _t("live_tag_import.delete_failed", "Löschen fehlgeschlagen."), "error");
+        }
+      });
+    });
+  }
+
+  async function loadLiveTagImportSources() {
+    const vidSel = document.getElementById("liveTagVideoSelect");
+    const [vList, inbox] = await Promise.all([
+      window.DavidAPI.listVideos().catch(() => []),
+      window.DavidAPI.listLiveTagInbox().catch(() => []),
+    ]);
+    liveTagVideosCache = Array.isArray(vList) ? vList : [];
+    liveTagInboxItems = Array.isArray(inbox) ? inbox : (Array.isArray(inbox?.items) ? inbox.items : []);
+
+    if (vidSel) {
+      if (liveTagVideosCache.length === 0) {
+        vidSel.innerHTML = `<option value="">${esc(_t("live_tag_import.no_video", "— Kein Video vorhanden —"))}</option>`;
+      } else {
+        const curId = state.video?.id;
+        vidSel.innerHTML = liveTagVideosCache.map((v) => {
+          const opp = v.opponent ? ` (vs. ${v.opponent})` : "";
+          return `<option value="${v.id}" ${Number(v.id) === Number(curId) ? "selected" : ""}>${esc(v.title)}${esc(opp)}</option>`;
+        }).join("");
+      }
+    }
+
+    const k1El = document.getElementById("liveTagKickoff1Input");
+    if (k1El && state.video && Number(state.video.kickoff_h1 || 0) > 0 && k1El.value === "0") {
+      k1El.value = String(Math.round(Number(state.video.kickoff_h1)));
+    }
+    renderLiveTagInbox();
+    renderLiveTagPreview();
+  }
+
+  async function openLiveTagModal(tab = "qr") {
+    bindMobileAndLiveTagEvents();
+    window.DavidModals.openModal("liveTagImportModal");
+    liveTagNet = await window.DavidAPI.getNetworkInfo().catch(() => null);
+    renderLanBanner(document.getElementById("liveTagNetBanner"), liveTagNet);
+    populateHostSelect("liveTagHostSelect", "liveTagHostWrap", liveTagNet);
+    switchLiveTagTab(tab);
+  }
+
+  function bindMobileAndLiveTagEvents() {
+    if (mobLiveBound) return;
+    mobLiveBound = true;
+
+    // Stop polling when mobileUploadModal closes via close button or backdrop
+    document.querySelectorAll("[data-close='mobileUploadModal']").forEach((btn) => {
+      btn.addEventListener("click", stopMobileUploadPoll);
+    });
+    document.getElementById("mobileUploadHostSelect")?.addEventListener("change", () => {
+      createNewMobileUploadSession(state.teamId);
+    });
+    document.getElementById("btnMobileUploadNewQr")?.addEventListener("click", () => {
+      createNewMobileUploadSession(state.teamId);
+    });
+    document.getElementById("btnMobileUploadCopyUrl")?.addEventListener("click", async () => {
+      const val = document.getElementById("mobileUploadUrlInput")?.value || "";
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        toast(_t("mobile_upload.link_copied", "Link kopiert!"), "success");
+      } catch (_e) {
+        document.getElementById("mobileUploadUrlInput")?.select();
+        document.execCommand?.("copy");
+        toast(_t("mobile_upload.link_copied", "Link kopiert!"), "success");
+      }
+    });
+    document.getElementById("btnMobileUploadOpenUrl")?.addEventListener("click", () => {
+      const val = document.getElementById("mobileUploadUrlInput")?.value || "";
+      if (val) window.open(val, "_blank", "noopener");
+    });
+    document.getElementById("btnMobileUploadOpenVideo")?.addEventListener("click", async () => {
+      if (!mobileUploadCompletedVideoId) return;
+      stopMobileUploadPoll();
+      window.DavidModals.closeModal("mobileUploadModal");
+      await enterWorkspace({
+        mode: state.mode,
+        topic: state.topic,
+        teamId: state.teamId,
+        focusPlayerId: state.focusPlayerId,
+        videoId: mobileUploadCompletedVideoId,
+      });
+      window.DavidWelcome?.hide?.();
+    });
+
+    // Live-Tag Modal events
+    document.querySelectorAll("#liveTagImportModal [data-lt-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchLiveTagTab(btn.dataset.ltTab));
+    });
+    document.getElementById("liveTagHostSelect")?.addEventListener("change", renderLiveTagQr);
+    document.getElementById("btnLiveTagCopyUrl")?.addEventListener("click", async () => {
+      const val = document.getElementById("liveTagUrlInput")?.value || "";
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        toast(_t("mobile_upload.link_copied", "Link kopiert!"), "success");
+      } catch (_e) {
+        document.getElementById("liveTagUrlInput")?.select();
+        document.execCommand?.("copy");
+        toast(_t("mobile_upload.link_copied", "Link kopiert!"), "success");
+      }
+    });
+    document.getElementById("btnLiveTagOpenUrl")?.addEventListener("click", () => {
+      const val = document.getElementById("liveTagUrlInput")?.value || "";
+      if (val) window.open(val, "_blank", "noopener");
+    });
+    document.getElementById("btnLiveTagRefreshInbox")?.addEventListener("click", loadLiveTagImportSources);
+    const ltFileInput = document.getElementById("liveTagFileInput");
+    document.getElementById("btnLiveTagPickFile")?.addEventListener("click", () => ltFileInput?.click());
+    ltFileInput?.addEventListener("change", async (ev) => {
+      const file = ev.target?.files?.[0];
+      ev.target.value = "";
+      if (!file) return;
+      const sizeCheck = window.DavidGuard?.checkFileSize
+        ? window.DavidGuard.checkFileSize(file, 2, ".davidtags")
+        : { ok: file.size <= 2 * 1024 * 1024, error: _t("live_tag_import.file_too_large", "Datei ist größer als 2 MB.") };
+      if (!sizeCheck.ok) {
+        toast(sizeCheck.error, "error");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.events)) {
+          throw new Error(_t("live_tag_import.invalid_file", "Ungültige .davidtags-Datei (keine events-Liste gefunden)."));
+        }
+        liveTagSelectedInboxId = null;
+        liveTagSelectedPacket = parsed;
+        renderLiveTagInbox();
+        renderLiveTagPreview();
+      } catch (err) {
+        toast(err.message || _t("live_tag_import.invalid_file", "Datei konnte nicht gelesen werden."), "error");
+      }
+    });
+
+    document.getElementById("btnLiveTagUseCurrentK1")?.addEventListener("click", () => {
+      const t = window.DavidPlayer?.getCurrentTime?.() || 0;
+      const el = document.getElementById("liveTagKickoff1Input");
+      if (el) el.value = String(Math.round(t));
+    });
+    document.getElementById("btnLiveTagUseCurrentK2")?.addEventListener("click", () => {
+      const t = window.DavidPlayer?.getCurrentTime?.() || 0;
+      const el = document.getElementById("liveTagKickoff2Input");
+      if (el) el.value = String(Math.round(t));
+    });
+
+    document.getElementById("btnLiveTagDoImport")?.addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      const targetVideoId = Number(document.getElementById("liveTagVideoSelect")?.value || state.video?.id || 0);
+      if (!targetVideoId) {
+        toast(_t("live_tag_import.no_video", "Bitte zuerst ein Ziel-Video auswählen."), "error");
+        return;
+      }
+      if (!liveTagSelectedPacket) {
+        toast(_t("live_tag_import.select_source_first", "Bitte zuerst Live-Tags aus dem Posteingang oder einer Datei wählen."), "error");
+        return;
+      }
+      const k1 = parseClockOrSeconds(document.getElementById("liveTagKickoff1Input")?.value, 0);
+      const k2Raw = String(document.getElementById("liveTagKickoff2Input")?.value || "").trim();
+      const k2 = k2Raw ? parseClockOrSeconds(k2Raw, null) : null;
+      const preRoll = Number(document.getElementById("liveTagPreRollInput")?.value ?? 5);
+      const postRoll = Number(document.getElementById("liveTagPostRollInput")?.value ?? 4);
+
+      btn.disabled = true;
+      try {
+        const res = await window.DavidAPI.importLiveTagsToVideo(targetVideoId, {
+          packet: liveTagSelectedPacket,
+          video_kickoff_1: k1,
+          video_kickoff_2: k2,
+          pre_roll: preRoll,
+          post_roll: postRoll,
+          inbox_id: liveTagSelectedInboxId || undefined,
+        });
+        const imported = Number(res?.imported_count ?? res?.clips_created?.length ?? 0);
+        toast(_t("live_tag_import.import_success", "✅ {count} Szenen ins Video importiert!").replace("{count}", String(imported)), "success");
+        window.DavidModals.closeModal("liveTagImportModal");
+        if (state.video && Number(state.video.id) === targetVideoId) {
+          await refreshVideoData();
+        } else {
+          await enterWorkspace({
+            mode: state.mode,
+            topic: state.topic,
+            teamId: state.teamId,
+            focusPlayerId: state.focusPlayerId,
+            videoId: targetVideoId,
+          });
+          window.DavidWelcome?.hide?.();
+        }
+      } catch (err) {
+        toast(err.message || _t("live_tag_import.import_failed", "Live-Tag-Import fehlgeschlagen."), "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
   async function boot() {
-    window.DavidGuard?.installGlobalHandlers?.(toast);
+    window.DavidGuard?.installGlobalHandlers?.(toast, (info) => window.DavidBugReport?.open?.(info));
+    window.DavidBugReport?.init?.({ getState: () => state, toast });
 
     window.DavidPlayer.init({
       onTimeUpdate: (t) => window.DavidTimeline.updatePlayhead(t),
@@ -2475,6 +3000,7 @@
       onOpenTeamManager: (tid) => window.DavidModals.openTeamManager(tid),
       onOpenArchive: () => window.DavidArchive?.open(),
       onOpenSettings: (tab) => openSettings(tab),
+      onOpenMobileUpload: (tid) => openMobileUploadModal(tid),
     });
     window.DavidHelp?.init({
       toast,
@@ -2535,6 +3061,18 @@
             return { ok: true };
           case "open_session_exports":
             window.DavidSessionBuilder?.openHub?.("exports");
+            return { ok: true };
+          case "open_mobile_upload":
+            await openMobileUploadModal(state.teamId);
+            return { ok: true };
+          case "open_live_tag_modal":
+            await openLiveTagModal("qr");
+            return { ok: true };
+          case "open_live_tag_import":
+            await openLiveTagModal("import");
+            return { ok: true };
+          case "open_bug_report":
+            window.DavidBugReport?.open?.();
             return { ok: true };
           case "open_teams":
             window.DavidModals.openTeamManager(state.teamId, "players");
@@ -2851,6 +3389,16 @@
       try { window.DavidSeason?.refreshLang?.(); } catch (_e) {}
       try { window.DavidInstagram?.renderPreview?.(); } catch (_e) {}
       try { window.DavidHelp?.refreshLang?.(); } catch (_e) {}
+      try { window.DavidBugReport?.refreshLang?.(); } catch (_e) {}
+      try {
+        if (!document.getElementById("mobileUploadModal")?.classList.contains("hidden")) {
+          renderLanBanner(document.getElementById("mobileUploadNetBanner"), mobileUploadNet);
+        }
+        if (!document.getElementById("liveTagImportModal")?.classList.contains("hidden")) {
+          renderLanBanner(document.getElementById("liveTagNetBanner"), liveTagNet);
+          renderLiveTagPreview();
+        }
+      } catch (_e) {}
     });
 
     startBgJobsPolling();

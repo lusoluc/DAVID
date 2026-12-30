@@ -1,7 +1,7 @@
 # DAVID 1.0 – Manual for Coaches, Goalkeeper Coaches, Parents & Volunteers
 
 > **Version:** DAVID 1.0 · **100% local & free for amateur handball** · **Print & PDF ready**  
-> **Tip:** In your browser (`HANDBUCH_en.html`), you get a clickable table of contents on the left, live instant search (`Ctrl+K`), a Dark/Light reading toggle, Lightbox zoom for all 12 screenshots, a 4-language switcher, and a **Print / Save as PDF** button.
+> **Tip:** In your browser (`HANDBUCH_en.html`), you get a clickable table of contents on the left, live instant search (`Ctrl+K`), a Dark/Light reading toggle, Lightbox zoom for all 15 screenshots, a 4-language switcher, and a **Print / Save as PDF** button.
 
 ---
 
@@ -19,12 +19,13 @@
   - [1.5 Sharing a Team Starter Pack (.davidteam) & Smart-Merge Import](#15-sharing-a-team-starter-pack-davidteam-smart-merge-import)
 - [Chapter 2: Uploading, Organizing & Automatically Analyzing Videos](#chapter-2-uploading-organizing-automatically-analyzing-videos)
   - [2.1 Adding a Video on the Welcome Screen](#21-adding-a-video-on-the-welcome-screen)
-  - [2.2 Video Labels, Match Date, Opponent & the Video Archive (📦 Archive)](#22-video-labels-match-date-opponent-the-video-archive-archive)
-  - [2.3 Amateur Video Quality Traffic Light & 4-Point Court Calibration](#23-amateur-video-quality-traffic-light-4-point-court-calibration)
-  - [2.4 Main Editor Overview](#24-main-editor-overview)
-  - [2.5 Automatic 2-Phase Analysis](#25-automatic-2-phase-analysis)
-  - [2.6 Turbo Assignment with 6-Frame Motion GIF & Red Target Box](#26-turbo-assignment-with-6-frame-motion-gif-red-target-box)
-- [Chapter 3: Coach Features & Step-by-Step Use Cases (UC-C1 to UC-C8)](#chapter-3-coach-features-step-by-step-use-cases-uc-c1-to-uc-c8)
+  - [2.2 Wireless Phone Video Upload via QR Code (📲 Receive Video from Phone (QR))](#22-wireless-phone-video-upload-via-qr-code-receive-video-from-phone-qr)
+  - [2.3 Video Labels, Match Date, Opponent & the Video Archive (📦 Archive)](#23-video-labels-match-date-opponent-the-video-archive-archive)
+  - [2.4 Amateur Video Quality Traffic Light & 4-Point Court Calibration](#24-amateur-video-quality-traffic-light-4-point-court-calibration)
+  - [2.5 Main Editor Overview](#25-main-editor-overview)
+  - [2.6 Automatic 2-Phase Analysis](#26-automatic-2-phase-analysis)
+  - [2.7 Turbo Assignment with 6-Frame Motion GIF & Red Target Box](#27-turbo-assignment-with-6-frame-motion-gif-red-target-box)
+- [Chapter 3: Coach Features & Step-by-Step Use Cases (UC-C1 to UC-C10)](#chapter-3-coach-features-step-by-step-use-cases-uc-c1-to-uc-c10)
   - [Compact Overview of All Coach Tools](#compact-overview-of-all-coach-tools)
   - [UC-C1: Create & Edit Plays & Opponent Playbook (✎) and Detect Setup/Trigger Patterns Without AI](#uc-c1-create-edit-plays-opponent-playbook-and-detect-setuptrigger-patterns-without-ai)
   - [UC-C2: Review an Entire Match in 10 Minutes & Tag Key Moments](#uc-c2-review-an-entire-match-in-10-minutes-tag-key-moments)
@@ -34,14 +35,17 @@
   - [UC-C6: Manage Matchday Lineups, Changing Jersey Numbers & Guest Players Cleanly](#uc-c6-manage-matchday-lineups-changing-jersey-numbers-guest-players-cleanly)
   - [UC-C7: Prepare Opponent Scouting (Opponent Plays, Shooters & Weaknesses)](#uc-c7-prepare-opponent-scouting-opponent-plays-shooters-weaknesses)
   - [UC-C8: Share Your Team Setup & Roster with a New Assistant Coach in 10 Seconds (.davidteam)](#uc-c8-share-your-team-setup-roster-with-a-new-assistant-coach-in-10-seconds-davidteam)
+  - [UC-C9: Live Arena Tagger (/live-tag) – Tag 100% Offline Courtside & Sync to Match Video in 1 Click](#uc-c9-live-arena-tagger-live-tag-tag-100-offline-courtside-sync-to-match-video-in-1-click)
+  - [UC-C10: WhatsApp Feedback Clip (< 12 MB), Smartphone Portrait Swipe & Free Offline PWA (pwa-static/)](#uc-c10-whatsapp-feedback-clip-12-mb-smartphone-portrait-swipe-free-offline-pwa-pwa-static)
 - [Chapter 3B: Parents & Individual Players (2 Compact Step-by-Step Use Cases)](#chapter-3b-parents-individual-players-2-compact-step-by-step-use-cases)
   - [UC-P1: Cut All Clips of Your Child, Highlight with Spotlight & Save as a Keepsake Video](#uc-p1-cut-all-clips-of-your-child-highlight-with-spotlight-save-as-a-keepsake-video)
   - [UC-P2: Track One Player Across Multiple Teams (e.g. Club + Regional/Select Squad)](#uc-p2-track-one-player-across-multiple-teams-eg-club-regionalselect-squad)
-- [Chapter 4: Goalkeeper Coach Features & Step-by-Step Use Cases (UC-GK1 to UC-GK4)](#chapter-4-goalkeeper-coach-features-step-by-step-use-cases-uc-gk1-to-uc-gk4)
+- [Chapter 4: Goalkeeper Coach Features & Step-by-Step Use Cases (UC-GK1 to UC-GK5)](#chapter-4-goalkeeper-coach-features-step-by-step-use-cases-uc-gk1-to-uc-gk5)
   - [UC-GK1: Log Goalkeeper Actions at Top Speed (3×3 Goal Zone + Shooting Position + Outcome in 3 Clicks)](#uc-gk1-log-goalkeeper-actions-at-top-speed-3x3-goal-zone-shooting-position-outcome-in-3-clicks)
   - [UC-GK2: Analyze Goalkeeper Efficiency Heatmap by Goal Zone & Shooting Position (Target Weaknesses in Training)](#uc-gk2-analyze-goalkeeper-efficiency-heatmap-by-goal-zone-shooting-position-target-weaknesses-in-training)
   - [UC-GK3: Pre-Match Opponent Shooter Scouting (Clip Favorite Target Corners & Send to iPad as a Locker-Room Session)](#uc-gk3-pre-match-opponent-shooter-scouting-clip-favorite-target-corners-send-to-ipad-as-a-locker-room-session)
   - [UC-GK4: Technique Feedback in Goalkeeper Training (0.25× Slow Motion, Frame Stepping & Finger Tactical Pen)](#uc-gk4-technique-feedback-in-goalkeeper-training-025x-slow-motion-frame-stepping-finger-tactical-pen)
+  - [UC-GK5: Live 3×3 Halftime Goalkeeper Scouting on Phone/Tablet (/live-tag → 🧤 Goalkeeper Live)](#uc-gk5-live-3x3-halftime-goalkeeper-scouting-on-phonetablet-live-tag-goalkeeper-live)
 - [Chapter 5: Instagram & Club Promo Features & Step-by-Step Use Cases (UC-IG1 to UC-IG4)](#chapter-5-instagram-club-promo-features-step-by-step-use-cases-uc-ig1-to-uc-ig4)
   - [UC-IG1: Set Up a Reusable Club Layout Template Once (Colors, Aspect Ratio, Title Style)](#uc-ig1-set-up-a-reusable-club-layout-template-once-colors-aspect-ratio-title-style)
   - [UC-IG2: Create a "Matchday Top Plays" 9:16 Instagram Reel (Center Landscape Footage Perfectly with Focus Crop!)](#uc-ig2-create-a-matchday-top-plays-916-instagram-reel-center-landscape-footage-perfectly-with-focus-crop)
@@ -71,6 +75,8 @@
   - [14. Double-Click or Stuck Key — "Nothing Happens"](#14-double-click-or-stuck-key-nothing-happens)
   - [15. Red Error Message (ERR-XXXXXX) or Suspected Corrupted File](#15-red-error-message-err-xxxxxx-or-suspected-corrupted-file)
   - [16. Found a Bug or Need Personal Support](#16-found-a-bug-or-need-personal-support)
+  - [17. Wireless QR Phone Video Upload Won't Connect or Stops (HTTP 507 Disk Full)](#17-wireless-qr-phone-video-upload-wont-connect-or-stops-http-507-disk-full)
+  - [18. Live-Tag Timestamps (.davidtags) Are Offset from the Match Video](#18-live-tag-timestamps-davidtags-are-offset-from-the-match-video)
 - [Closing Notes, Contact & Printing Guide](#closing-notes-contact-printing-guide)
 ---
 
@@ -208,7 +214,7 @@ You can open the gear icon **`⚙`** anytime in the top-right corner of the top 
 | **⚡ AI & Performance** | How fast and thoroughly DAVID analyzes footage, plus your default camera angle. | **🔄 Re-check PC & Auto-Optimize**, default analysis mode, CPU profile (`🌿 Gentle` / `⚖ Balanced` / `🚀 Fast`), YOLO resolution (`384`/`480`/`640 px`), frame sampling rate (`1.0–8.0 FPS`), status & installation of **🤖 AI Tier B**. |
 | **💾 Storage & Archive** | Where archived videos live, how videos are imported & compressed, and how much space DAVID uses. | **📂 Choose** & **🔍 Relink Offline Videos**, default import mode, compression preset (`1080p CRF 24`, `720p CRF 26`, `720p CRF 28`), **🧹 Clear Selected Cache** (deletes temporary files only — original videos & clips stay untouched!). |
 | **📱 Locker Room & Export** | Defaults for tablet team talks, Wi-Fi sharing, and MP4/ZIP video exports. | Default export format (`.davidpack` / `Single MP4s (ZIP)` / `Merged MP4`), tablet render profile (`720p` / `540p`), default PIN, auto-archive copy, **Enable Wi-Fi sharing on startup**, default resolution (`720p`/`1080p`) & checkboxes for *Info bar*, *Drawings*, *Freeze-frames*, and *Focus Crop*. |
-| **🛠 System & Maintenance** | Self-healing diagnostics, backups, and support tools if anything goes wrong. | **🩺 System Doctor** (**🔄 Check** & **🔧 Auto-Repair**), **💾 Auto-Backups (last 7 days)** (**➕ Back Up Now**, **⬇ Download**, **♻ Restore**), **🐞 Create Diagnostics Package (.zip)**, **📜 Live Log Viewer**, **🪄 Restart 60-Sec Setup Wizard**, **🗑 Reset Learned Data**, **ℹ Legal Notice & License**. |
+| **🛠 System & Maintenance** | Self-healing diagnostics, backups, and support tools if anything goes wrong. | **🩺 System Doctor** (**🔄 Check** & **🔧 Auto-Repair**), **💾 Auto-Backups (last 7 days)** (**➕ Back Up Now**, **⬇ Download**, **♻ Restore**), **🐞 Report a Problem (1-Click AI Debug)** & **🐞 Create Diagnostics Package (.zip)**, **📜 Live Log Viewer**, **🪄 Restart 60-Sec Setup Wizard**, **🗑 Reset Learned Data**, **ℹ Legal Notice & License**. |
 
 > ⚠️ **Important:** Using **🧹 Clear Selected Cache** (under **💾 Storage & Archive**) **never** deletes your original videos, clips, tactical drawings, or season stats — it only clears cached 720p tablet clips, preview GIFs, or old exports. And before **♻ Restore** restores a backup, DAVID automatically creates a safety backup of your current state first.
 
@@ -243,10 +249,28 @@ Click the large blue **📂 Add Video** button on the right. It immediately laun
 
 - **⚡ Open directly from PC (Recommended):** Simply select the video file (e.g., MP4 or MOV) on your PC or external hard drive. The file is **not** copied — it opens in one second and uses zero extra disk space.
 - **📥 Upload Copy into DAVID:** Right underneath the main button you will find quick links for **Upload Copy** (and **Paste Path**). Use *Upload Copy* if the footage is on an SD card or USB stick that you plan to unplug later.
+- **📲 Receive from Phone via QR Code:** Filmed the match on your iPhone or Android smartphone? Click **📲 Receive Video from Phone (QR)** directly — zero USB cables, zero iTunes hassle, and zero cloud uploads (see step-by-step instructions in Section 2.2 right below!).
 
 ---
 
-### 2.2 Video Labels, Match Date, Opponent & the Video Archive (`📦 Archive`)
+### 2.2 Wireless Phone Video Upload via QR Code (`📲 Receive Video from Phone (QR)`)
+
+A Sunday evening classic after an away match: the entire 60-minute game sits as a 3 GB video on your iPhone or Android phone — yet the right USB cable is missing, iTunes refuses to cooperate, or uploading to a cloud drive takes forever. With **Wireless Phone Video Upload via QR Code**, your match footage flies **100% locally over your own Wi-Fi** straight into DAVID 1.0!
+
+![Wireless Phone Video Upload via QR Code](images/14_mobile_qr_upload.png)
+
+**Send any phone video to your PC in 4 effortless steps:**
+
+1. **Start DAVID in Wi-Fi mode:** Launch DAVID via **`start_lan.bat`** (or turn on Wi-Fi auto-start permanently under **⚙ Settings → 📱 Locker Room & Export**). Your PC and smartphone must share the same Wi-Fi network (or mobile hotspot).
+2. **Display the QR code on PC:** Click **📲 Receive Video from Phone (QR)** on the Welcome Screen — or open **📱 Locker Room → 📲 Video from Phone (QR)** in the editor top bar. DAVID immediately generates a one-time session QR code and local Wi-Fi link.
+3. **Scan & pick your recording:** Open the standard camera app on your **iPhone** or **Android** phone, point it at the QR code, and tap the link. On the mobile upload page, tap **🎬 Choose video from gallery**, pick your match recording (MP4/MOV), and tap **⬆ Send to DAVID PC now**.
+4. **Live progress & instant analysis:** Both your phone and the PC dialog show real-time progress, transferred megabytes, and transfer speed (MB/s) while keeping your phone screen awake automatically. As soon as **✅ Video safely arrived on PC!** appears, click **▶ Open video now** on your PC and start clipping immediately!
+
+> 💡 **Pro Tip:** Transfer happens directly across your local Wi-Fi — **zero cellular data** is used, nothing touches external cloud servers, and DAVID automatically guards your PC against low disk space (clean `HTTP 507` notice if space is tight) as well as invalid Windows filenames.
+
+---
+
+### 2.3 Video Labels, Match Date, Opponent & the Video Archive (`📦 Archive`)
 
 Once a video is added or selected in the *Recent / Video Archive* list, the **🎬 Video Details** card opens below:
 
@@ -267,7 +291,7 @@ Full-HD handball recordings quickly grow to several gigabytes. Click **📦 Arch
 
 ---
 
-### 2.3 Amateur Video Quality Traffic Light & 4-Point Court Calibration
+### 2.4 Amateur Video Quality Traffic Light & 4-Point Court Calibration
 
 In real amateur sports halls, camera setups rarely look like TV broadcasts: arena lights flicker, phones wobble on the bleachers, or someone films diagonally from a corner. DAVID compensates automatically:
 
@@ -293,7 +317,7 @@ To let DAVID accurately compare running paths and set plays even from angled ble
 
 ---
 
-### 2.4 Main Editor Overview
+### 2.5 Main Editor Overview
 
 Click **Start Analysis →** on the Welcome Screen to enter your workspace. It is deliberately clean and uncluttered:
 
@@ -305,10 +329,10 @@ On the far left are the DAVID logo, the **Mode Switcher** (e.g., `🎬 Full Mode
 
 1. **👥 Team** → **👥 Team & Roster** (manage teams, players & plays) and **👕 Lineup & Numbers** (matchday jersey numbers & guest players).
 2. **⚡ Analysis** → **⚡ Auto-Analysis**, **📊 Season Stats** (trends & On/Off impact), and **🧠 Learning Status** (shows what DAVID has learned so far).
-3. **📱 Locker Room** → **➕ New Locker-Room Session**, **📋 Saved Sessions**, **▶ Open Live Locker-Room Mode**, **📱 Tablet & Wi-Fi (QR)**, and **📦 Offline Exports**.
+3. **📱 Locker Room** → **➕ New Locker-Room Session**, **📋 Saved Sessions**, **▶ Open Live Locker-Room Mode**, **📱 Tablet & Wi-Fi (QR)**, **📦 Offline Exports**, **📲 Video from Phone (QR)**, **⏱ Live Arena Tagger (Phone)**, and **📥 Import Live Tags (.davidtags)**.
 4. **📦 Archive** → Opens the Video Archive & Storage Manager directly.
 5. **🔧 View** → Toggles extra panels on or off (*Shot Chart (3×3 Goal)*, *Opponent Scouting*, *Instagram Reel Studio*, *Advanced Filters*) or temporarily reveals everything via **👁 All Options**.
-6. **⬇ Export**, **❓ Help** & **⚙** → Video export, searchable step-by-step Help Center (incl. Legal Notice), and central Settings.
+6. **⬇ Export**, **❓ Help** & **⚙** → Video export, searchable step-by-step Help Center (incl. **🐞 Report a Problem** & Legal Notice), and central Settings.
 
 #### 2. Video Stage & Playback Controls
 
@@ -332,7 +356,7 @@ See the entire match at a glance: color-coded markers for **Whistle** (yellow), 
 
 ---
 
-### 2.5 Automatic 2-Phase Analysis
+### 2.6 Automatic 2-Phase Analysis
 
 Don't feel like scrubbing manually through 60 minutes of handball? Click **⚡ Analysis → ⚡ Auto-Analysis** in the top bar.
 
@@ -350,7 +374,7 @@ DAVID automatically recommends the best analysis mode for your PC along with an 
 
 ---
 
-### 2.6 Turbo Assignment with 6-Frame Motion GIF & Red Target Box
+### 2.7 Turbo Assignment with 6-Frame Motion GIF & Red Target Box
 
 After Deep Analysis finishes, DAVID often detects jersey numbers that are not yet unambiguously matched to your roster (for example, a youth call-up, a creased jersey read as "8" instead of "3", or an opponent). The banner **👤 New Player Detected … – Assign Now** appears above the video.
 
@@ -367,7 +391,7 @@ Clicking **Assign Now** opens the **⚡ Player Turbo Assignment** window:
 
 ---
 
-## Chapter 3: Coach Features & Step-by-Step Use Cases (UC-C1 to UC-C8)
+## Chapter 3: Coach Features & Step-by-Step Use Cases (UC-C1 to UC-C10)
 
 ### Compact Overview of All Coach Tools
 
@@ -375,7 +399,8 @@ Clicking **Assign Now** opens the **⚡ Player Turbo Assignment** window:
 - **Playbook & Opponent Playbook (`👥 Team → 👥 Team & Roster → Plays`):** Manage your own offensive plays and opponent plays including setup/trigger cues — DAVID recognizes them **without AI**.
 - **Matchday Lineup & "On Court" (`👕 Lineup & Numbers` & `🏃 On Court`):** Handle changing jersey numbers per match, guest players, and 1-click substitution tracking for minutes played and On/Off impact.
 - **Tactical Drawings & Focus (`🎨 Draw & Focus`):** Running-path arrows, dashed pass lines, defensive alignment lines, circles, keyframed player spotlight, still-image pauses (*Freeze-Frame*), and zoomed framing (*Focus Crop*).
-- **Locker-Room Sessions (`📱 Locker Room`):** Assemble team talks in seconds, present live without waiting for exports on PC or via QR code on iPad/Android — or export as `.davidpack` for 100% offline away-game playback.
+- **Locker-Room Sessions, WhatsApp Feedback & Offline PWA (`📱 Locker Room`):** Assemble team talks in seconds, present live without waiting for exports on PC or via QR code on iPad/Android, export as `.davidpack` for 100% offline away-game playback, or render compact **WhatsApp Feedback Clips (`< 12 MB`)**.
+- **Live Arena Tagger (`/live-tag` & `.davidtags`):** Tag decisive moments 100% offline courtside on a phone or tablet during the match, then drop every timestamp onto the recorded video in 1 click.
 
 ---
 
@@ -534,6 +559,48 @@ Clicking **Assign Now** opens the **⚡ Player Turbo Assignment** window:
 
 ---
 
+### UC-C9: Live Arena Tagger (`/live-tag`) – Tag 100% Offline Courtside & Sync to Match Video in 1 Click
+
+- **Goal:** Have an assistant coach, injured player, or parent tag key moments **live from the bench or stands** on a smartphone or tablet — **100% offline in airplane mode** — and import every tagged scene with frame-level alignment onto your recorded match video afterward.
+- **Prerequisite:** `/live-tag` has been opened once on your phone/tablet via QR code or via the static Offline PWA.
+
+![Live Arena Tagger & Halftime Heatmap](images/13_live_tagger.png)
+
+**Step-by-step:**
+1. **Launch the Live Arena Tagger on your phone:** On PC, click **📱 Locker Room → ⏱ Live Arena Tagger (Phone)** and scan the QR code under **📱 Launch phone app (QR)** with your smartphone camera (or tap **⏱ Live-Tag** in the top right of your installed DAVID Locker-Room app). From that moment on, the app works **100% offline** — even in airplane mode with zero arena Wi-Fi!
+2. **Name the match & start the match clock at throw-off:** Enter the opponent name at the top (e.g., `vs. HC Northside`), optionally tap **`☀`** (Wake Lock) so the screen never dims, and tap **`▶ Kick-off 1st half`** on the referee's opening whistle. Fine-tune anytime with **`−5s`** / **`+5s`**, and tap **`▶ 2nd half`** when the 2nd half begins.
+3. **Tag live with 9 huge thumb buttons:** In the **`⚡ Live Tag`** tab, tap any of the 9 large thumb-friendly action buttons the moment a play happens: **`⚽ Goal`**, **`🧤 Save`**, **`❌ Missed shot`**, **`⚡ Fast break`** (1st/2nd wave), **`🎯 Play`**, **`🛡️ Defense`** (screens/blocks), **`🔄 Steal`**, **`⚠ Tech. fault`**, or **`⏱ 7m`**. Optionally tap a **`Player #`** chip first (or enter any number via **`# ⌨`**). Misclicked? Tap **`↩ Undo`** in the log immediately!
+4. **Send live tags to DAVID after the final buzzer (2 options):**
+   - *Directly over Wi-Fi:* Tap **`📡 Send to DAVID PC`** at the bottom — your tag session lands directly inside DAVID's Wi-Fi Inbox!
+   - *Offline / on the road via file:* Tap **`📤 Share / Save .davidtags`** and share the tiny `.davidtags` file via AirDrop, WhatsApp, or email to your PC.
+5. **1-click kick-off sync onto your match video:** Open the recorded match video in DAVID on your PC, scrub to the exact 1st-half throw-off whistle, and click **📱 Locker Room → 📥 Import Live Tags (.davidtags)**.
+6. **Import all scenes in 1 click:** Pick your tag file from **`📡 Wi-Fi Inbox`** (or click **`📂 Choose .davidtags file`**). Click **`⏱ Current video time`** next to **`1st half kick-off in video`** (and optionally repeat at the 2nd-half throw-off if halftime was paused or trimmed). Adjust pre-roll/post-roll if needed (defaults: `5 s` / `4 s`) and click **`✅ Import all scenes into video`** — every tagged moment instantly appears as a clip on your timeline (including 3×3 goalkeeper shots)!
+
+> 💡 **Pro Tip:** All live tags stay safely persisted in local phone storage (`localStorage`), even if you lock your screen or switch apps during a timeout — saving you 30+ minutes of scrubbing after matchday!
+
+---
+
+### UC-C10: WhatsApp Feedback Clip (`< 12 MB`), Smartphone Portrait Swipe & Free Offline PWA (`pwa-static/`)
+
+- **Goal:** Send an individual player or your team group a crisp, ready-to-play feedback video (`< 12 MB`) via WhatsApp/Signal in 60 seconds, swipe effortlessly through Locker-Room clips in smartphone portrait view, and host the Offline PWA for your entire club at zero cost.
+- **Prerequisite:** A Locker-Room Session with 2–5 selected clips (see UC-C4).
+
+**Step-by-step:**
+1. **Export a WhatsApp Feedback Clip (`< 12 MB`) with automatic coaching title cards:**
+   - Open **📱 Locker Room → ➕ New Locker-Room Session** (or edit an existing session) with 2–5 teaching clips, concise coaching notes, and optional slow motion (`0.5×`) or tactical drawings.
+   - Expand **`📦 Create Offline Export (.davidpack / MP4-ZIP / Merged MP4)`**, click **`⚙ Customize`**, and choose **`💬 WhatsApp Feedback Clip (Title cards + slow-mo, <12 MB)`**.
+   - Click **`⬇ Create Export`**. DAVID automatically inserts a crisp **2-second coaching title card** ahead of each clip, burns in your tactical arrows/spotlights and slow motion, and compresses the finished MP4 cleanly below **12 MB** — ready to send immediately over WhatsApp, Signal, or Telegram even on weak arena cellular signal!
+2. **Smartphone Portrait Swipe in the Locker-Room App (`/session`):**
+   - When players or coaches open a Locker-Room Session on a smartphone held vertically (portrait mode), the interface adapts automatically: the video plays on top, your coaching note sits cleanly underneath, and the **`◀ Swipe = next scene ▶`** pill lets you swipe horizontally with one thumb between scenes!
+3. **Host the 0-cost Static Offline PWA (`pwa-static/`) for your entire club:**
+   - Want every coach, goalkeeper coach, and tablet in your club to install **DAVID Locker Room** and **Live Arena Tagger** onto iPad, iPhone, or Android without needing your PC online?
+   - Inside the DAVID folder sits the ready-to-deploy **`pwa-static/`** folder (~120–250 KB total, 100% static). Upload its contents for free to **GitHub Pages** or any HTTPS webspace (e.g., `david.carloslucas.de`) — follow the 5-step deployment checklist inside **`pwa-static/DEPLOY_ANLEITUNG.md`**.
+   - **100% Privacy Guarantee:** **Zero** videos, player names, or club data are ever uploaded to the web server! All `.davidpack` videos and `.davidtags` logs stay strictly local in the device's own storage (IndexedDB & localStorage) and run 100% offline in airplane mode after the very first visit.
+
+> 💡 **Pro Tip:** Pair a **WhatsApp Feedback Clip** with one positive takeaway and one concrete cue (e.g., *"Great feint on the screen — next time pull one step wider before the jump shot!"*). A 35-second clip with burned-in arrows teaches more than a wall of text in the team chat!
+
+---
+
 ## Chapter 3B: Parents & Individual Players (2 Compact Step-by-Step Use Cases)
 
 DAVID 1.0 is built just as much for parents, youth players, and individual athletes who want memorable highlight videos or personal progress reviews without heavy coaching jargon.
@@ -572,7 +639,7 @@ DAVID 1.0 is built just as much for parents, youth players, and individual athle
 
 ---
 
-## Chapter 4: Goalkeeper Coach Features & Step-by-Step Use Cases (UC-GK1 to UC-GK4)
+## Chapter 4: Goalkeeper Coach Features & Step-by-Step Use Cases (UC-GK1 to UC-GK5)
 
 Goalkeeper coaching is a craft of its own in handball. When you want to understand after a match why backcourt jump shots keep sneaking into the bottom-left corner or how your goalkeeper positions themselves on a 7-meter throw (`7m`), you don't need playbooks or 6:0 / 5:1 defensive menus — you need speed, clarity, and the goal right in front of you.
 
@@ -668,6 +735,27 @@ That is exactly why DAVID 1.0 has a dedicated **`🧤 Goalkeeper Coach`** mode. 
 5. **Clear cleanly & continue:** By default, **`✨ Fade on Play`** is enabled in the Locker-Room app: as soon as you press Play again, your live finger strokes fade away cleanly — or tap **`🧹 Clear`** / **`↩ Undo`**.
 
 > 💡 **Tip:** Live sketches made with **`✏️ Pen`** in the Locker-Room app live on a separate temporary layer and never overwrite your prepared PC drawings! Tap **`👁 PC Graphics`** anytime to toggle your PC overlays on or off.
+
+---
+
+### UC-GK5: Live 3×3 Halftime Goalkeeper Scouting on Phone/Tablet (`/live-tag` → `🧤 Goalkeeper Live`)
+
+**Goal:** Know in black and white the moment the halftime buzzer sounds where the opponent's backcourt shooters (`LB`/`CB`/`RB`), wings (`LW`/`RW`), and pivot (`PV`) have been placing their shots during the 1st half — complete with a color-coded **3×3 Halftime Heatmap and per-shooter breakdown**, long before any video ever reaches your PC!
+
+**Duration:** 2 seconds per shot during the 1st half; instant locker-room briefing at halftime
+
+**Step-by-step:**
+
+1. **Open the `🧤 Goalkeeper Live` tab on your phone or tablet:** Launch `/live-tag` (100% offline via your installed PWA or via QR code from **📱 Locker Room → ⏱ Live Arena Tagger (Phone)**) and tap the second tab **`🧤 Goalkeeper Live`**.
+2. **Log every opponent shot in 2 quick taps:**
+   - **Opponent shooter `#`:** Enter the shooter's jersey number (e.g., `#9`) — recent shooters automatically appear as 1-tap quick pills right beside the input!
+   - **Shot position (optional):** Tap `LW`, `LB`, `CB`, `RB`, `RW`, `PV`, or `7m`.
+   - **3×3 goal target zone & outcome:** Tap the exact corner in the large touch 3×3 goal (`TL` through `BR`), then tap **`🧤 Save`**, **`⚽ Goal against`**, or **`🧱 Wide/Block`**. (Misclicked? Tap **`↩ Undo`** immediately!)
+3. **Read the instant Halftime Heatmap & shooter breakdown:** Directly underneath, DAVID updates your **`Halftime Heatmap`** live — displaying key KPIs (**`Save %`**, **`Saves`**, **`Goals ag.`**, **`Wide/Block`**), a color-coded 3×3 goal grid (Green / Yellow / Red), and the **`By shooter`** breakdown highlighting every opponent scorer's favorite corners!
+4. **Brief your goalkeeper at halftime:** Simply hand or hold up your phone/tablet in the locker room — in 15 seconds your goalkeeper spots patterns like *"#9 LB placed 3 of 4 jump shots bottom-left BL — keep the low leg ready!"*.
+5. **Sync straight onto your match video after the match:** Tap **`📡 Send to DAVID PC`** over Wi-Fi or **`📤 Share / Save .davidtags`** to transfer the file. Importing in 1 click on PC (see UC-C9) attaches every 3×3 goal zone, shooting position, shooter number, and outcome straight onto your match timeline clips!
+
+> 💡 **Tip:** Great bench teamwork: let your backup goalkeeper or an injured player log **`🧤 Goalkeeper Live`** during the 1st half — they stay fully engaged in the match and hand the goalkeeper unit the sharpest halftime scouting report possible!
 
 ---
 
@@ -910,7 +998,7 @@ DAVID 1.0 computes all statistics from your tagged clips, shot charts, plays, an
 
 ## Chapter 7: Alphabetical Overview of All Features (A–Z)
 
-Know roughly what you need, but not sure where the button lives? Here are **all 48 core features of DAVID 1.0**, sorted alphabetically from A to Z with their practical benefit and exact click path.
+Know roughly what you need, but not sure where the button lives? Here are **all 54 core features of DAVID 1.0**, sorted alphabetically from A to Z with their practical benefit and exact click path.
 
 | Feature | What It Does | Where to Find It (Click Path) |
 | :--- | :--- | :--- |
@@ -933,17 +1021,20 @@ Know roughly what you need, but not sure where the button lives? Here are **all 
 | **Focus Crop & Zoom→Crop** | Defines a custom crop region per clip (drag a rectangle or capture your current zoom) — ideal for 9:16 Reels and tight goal-area breakdowns. | Below video → **`🎨 Draw & Focus`** → **`✂ Crop`** or zoom in (`+`) & **`🔍 Zoom→Crop`** |
 | **Freeze-Frame (Still-Image Pause)** | Automatically pauses playback and exported video for 0.5 to 10 seconds on a drawn tactical frame so players can absorb the graphic. | Below video → **`🎨 Draw & Focus`** → input **`Freeze: … s`** |
 | **Goalkeeper Coach Mode** | Focused goalkeeper workspace with `0.75×` default speed, keeper live tags, 3×3 shot chart heatmap, and goalkeeper efficiency without offensive clutter. | Welcome Screen (or top-left Mode button) → **`🧤 Goalkeeper Coach`** |
-| **Help Center & Keyboard Shortcuts** | 16 interactive step-by-step guides with instant search, direct "Jump right in" buttons, and complete keyboard shortcut reference. | Top bar → **`❓ Help`** (or Welcome Screen → **`❓ Help`**) |
+| **Goalkeeper Live Heatmap (3×3)** | 2-tap courtside scouting on phone/tablet (opponent shooter `#` + 3×3 goal zone + outcome) delivering an instant color-coded Halftime Heatmap and per-shooter breakdown before any video reaches the PC. | Inside **`/live-tag`** (phone/tablet) → **`🧤 Goalkeeper Live`** tab (imports straight onto video via `.davidtags`) |
+| **Help Center & Keyboard Shortcuts** | 23 interactive step-by-step guides with instant search, direct "Show me" buttons, **`🐞 Report a Problem`**, and complete keyboard shortcut reference. | Top bar → **`❓ Help`** (or Welcome Screen → **`❓ Help`**) |
 | **Instagram Reel Studio & Club Templates** | Builds vertical highlights (`9:16` / `4:5`) with reusable club colors, styles (`Matchday Clean`, `Neon Energy`, `Club Classic`), `@handle`, CTA & Reel length indicator. | Welcome Screen → **`📱 Instagram / Promo`** → tab **`📱 Reel & Tags`** (or **`🔧 View ▾`** → **`Instagram Reel Studio`**) |
 | **Labels (`HTN`, `WSV`, Default Star `★`)** | Color-coded 1-click labels for videos (e.g., League, Cup, Tournament) for instant filtering in Archive and Season Stats; `★ Default` pre-selects labels automatically. | Manage: **`⚙`** → **`👤 Profile & Startup`** → **`🏷 Manage Video Labels`**; assign on Welcome Screen or in **`📦 Archive`** |
 | **Learning Status (Self-Learning Engine)** | Shows transparently how many clip durations, set-play patterns, opponent corrections, and jersey OCR rules DAVID has learned for your squad. | Top bar → **`⚡ Analysis ▾`** → **`🧠 Learning Status`** (reset under **`⚙`** → **`🛠 System & Maintenance`**) |
 | **Legal Notice & License** | Legal details, free-use license for amateur handball (German, Portuguese, English), and direct contact for feedback or sponsorship. | **`❓ Help`** → **`ℹ Legal Notice`** (or **`⚙`** → **`🛠 System & Maintenance`** → **`ℹ Legal Notice & License`**) |
+| **Live Arena Tagger (`.davidtags`)** | 100% offline phone/tablet web app (`/live-tag`) with 1st/2nd half stopwatch and 9 thumb buttons for courtside tagging; 1-click kick-off sync drops all scenes onto the recorded video. | **`📱 Locker Room ▾`** → **`⏱ Live Arena Tagger (Phone)`** (QR) & **`📥 Import Live Tags (.davidtags)`** |
 | **Live Tagging / Quick Tagging (Keys `1`–`9`)** | Creates a clip with learned pre-/post-roll via 1 click or number keys `1`–`9` for the top actions in your active role without pausing playback. | Right sidebar → tab **`⚡ Tag`** (in Instagram mode **`📱 Reel & Tags`**) or press keys **`1`–`9`** directly |
 | **Locker-Room Session (Live & Offline)** | Assembles ordered clips with coaching notes and optional PIN for iPad, Android tablet, or projector briefings — live instantly or exported offline. | Top bar → **`📱 Locker Room ▾`** (or **`🎞 Clips`** tab → **`📱 Locker-Room Session`**) |
 | **Loop & Playlist** | **`🔁 Loop`** (`L`) repeats the active clip endlessly; **`📋 Playlist`** plays all currently filtered clips automatically in sequence. | Playback bar directly below video → **`🔁 Loop`** / **`📋 Playlist`** |
 | **Matchday Lineup & Jersey Numbers** | Overrides jersey numbers for a single match (e.g., `#8` instead of `#5`), flags duplicate numbers in red, and adds guest players without altering your master roster. | Top bar → **`👥 Team ▾`** → **`👕 Lineup & Numbers`** (or inside "On Court" bar → **`👕 Numbers`**) |
 | **Mode & View Switcher (`🔧 View ▾`)** | Switches your primary role mode or toggles individual extra panels (`Shot Chart`, `Opponent Scouting`, `Instagram Reel Studio`, `Advanced Filters`) plus **`👁 All Options`**. | Top bar left (Mode button) or top bar right → **`🔧 View ▾`** |
-| **Offline PWA (Locker-Room App for Tablets)** | Installable web app for iPad/Android ("Add to Home Screen") that stores `.davidpack` briefings locally in device storage (IndexedDB) for 100% offline playback. | Open `/session` in tablet browser (via QR code from **`📱 Locker Room ▾`** → **`📱 Tablet & Wi-Fi (QR)`**) |
+| **Offline PWA (Locker-Room App for Tablets)** | Installable web app for iPad/Android ("Add to Home Screen") that stores `.davidpack` briefings locally in device storage (IndexedDB) for 100% offline playback (incl. portrait swipe on phones). | Open `/session` in tablet browser (via QR code from **`📱 Locker Room ▾`** → **`📱 Tablet & Wi-Fi (QR)`**) |
+| **Offline PWA (`pwa-static`)** | Standalone 0-cost static web bundle (~120–250 KB) for hosting Locker Room & Live Arena Tagger on GitHub Pages or any HTTPS webspace (e.g., `david.carloslucas.de`) — zero videos ever touch the server! | Inside the DAVID folder at **`pwa-static/`** (5-step setup guide in **`pwa-static/DEPLOY_ANLEITUNG.md`**) |
 | **On Court (Stints / Substitutions)** | Marks substitutions at the exact video timestamp with 1 click per player — the foundation for exact On/Off-court impact metrics ("With vs. Without Player X"). | Below video → **`🏃 On Court`** (visible in Coach Focus, Full Mode, or when `👁 All Options` is active) |
 | **On/Off-Court Stats ("With vs. Without Player")** | Compares 7 core metrics (technical faults, shooting efficiency, goals conceded, etc.) with vs. without a specific player — via exact stints or clip heuristics. | **`⚡ Analysis ▾`** → **`📊 Season Stats`** → tab **`💡 Insights & On/Off`** |
 | **Opponent Playbook & Opponent Scouting** | Dedicated database for opponent plays with setup cues, opponent-specific learning, plus scouting notes and specialized tags (`Key Player`, `GK Weakness`, etc.). | **`👥 Team ▾`** → **`👥 Team & Roster`** → **`Plays`** → **`🎯 Opponent Playbook`** (and mode **`Coach – Focus Topic`** → **`🎯 Opponent Analysis / Scouting`**) |
@@ -952,6 +1043,7 @@ Know roughly what you need, but not sure where the button lives? Here are **all 
 | **Player Across All Teams (Club & Select Squads)** | Links the same athlete across multiple squads (even with different jersey numbers) and tracks combined stats and team-by-team comparisons. | Link: **`👥 Team & Roster`** → **`Players / Roster`** → **`🔗 Teams`**; analyze: **`📊 Season Stats`** → **`🌍 Player Across All Teams`** |
 | **Projector / TV Mode** | Switches the Locker-Room app into borderless full-screen presentation mode for TVs or projectors — complete with a long-press red laser pointer. | In the Locker-Room app (`/session`) top right → **`📺 TV`** (exit via **`✕ Exit TV`**) |
 | **QR Code & Wi-Fi Sharing** | Generates scannable QR codes for live viewing or direct `.davidpack` download to tablets; Wi-Fi auto-start can be turned on permanently with one checkbox. | **`📱 Locker Room ▾`** → **`📱 Tablet & Wi-Fi (QR)`**; auto-start under **`⚙`** → **`📱 Locker Room & Export`** (or `start_lan.bat`) |
+| **Report a Problem (AI-Fix-Ready Debug)** | 1-click bug reporting with anonymized 30-click breadcrumbs, API trace & strict privacy scrubbing (`***` PINs, `<USER>` paths, zero videos/player names) — via Copy, ZIP, Email, or GitHub Issue. | **`❓ Help`** → **`🐞 Report a Problem`** or **`⚙`** → **`🛠 System & Maintenance`** → **`🐞 Report a Problem`** (also directly on any red error toast) |
 | **Season Stats & Development Trends** | Aggregates any set of matches: trend arrows (`↑`/`↓`), progression charts, play efficiency, individual player cards, 3×3 shot chart, opponent scouting, CSV export & print. | **`⚡ Analysis ▾`** → **`📊 Season Stats`** (or **`📊 Stats`** tab → **`📈 Open Full Season Stats →`**) |
 | **Shot Chart Matrix (3×3 Goal)** | Interactive 9-zone handball goal (`TL`–`BR`) with shooting positions (`LW`–`7m`), outcomes (`Save`/`Goal Conceded`/`Miss / Block`), and color-coded efficiency heatmap. | In Goalkeeper mode directly inside **`⚡ Tag`**; otherwise via **`🔧 View ▾`** → **`Shot Chart (3×3 Goal)`** (or **`🎯 Tactics`** tab) |
 | **Slow Motion & Frame-by-Frame Stepping** | Controls playback speed from **`0.25× Slow Motion`** up to **`2.0× Fast`** and steps single frames back/forward (`⏮` / `⏭`, `←` / `→`, or `,` / `.`). | Playback bar under video (in Locker-Room app: **`0.25×`**, **`0.5×`**, **`1.0×`** and **`◀1f`** / **`1f▶`**) |
@@ -962,6 +1054,8 @@ Know roughly what you need, but not sure where the button lives? Here are **all 
 | **Timeline Filter & AI Clips Toggle** | Displays all clips plus whistle/cheer/stoppage markers and lets you hide or show unconfirmed AI proposals with 1 click. | Timeline directly below video → **`🤖 AI Clips`**; clip filters in **`🎞 Clips`** tab |
 | **Turbo Assignment (6-Frame Motion GIF)** | Resolves unknown jersey numbers after Tier B via an animated 6-frame preview (red target box = player), keys `1`–`3`/`G`/`S`/`V`, and batch filters for 1× outliers & opponents. | Banner above video (`New Player Detected …`) → **`Assign Now`** |
 | **Video Quality Traffic Light** | Scans footage automatically for brightness, flicker, camera shake & black bars (`🟢` / `🟡` / `🔴`) and activates compensation automatically. | Welcome Screen under **`🎬 Video Details`** and top bar next to video title (click to re-scan) |
+| **WhatsApp Feedback Clip (`< 12 MB`)** | Exports selected locker-room clips with automatic 2-second coaching title cards, burned-in tactical drawings & slow motion as a compact MP4 under 12 MB — instant sharing on WhatsApp/Signal. | **`📱 Locker Room ▾`** → **`➕ New Locker-Room Session`** → **`📦 Create Offline Export`** → **`⚙ Customize`** → **`💬 WhatsApp Feedback Clip`** |
+| **Wireless Phone Video Upload (QR)** | Transfers recorded match videos from iPhone & Android directly over local Wi-Fi via QR code straight to your DAVID PC — zero USB cables, zero iTunes, and zero cloud uploads. | Welcome Screen → **`📲 Receive Video from Phone (QR)`** (or top bar → **`📱 Locker Room ▾`** → **`📲 Video from Phone (QR)`**) |
 
 ---
 
@@ -971,11 +1065,13 @@ In the arena, after a long matchday, or late on Sunday night, it happens to ever
 
 - **`🩺 System Doctor`** (**`⚙`** → **`🛠 System & Maintenance`**): Checks your database, folders, video tools (FFmpeg), and free disk space with clear traffic lights (`🟢`/`🟡`/`🔴`) and repairs common issues with **`🔧 Auto-Repair`**.
 - **`💾 Auto-Backups (last 7 days)`**: DAVID backs up your database automatically. If anything ever goes sideways, click **`♻ Restore`** to roll back safely (DAVID even takes a fresh safety snapshot of your current state first!).
-- **`🐞 Diagnostics Package (.zip)`**: Generates a tiny bug report with no videos and **100% privacy-scrubbed logs** (Windows usernames and personal folder paths are anonymized automatically) that you can email directly via **`✉ Report via Email`**.
+- **`🐞 Report a Problem (1-Click AI-Fix-Ready Debug)`**: Accessible anytime from **`❓ Help`**, **`⚙ Settings → 🛠 System & Maintenance`**, or the **`🐞 Report`** button on any red error toast! DAVID automatically captures anonymized **30-click Breadcrumbs** (your last 30 UI actions), slow or failed **API traces & error IDs**, client errors, and your active UI snapshot — with strict privacy scrubbing (**PINs masked as `***`, PC paths scrubbed to `<USER>`, zero videos and zero player names ever included**). Choose from 3 effortless submission paths: **`📋 Copy for AI / Support`**, **`📦 Save Debug Bundle (.zip)`**, or **`✉ Send via Email`** / **`🐙 Open GitHub Issue`**.
 
 ![System Doctor & Maintenance](images/12_system_doctor.png)
 
-Here are the **16 most common everyday snags** and how to solve each one in seconds:
+![Report a Problem & AI Debug Bundle](images/15_bug_report_debug.png)
+
+Here are the **18 most common everyday snags** and how to solve each one in seconds:
 
 ---
 
@@ -1147,20 +1243,46 @@ Here are the **16 most common everyday snags** and how to solve each one in seco
 
 ### 16. Found a Bug or Need Personal Support
 
-- **❓ Problem / Symptom:** An issue keeps recurring, or you want to report a bug or feature suggestion directly to the developer.
-- **🔎 Likely Cause:** Real bug-hunting sometimes needs exact technical logs — without forcing you to dig through folders on your hard drive.
+- **❓ Problem / Symptom:** A button won't respond, an export stalls, or you want to report a bug or feature request directly — without hunting for log files on your hard drive.
+- **🔎 Likely Cause:** Fast, accurate bug-fixing needs the exact sequence of actions and error context — which DAVID 1.0 now gathers automatically in the background for you.
 - **✅ Step-by-Step Fix:**
-  1. Open **`⚙`** → **`🛠 System & Maintenance`** (or click **`🐞 Diagnostics Package`** in the bottom left of **`❓ Help`**).
-  2. In **`What were you just doing? (optional)`**, type 1–2 brief sentences (e.g., `Got error ERR-4F2A19 during 9:16 export`).
-  3. Click **`🐞 Create Diagnostics Package (.zip)`**. DAVID downloads a tiny `.zip` archive — **zero videos included** and **100% privacy-scrubbed** (no private Windows usernames or personal paths).
-  4. Click **`✉ Report via Email`** right beside it: your email app opens a pre-filled message to `scrum@carloslucas.de`. Attach the `.zip` file and hit Send!
+  1. **Open the 1-click dialog:** Click **`🐞 Report a Problem`** inside **`❓ Help`**, open **`⚙`** → **`🛠 System & Maintenance`** → **`🐞 Report a Problem (AI Debug)`**, or click **`🐞 Report`** right on any red error toast.
+  2. **Pick a quick chip & add an optional 1-line note:** Tap one of the 6 category chips (e.g., *Button does not respond*, *Video does not load*, *Analysis / export stuck*, *iPad / Wi-Fi*) and optionally type 1 brief sentence. Right below, DAVID previews your live **30-click Breadcrumbs**, API notes, and active privacy shield (**`🔒 No videos, no player names, no PC paths`**, PINs masked as `***`, user paths scrubbed to `<USER>`).
+  3. **Choose any of the 3 easy submission options:**
+     - **`📋 Copy for AI / Support`:** Copies an AI-fix-ready, privacy-scrubbed Markdown summary straight to your clipboard — just paste it into chat, email, or support!
+     - **`📦 Save Debug Bundle (.zip)`:** Downloads a compact 4-file diagnostic ZIP with system details, breadcrumbs, API trace, and scrubbed logs.
+     - **`✉ Send via Email` / `🐙 Open GitHub Issue`:** Opens a pre-filled email to `scrum@carloslucas.de` or a pre-populated GitHub Issue draft in 1 click.
 
-> 💡 **Tip:** Want to inspect the log yourself first? Simply expand **`📜 Show Live Log Viewer`** in the same section (refresh anytime via **`🔄 Refresh Logs`**).
+> 💡 **Tip:** Want to inspect the raw log yourself first? Simply expand **`📜 Show Live Log Viewer`** under **`⚙`** → **`🛠 System & Maintenance`** (refresh anytime via **`🔄 Refresh Logs`**).
+
+---
+
+### 17. Wireless QR Phone Video Upload Won't Connect or Stops (`HTTP 507` Disk Full)
+
+- **❓ Problem / Symptom:** After scanning the QR code under **`📲 Receive Video from Phone (QR)`**, the mobile upload page won't load, the transfer drops mid-way, or you see **`HTTP 507`** (*insufficient free disk space*).
+- **🔎 Likely Cause:** Either DAVID was started locally instead of in LAN mode, the arena/guest Wi-Fi blocks device-to-device traffic (*Client Isolation*), your phone locked its screen mid-upload, or your PC drive has less free space than the video file requires.
+- **✅ Step-by-Step Fix:**
+  1. **Check LAN / Wi-Fi mode:** Launch DAVID via **`start_lan.bat`** (or enable Wi-Fi auto-start under **`⚙`** → **`📱 Locker Room & Export`**) and verify that the correct **`Wi-Fi IP`** is selected at the top of the QR modal. Phone and PC must share the exact same Wi-Fi (in locked-down arena Wi-Fi, turn on a **Mobile Hotspot** for 2 minutes!).
+  2. **Expired link (`HTTP 404`):** Click **`🔄 New QR code`** on your PC and scan the fresh QR code.
+  3. **Keep the screen awake:** Keep the phone browser open until progress reaches **100%** during multi-gigabyte uploads.
+  4. **Disk full (`HTTP 507`):** Open **`⚙`** → **`💾 Storage & Archive`** and click **`🧹 Clear Selected Cache`**, or compress older games in **`📦 Archive`** with **`📦 Save Space`**. Then retry your upload right away!
+
+---
+
+### 18. Live-Tag Timestamps (`.davidtags`) Are Offset from the Match Video
+
+- **❓ Problem / Symptom:** After importing your live tags from the **Live Arena Tagger (`/live-tag`)**, all created clips land e.g. 45 seconds too early or too late — or 2nd-half clips are shifted by several minutes.
+- **🔎 Likely Cause:** Usually the bleacher camera started recording a couple of minutes before the opening throw-off whistle — or halftime in the video was longer or trimmed out while the phone stopwatch started fresh for the 2nd half.
+- **✅ Step-by-Step Fix:**
+  1. **Scrub to the exact 1st-half throw-off in the video:** Pause your video in the main editor right at the referee's opening whistle (e.g., `01:42`).
+  2. **Use 1-click kick-off sync:** Open **`📱 Locker Room → 📥 Import Live Tags (.davidtags)`**, select your tag session, and click **`⏱ Current video time`** next to **`1st half kick-off in video`**. DAVID fills in `01:42` and aligns every 1st-half tag to the exact second!
+  3. **Sync the 2nd half separately (if needed):** Scrub to the 2nd-half throw-off whistle in your video and click **`⏱ Current video time`** next to **`2nd half kick-off in video (optional)`** — every 2nd-half clip now lands dead on target too.
+  4. **Fine-tune pre-roll / post-roll:** If plays start slightly late, increase **`Pre-roll (s)`** from `5` to e.g. `7` seconds and click **`✅ Import all scenes into video`**.
 
 ---
 
 ## Closing Notes, Contact & Printing Guide
 
 - **Interactive Help inside DAVID 1.0:** Click **❓ Help** in the top right anytime for searchable step-by-step cards and keyboard shortcuts — plus a direct link back to this manual.
-- **Self-Help & Support:** Whenever questions or glitches come up, run **🩺 System Doctor** under **⚙ Settings → 🛠 System & Maintenance**. For feedback or bug reports, generate a privacy-scrubbed **🐞 Diagnostics Package (.zip)** and email it to **scrum@carloslucas.de**.
+- **Self-Help & Support:** Whenever questions or glitches come up, run **🩺 System Doctor** under **⚙ Settings → 🛠 System & Maintenance**. For feedback or bug reports, use **🐞 Report a Problem (1-Click AI Debug)** (Copy, `.zip`, GitHub Issue, or email to **scrum@carloslucas.de**).
 - **Save as PDF:** Open `docs/HANDBUCH_en.html` (or `/handbuch` in DAVID 1.0) and click **🖨 Print / Save as PDF** — every chapter, table, tip, and screenshot formats cleanly onto crisp white A4 pages.

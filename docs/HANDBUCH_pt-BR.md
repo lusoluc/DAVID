@@ -1,7 +1,7 @@
 # DAVID 1.0 – Manual Ilustrado para Técnicos, Treinadores de Goleiros, Pais e Voluntários
 
 > **Versão:** DAVID 1.0 · **100 % local e gratuito para o handebol amador** · **Pronto para impressão e PDF**  
-> **Dica:** No navegador (`HANDBUCH_pt-BR.html`) você encontra à esquerda um índice clicável, busca instantânea, alternador de tema claro/escuro, zoom em tela cheia para todas as 12 capturas de tela e um botão **Imprimir / Salvar como PDF**.
+> **Dica:** No navegador (`HANDBUCH_pt-BR.html`) você encontra à esquerda um índice clicável, busca instantânea, alternador de tema claro/escuro, zoom em tela cheia para todas as 15 capturas de tela e um botão **Imprimir / Salvar como PDF**.
 
 ---
 
@@ -19,12 +19,13 @@
   - [1.5 Compartilhar o Pacote Inicial da Equipe (.davidteam) e importar com Smart-Merge](#15-compartilhar-o-pacote-inicial-da-equipe-davidteam-e-importar-com-smart-merge)
 - [Capítulo 2: Carregar Vídeos, Organizar e Analisar Automaticamente](#capitulo-2-carregar-videos-organizar-e-analisar-automaticamente)
   - [2.1 Adicionar vídeo na tela inicial](#21-adicionar-video-na-tela-inicial)
-  - [2.2 Etiquetas de vídeo, data do jogo, adversário e o Arquivo de Vídeos (📦 Arquivo)](#22-etiquetas-de-video-data-do-jogo-adversario-e-o-arquivo-de-videos-arquivo)
-  - [2.3 Semáforo de Qualidade de Vídeo Amador e Calibração de Quadra em 4 Pontos](#23-semaforo-de-qualidade-de-video-amador-e-calibracao-de-quadra-em-4-pontos)
-  - [2.4 Visão Geral da Tela Principal](#24-visao-geral-da-tela-principal)
-  - [2.5 Análise Automática em 2 Fases](#25-analise-automatica-em-2-fases)
-  - [2.6 Atribuição Turbo com GIF de 6 Quadros e Caixa Vermelha](#26-atribuicao-turbo-com-gif-de-6-quadros-e-caixa-vermelha)
-- [Capítulo 3: Funções para Técnicos e Casos de Uso Passo a Passo (UC-T1 a UC-T8)](#capitulo-3-funcoes-para-tecnicos-e-casos-de-uso-passo-a-passo-uc-t1-a-uc-t8)
+  - [2.2 Receber vídeo do celular sem cabos via QR Code (📲 Receber vídeo do celular (QR))](#22-receber-video-do-celular-sem-cabos-via-qr-code-receber-video-do-celular-qr)
+  - [2.3 Etiquetas de vídeo, data do jogo, adversário e o Arquivo de Vídeos (📦 Arquivo)](#23-etiquetas-de-video-data-do-jogo-adversario-e-o-arquivo-de-videos-arquivo)
+  - [2.4 Semáforo de Qualidade de Vídeo Amador e Calibração de Quadra em 4 Pontos](#24-semaforo-de-qualidade-de-video-amador-e-calibracao-de-quadra-em-4-pontos)
+  - [2.5 Visão Geral da Tela Principal](#25-visao-geral-da-tela-principal)
+  - [2.6 Análise Automática em 2 Fases](#26-analise-automatica-em-2-fases)
+  - [2.7 Atribuição Turbo com GIF de 6 Quadros e Caixa Vermelha](#27-atribuicao-turbo-com-gif-de-6-quadros-e-caixa-vermelha)
+- [Capítulo 3: Funções para Técnicos e Casos de Uso Passo a Passo (UC-T1 a UC-T10)](#capitulo-3-funcoes-para-tecnicos-e-casos-de-uso-passo-a-passo-uc-t1-a-uc-t10)
   - [Resumo compacto de todas as ferramentas de técnico](#resumo-compacto-de-todas-as-ferramentas-de-tecnico)
   - [UC-T1: Cadastrar e editar jogadas e Playbook do Adversário (✎) e reconhecer padrões de preparação sem IA](#uc-t1-cadastrar-e-editar-jogadas-e-playbook-do-adversario-e-reconhecer-padroes-de-preparacao-sem-ia)
   - [UC-T2: Assistir a um jogo inteiro em 10 minutos e marcar lances-chave](#uc-t2-assistir-a-um-jogo-inteiro-em-10-minutos-e-marcar-lances-chave)
@@ -34,14 +35,17 @@
   - [UC-T6: Gerenciar relação do dia de jogo, números de camisa variáveis e atletas convidados](#uc-t6-gerenciar-relacao-do-dia-de-jogo-numeros-de-camisa-variaveis-e-atletas-convidados)
   - [UC-T7: Preparar Scouting do Adversário (jogadas adversárias, arremessadores e pontos fracos)](#uc-t7-preparar-scouting-do-adversario-jogadas-adversarias-arremessadores-e-pontos-fracos)
   - [UC-T8: Compartilhar sua configuração de equipe e elenco em 10 segundos com um novo auxiliar técnico (.davidteam)](#uc-t8-compartilhar-sua-configuracao-de-equipe-e-elenco-em-10-segundos-com-um-novo-auxiliar-tecnico-davidteam)
+  - [UC-T9: Live-Tagger de Ginásio (/live-tag) — marcar lances 100 % offline no jogo e sincronizar em 1 clique no vídeo](#uc-t9-live-tagger-de-ginasio-live-tag-marcar-lances-100-offline-no-jogo-e-sincronizar-em-1-clique-no-video)
+  - [UC-T10: Clipe WhatsApp-Feedback (< 12 MB), Deslizar em Vertical no Celular e PWA Offline Estática (pwa-static/)](#uc-t10-clipe-whatsapp-feedback-12-mb-deslizar-em-vertical-no-celular-e-pwa-offline-estatica-pwa-static)
 - [Capítulo 3B: Pais e Atletas Individuais (2 Casos de Uso Compactos Passo a Passo)](#capitulo-3b-pais-e-atletas-individuais-2-casos-de-uso-compactos-passo-a-passo)
   - [UC-E1: Recortar todos os lances do meu filho/filha, destacar com Spotlight e salvar como vídeo de recordação](#uc-e1-recortar-todos-os-lances-do-meu-filhofilha-destacar-com-spotlight-e-salvar-como-video-de-recordacao)
   - [UC-E2: Avaliar um atleta somando várias equipes (por ex., Clube + Seleção Estadual/Municipal)](#uc-e2-avaliar-um-atleta-somando-varias-equipes-por-ex-clube-selecao-estadualmunicipal)
-- [Capítulo 4: Funções para Treinadores de Goleiros e Casos de Uso Passo a Passo (UC-GOL1 a UC-GOL4)](#capitulo-4-funcoes-para-treinadores-de-goleiros-e-casos-de-uso-passo-a-passo-uc-gol1-a-uc-gol4)
+- [Capítulo 4: Funções para Treinadores de Goleiros e Casos de Uso Passo a Passo (UC-GOL1 a UC-GOL5)](#capitulo-4-funcoes-para-treinadores-de-goleiros-e-casos-de-uso-passo-a-passo-uc-gol1-a-uc-gol5)
   - [UC-GOL1: Registrar lances de goleiro rapidinho (canto 3×3 + posição de arremesso + resultado em 3 cliques)](#uc-gol1-registrar-lances-de-goleiro-rapidinho-canto-33-posicao-de-arremesso-resultado-em-3-cliques)
   - [UC-GOL2: Analisar o mapa de calor do aproveitamento do goleiro por cantos e posições (treinar pontos fracos)](#uc-gol2-analisar-o-mapa-de-calor-do-aproveitamento-do-goleiro-por-cantos-e-posicoes-treinar-pontos-fracos)
   - [UC-GOL3: Preparação dos arremessadores adversários antes do jogo (clipar cantos favoritos e levar ao vestiário no iPad)](#uc-gol3-preparacao-dos-arremessadores-adversarios-antes-do-jogo-clipar-cantos-favoritos-e-levar-ao-vestiario-no-ipad)
   - [UC-GOL4: Feedback técnico no treino de goleiros (câmera lenta 0.25×, quadro a quadro e caneta tática)](#uc-gol4-feedback-tecnico-no-treino-de-goleiros-camera-lenta-025-quadro-a-quadro-e-caneta-tatica)
+  - [UC-GOL5: Análise ao Vivo 3×3 no Intervalo no Celular ou Tablet (/live-tag → 🧤 Goleiro ao vivo)](#uc-gol5-analise-ao-vivo-33-no-intervalo-no-celular-ou-tablet-live-tag-goleiro-ao-vivo)
 - [Capítulo 5: Funções de Instagram e Divulgação do Clube e Casos de Uso Passo a Passo (UC-IG1 a UC-IG4)](#capitulo-5-funcoes-de-instagram-e-divulgacao-do-clube-e-casos-de-uso-passo-a-passo-uc-ig1-a-uc-ig4)
   - [UC-IG1: Criar uma única vez um template reutilizável de layout do clube (cores, formato, estilo de título)](#uc-ig1-criar-uma-unica-vez-um-template-reutilizavel-de-layout-do-clube-cores-formato-estilo-de-titulo)
   - [UC-IG2: Criar „Melhores Lances da Rodada“ em Instagram Reel 9:16 (centralizar jogos horizontais com Foco-Crop!)](#uc-ig2-criar-melhores-lances-da-rodada-em-instagram-reel-916-centralizar-jogos-horizontais-com-foco-crop)
@@ -70,7 +74,9 @@
   - [13. O nome do arquivo é alterado ou recusado automaticamente](#13-o-nome-do-arquivo-e-alterado-ou-recusado-automaticamente)
   - [14. Clique duplo ou tecla travada – „não acontece nada“](#14-clique-duplo-ou-tecla-travada-nao-acontece-nada)
   - [15. Mensagem de erro vermelha (ERR-XXXXXX) ou suspeita de arquivo corrompido](#15-mensagem-de-erro-vermelha-err-xxxxxx-ou-suspeita-de-arquivo-corrompido)
-  - [16. Encontrou um bug ou precisa de ajuda pessoal](#16-encontrou-um-bug-ou-precisa-de-ajuda-pessoal)
+  - [16. Encontrou um bug ou precisa de ajuda pessoal – 🐞 Reportar problema (Debug IA em 1 Clique)](#16-encontrou-um-bug-ou-precisa-de-ajuda-pessoal-reportar-problema-debug-ia-em-1-clique)
+  - [17. Envio de vídeo do celular via QR Code falha ou erro de disco cheio (HTTP 507)](#17-envio-de-video-do-celular-via-qr-code-falha-ou-erro-de-disco-cheio-http-507)
+  - [18. Marcações do Live-Tagger (.davidtags) fora de sincronia com o vídeo (Sincronização em 1 clique no apito inicial)](#18-marcacoes-do-live-tagger-davidtags-fora-de-sincronia-com-o-video-sincronizacao-em-1-clique-no-apito-inicial)
 - [Conclusão, Contato e Dica de Impressão](#conclusao-contato-e-dica-de-impressao)
 
 ---
@@ -207,8 +213,8 @@ O ícone de engrenagem **`⚙`** fica sempre no canto superior direito da barra 
 | **👤 Perfil e Início** | Perfil padrão, tema de foco, equipe padrão e se o último vídeo editado deve abrir automaticamente ao iniciar. | **💾 Salvar perfil**, exportar/importar **📦 Pacote Inicial da Equipe (.davidteam)**, **🏷 Gerenciar etiquetas de vídeo** (`★ Padrão`, `+ Nova etiqueta`, `🗑`). |
 | **⚡ IA e Desempenho** | Velocidade e profundidade da análise do DAVID e ângulo padrão de câmera. | **🔄 Checar PC novamente e otimizar**, modo padrão de análise, perfil de CPU (`🌿 Econômico` / `⚖ Equilibrado` / `🚀 Rápido`), resolução YOLO (`384`/`480`/`640 px`), taxa de amostragem (`1.0–8.0 FPS`), status e instalação da **🤖 IA Nível B**. |
 | **💾 Armazenamento e Arquivo** | Onde ficam os vídeos arquivados, como importar/comprimir vídeos e quanto espaço o DAVID ocupa. | **📂 Escolher** e **🔍 Reencontrar vídeos offline**, modo padrão de importação, perfil de compressão (`1080p CRF 24`, `720p CRF 26`, `720p CRF 28`), **🧹 Limpar cache selecionado** (apaga só arquivos temporários – vídeos originais e clipes ficam protegidos!). |
-| **📱 Vestiário e Exportação** | Padrões para preleções no tablet, compartilhamento via Wi-Fi e exportações MP4/ZIP. | Formato padrão de exportação (`.davidpack` / `MP4s individuais (ZIP)` / `MP4 único`), perfil de renderização (`720p` / `540p`), PIN padrão, cópia automática para arquivo, **Compartilhar no Wi-Fi ao iniciar**, resolução (`720p`/`1080p`) e opções para *barra informativa*, *desenhos*, *pausas congeladas (Freeze-Frame)* e *Foco-Crop*. |
-| **🛠 Sistema e Manutenção** | Autorreparo, backups automáticos e suporte em caso de erro. | **🩺 Doutor do Sistema** (**🔄 Verificar** e **🔧 Reparar automaticamente**), **💾 Backups automáticos (últimos 7 dias)** (**➕ Salvar agora**, **⬇ Baixar**, **♻ Restaurar**), **🐞 Gerar pacote de diagnóstico (.zip)**, **📜 Visualizar logs ao vivo**, **🪄 Reiniciar assistente de 60 seg.**, **🗑 Resetar dados aprendidos**, **ℹ Sobre e Licença**. |
+| **📱 Vestiário e Exportação** | Padrões para preleções no tablet, compartilhamento via Wi-Fi e exportações MP4/ZIP/WhatsApp. | Formato padrão de exportação (`.davidpack` / `MP4s individuais (ZIP)` / `MP4 único` / `💬 Clipe WhatsApp (<12 MB)`), perfil de renderização (`720p` / `540p`), PIN padrão, cópia automática para arquivo, **Compartilhar no Wi-Fi ao iniciar**, resolução (`720p`/`1080p`) e opções para *barra informativa*, *desenhos*, *pausas congeladas (Freeze-Frame)* e *Foco-Crop*. |
+| **🛠 Sistema e Manutenção** | Autorreparo, backups automáticos e suporte/debug IA em caso de erro. | **🩺 Doutor do Sistema** (**🔄 Verificar** e **🔧 Reparar automaticamente**), **💾 Backups automáticos (últimos 7 dias)** (**➕ Salvar agora**, **⬇ Baixar**, **♻ Restaurar**), **🐞 Reportar problema (Debug IA)**, **🐞 Gerar pacote de diagnóstico (.zip)**, **📜 Visualizar logs ao vivo**, **🪄 Reiniciar assistente de 60 seg.**, **🗑 Resetar dados aprendidos**, **ℹ Sobre e Licença**. |
 
 > ⚠️ **Importante:** Ao clicar em **🧹 Limpar cache selecionado** (na aba **💾 Armazenamento e Arquivo**), seus vídeos originais, clipes, desenhos táticos e estatísticas da temporada **nunca** são apagados – você libera apenas clipes temporários em 720p de tablet, GIFs de prévia ou exportações antigas. E antes de **♻ Restaurar** um backup, o DAVID salva automaticamente uma cópia de segurança do estado atual.
 
@@ -242,11 +248,28 @@ A tela inicial (**Bem-vindo ao DAVID 1.0**) é o seu ponto de partida central. N
 Clique à direita no botão azul grande **📂 Adicionar vídeo**. Ele abre direto o método de importação configurado como padrão:
 
 - **⚡ Abrir diretamente do PC (Recomendado):** Você apenas escolhe o arquivo de vídeo (por ex., MP4 ou MOV) no seu computador ou HD externo. O vídeo **não** é copiado – abre em um segundo e não consome espaço extra em disco.
-- **📥 Enviar cópia para o DAVID:** Logo abaixo do botão principal estão os links rápidos **Enviar cópia** (e **Colar caminho**). Use *Enviar cópia* quando o vídeo estiver em um cartão SD ou pen drive que você vai desconectar depois.
+- **📥 Enviar cópia para o DAVID:** Logo abaixo do botão principal estão os links rápidos **Enviar cópia**, **Colar caminho** e **📲 Do celular (QR)**. Use *Enviar cópia* quando o vídeo estiver em um cartão SD ou pen drive que você vai desconectar depois.
 
 ---
 
-### 2.2 Etiquetas de vídeo, data do jogo, adversário e o Arquivo de Vídeos (`📦 Arquivo`)
+### 2.2 Receber vídeo do celular sem cabos via QR Code (`📲 Receber vídeo do celular (QR)`)
+
+Gravou a partida no iPhone ou no celular Android e não quer perder tempo com cabo USB, adaptador ou iTunes? Com **`📲 Receber vídeo do celular (QR)`**, você envia o arquivo direto do celular para o seu PC pela rede Wi-Fi local — **100 % sem nuvens externas e sem perda de qualidade**.
+
+![Envio de vídeo do celular sem cabos via QR Code](images/14_mobile_qr_upload.png)
+
+**Como funciona em 4 passos rápidos:**
+
+1. **Abrir a janela de recebimento via QR Code:** Na tela inicial clique em **`📲 Do celular (QR)`** (logo abaixo de **📂 Adicionar vídeo**) — ou, já dentro do editor, na barra superior em **`📱 Vestiário ▾` → `📲 Vídeo do Celular (QR)`**. *(Certifique-se de que o DAVID foi iniciado com `start_lan.bat` ou que o compartilhamento Wi-Fi automático está ligado em `⚙ Configurações → 📱 Vestiário e Exportação`.)*
+2. **Escanear o QR Code com a câmera:** Aponte a câmera do seu iPhone ou Android para o QR Code na tela do PC e toque no link que abre no navegador do celular. Cada QR Code usa um token temporário seguro válido por **30 minutos**.
+3. **Escolher e enviar o vídeo:** Na página móvel do DAVID, selecione o vídeo do jogo na galeria (`MP4`, `MOV`, `M4V`, `MKV`, `AVI` ou `WEBM`) e toque em enviar. O arquivo é gravado em streaming diretamente no seu computador com barra de progresso ao vivo no PC (`⬆ Enviando…`).
+4. **Abrir direto para análise:** Assim que aparecer **`✅ Vídeo recebido com segurança no PC!`**, clique em **`▶ Abrir vídeo agora`** — a partida já entra automaticamente vinculada à sua equipe ativa e às suas etiquetas padrão!
+
+> 💡 **Dica:** Antes de gravar o arquivo, o DAVID checa automaticamente o espaço livre no seu HD (se o disco estiver quase cheio, avisa com segurança pelo código HTTP `507` em vez de travar o Windows). Para enviar um segundo vídeo, basta clicar em **`🔄 Novo QR code`**.
+
+---
+
+### 2.3 Etiquetas de vídeo, data do jogo, adversário e o Arquivo de Vídeos (`📦 Arquivo`)
 
 Assim que um vídeo é carregado ou selecionado na lista *Recentes / Arquivo de Vídeos*, aparece logo abaixo o cartão **🎬 Detalhes do Vídeo**:
 
@@ -267,7 +290,7 @@ Vídeos de handebol em Full-HD ocupam facilmente vários gigabytes. Clique no to
 
 ---
 
-### 2.3 Semáforo de Qualidade de Vídeo Amador e Calibração de Quadra em 4 Pontos
+### 2.4 Semáforo de Qualidade de Vídeo Amador e Calibração de Quadra em 4 Pontos
 
 Em ginásios amadores reais, a câmera raramente fica fixa como na TV: às vezes a luz pisca, o celular treme na arquibancada ou a filmagem sai na diagonal de um canto. O DAVID te ajuda automaticamente:
 
@@ -293,7 +316,7 @@ Para que o DAVID compare movimentações e jogadas mesmo a partir de ângulos in
 
 ---
 
-### 2.4 Visão Geral da Tela Principal
+### 2.5 Visão Geral da Tela Principal
 
 Ao clicar em **Iniciar análise →** na tela inicial, abre-se sua área de trabalho, projetada para ser limpa e direta:
 
@@ -305,10 +328,10 @@ Bem à esquerda ficam o logo do DAVID, o **seletor de modo** (por ex., `🎬 Mod
 
 1. **👥 Equipe** → **👥 Equipe e Elenco** (gerenciar equipes, atletas e jogadas) e **👕 Relação e Números** (números de camisa do dia de jogo e atletas convidados).
 2. **⚡ Análise** → **⚡ Auto-Análise**, **📊 Estatísticas da Temporada** (tendências e análise Com/Sem em quadra) e **🧠 Status de Aprendizado** (mostra tudo o que o DAVID já aprendeu).
-3. **📱 Vestiário** → **➕ Nova Sessão de Vestiário**, **📋 Sessões Salvas**, **▶ Abrir agora no Modo Vestiário**, **📱 Tablet e Wi-Fi (QR)** e **📦 Exportações Offline**.
+3. **📱 Vestiário** → **➕ Nova Sessão de Vestiário**, **📋 Sessões Salvas**, **▶ Abrir agora no Modo Vestiário**, **📱 Tablet e Wi-Fi (QR)**, **📦 Exportações Offline**, **📲 Vídeo do Celular (QR)**, **⏱ Marcação ao Vivo (Celular)** e **📥 Importar Marcações (.davidtags)**.
 4. **📦 Arquivo** → Abre diretamente o Gerenciador de Arquivo e Armazenamento de Vídeos.
 5. **🔧 Visualização** → Exibe ou oculta painéis extras conforme a necessidade (*Mapa de arremessos (Gol 3×3)*, *Scouting do Adversário*, *Estúdio Instagram-Reel*, *Filtros avançados*) ou mostra tudo temporariamente em **👁 Todas as opções**.
-6. **⬇ Exportar**, **❓ Ajuda** e **⚙** → Exportação de vídeo, Central de Ajuda pesquisável passo a passo (incluindo Sobre/Licença) e configurações centrais.
+6. **⬇ Exportar**, **❓ Ajuda**, **🐞 Reportar problema** e **⚙** → Exportação de vídeo, Central de Ajuda pesquisável passo a passo (incluindo Sobre/Licença), janela de debug IA em 1 clique e configurações centrais.
 
 #### 2. Área do Vídeo e Barra de Reprodução
 
@@ -332,7 +355,7 @@ Aqui você enxerga o jogo inteiro de uma vez: marcadores coloridos para **Apito*
 
 ---
 
-### 2.5 Análise Automática em 2 Fases
+### 2.6 Análise Automática em 2 Fases
 
 Sem tempo para ficar adiantando 60 minutos de jogo manualmente? Clique no topo em **⚡ Análise → ⚡ Auto-Análise**.
 
@@ -350,7 +373,7 @@ O DAVID já mostra a opção ideal para o seu PC com estimativa realista de temp
 
 ---
 
-### 2.6 Atribuição Turbo com GIF de 6 Quadros e Caixa Vermelha
+### 2.7 Atribuição Turbo com GIF de 6 Quadros e Caixa Vermelha
 
 Após uma Análise Profunda, o DAVID frequentemente detecta números de camisa que ainda não batem com certeza no elenco (por ex., um atleta da base relacionado, uma camisa dobrada lida como „8“ em vez de „3“ ou um adversário). Acima do vídeo aparece então a faixa **👤 Novo atleta detectado … – Atribuir agora**.
 
@@ -367,15 +390,16 @@ Um clique em **Atribuir agora** abre a janela **⚡ Atribuição Turbo de Atleta
 
 ---
 
-## Capítulo 3: Funções para Técnicos e Casos de Uso Passo a Passo (UC-T1 a UC-T8)
+## Capítulo 3: Funções para Técnicos e Casos de Uso Passo a Passo (UC-T1 a UC-T10)
 
 ### Resumo compacto de todas as ferramentas de técnico
 
 - **Marcação Rápida (`⚡ Marcar` e `🎞 Clipes`):** Lances com 1 clique nas teclas `1–9`, corte no segundo exato na linha do tempo, avaliações (`✓ Forte`, `• Neutro`, `! Melhorar`) e anotações técnicas.
+- **Live-Tagger de Ginásio (`/live-tag` e `.davidtags`):** Marcar lances 100 % offline no celular durante o jogo (com cronômetro de 1º/2º tempo e 9 botões grandes para o polegar) e sincronizar tudo em 1 clique no vídeo depois da partida.
 - **Jogadas e Playbook do Adversário (`👥 Equipe → 👥 Equipe e Elenco → Jogadas`):** Gerenciar combinações ofensivas próprias e jogadas do adversário, incluindo sinais de preparação e movimentação – o DAVID volta a reconhecê-las **sem IA**.
 - **Relação do Dia de Jogo e „Em Quadra“ (`👕 Relação e Números` e `🏃 Em Quadra`):** Números de camisa variáveis por partida, atletas convidados e registro de substituições em 1 clique para minutos jogados e saldo Com/Sem.
 - **Desenhos Táticos e Foco (`🎨 Desenho e Foco`):** Setas de deslocamento, linhas tracejadas de passe, linhas defensivas, círculos, spotlight animável de atleta, pausas congeladas (*Freeze-Frame*) e zoom recortado (*Foco-Crop*).
-- **Sessões de Vestiário (`📱 Vestiário`):** Montar preleções em segundos, apresentar ao vivo sem exportação no PC ou via QR Code no iPad/Android – ou levar 100 % offline em `.davidpack` para jogos fora de casa.
+- **Sessões de Vestiário, Clipe WhatsApp (`< 12 MB`) e PWA Offline (`📱 Vestiário`):** Montar preleções em segundos, apresentar ao vivo via QR Code no iPad/Android (inclusive deslizando em vertical no celular), exportar clipes WhatsApp-Feedback com cartões de título e levar tudo 100 % offline em `.davidpack` ou pela PWA estática (`pwa-static/`).
 
 ---
 
@@ -534,6 +558,52 @@ Um clique em **Atribuir agora** abre a janela **⚡ Atribuição Turbo de Atleta
 
 ---
 
+### UC-T9: Live-Tagger de Ginásio (`/live-tag`) — marcar lances 100 % offline no jogo e sincronizar em 1 clique no vídeo
+
+- **Objetivo:** Marcar todos os lances decisivos direto no banco ou na arquibancada durante o jogo — **100 % offline, sem Wi-Fi no ginásio** — e transformar essas marcações em clipes sincronizados no vídeo gravado em 15 segundos!
+- **Pré-requisito:** Celular ou tablet (iOS ou Android). A página `/live-tag` foi aberta uma vez antes da partida (via QR Code do PC ou pela PWA estática instalada).
+
+![Live-Tagger de Ginásio e Mapa de arremessos 3×3 no intervalo](images/13_live_tagger.png)
+
+**Passo a passo:**
+
+1. **Abrir antes da partida (funciona depois no modo avião):** No PC, clique na barra superior em **`📱 Vestiário ▾` → `⏱ Marcação ao Vivo (Celular)`** e escaneie o QR Code com o celular (ou abra direto o ícone da PWA estática instalada). A partir da primeira abertura, o app roda **100 % offline no modo avião** — com opção **`☀ Tela sempre ligada`** (Wake-Lock) para a tela não apagar durante o jogo.
+2. **Acionar o cronômetro do 1º e 2º tempo:** Digite opcionalmente o adversário em *Jogo / Adversário*. No apito inicial do árbitro, toque em **`▶ Início 1º tempo`** (em pedidos de tempo você pausa em **`⏸ Pausa`** e retoma em **`▶ Retomar`**). Na volta do intervalo, toque em **`▶ Início 2º tempo`**.
+3. **Marcar lances com 1 toque de polegar:** Opcionalmente escolha antes o número da camisa em **`Jogador # (opcional)`** e toque em um dos **9 botões grandes** pensados para usar sem tirar os olhos da quadra: **`⚽ Gol`**, **`🧤 Defesa`**, **`❌ Arremesso errado`**, **`⚡ Contra-ataque`**, **`🎯 Jogada`**, **`🛡️ Defesa (eq.)`**, **`🔄 Roubo de bola`**, **`⚠ Erro técnico`** e **`⏱ 7m`**. Cada registro fica salvo na hora no **`Registro`** local (`localStorage`); tocou sem querer? Basta **`↩ Desfazer`**.
+4. **Enviar as marcações para o PC após o jogo (2 formas simples):**
+   - *Por arquivo (sempre funciona, até no ônibus de volta):* Toque em **`📤 Compartilhar / Salvar .davidtags`** para enviar o arquivo leve `.davidtags` pelo **WhatsApp**, **AirDrop** ou salvar em Downloads.
+   - *Direto pelo Wi-Fi (no mesmo Wi-Fi/roteador do PC):* Toque em **`📡 Enviar para PC DAVID`** — as marcações caem automaticamente na **`📡 Caixa Wi-Fi`** do seu DAVID!
+5. **Importar no vídeo gravado:** No PC, abra o vídeo do jogo e clique em **`📱 Vestiário ▾` → `📥 Importar Marcações (.davidtags)`**. Selecione o registro em **`📡 Caixa Wi-Fi`** (com **`🔄 Atualizar`** se precisar) ou em **`📂 Escolher arquivo .davidtags`**.
+6. **Sincronização em 1 clique no apito inicial:** No fundo, leve o vídeo exatamente ao apito inicial do **1º tempo** e clique em **`⏱ Tempo atual do vídeo`** ao lado de *Início do 1º tempo no vídeo (seg ou MM:SS)*. Se a gravação incluir todo o intervalo contínuo ou recomeçar em outro ponto, preencha também *Início do 2º tempo no vídeo (opcional)*. Ajuste, se quiser, as margens **`Antes (s)`** e **`Depois (s)`** e clique em **`✅ Importar todas as cenas para o vídeo`** — todos os lances aparecem imediatamente cortados e etiquetados na linha do tempo!
+
+> 💡 **Dica prática:** Peça a um auxiliar técnico, atleta poupado ou pai na arquibancada para marcar no `/live-tag` enquanto outra pessoa filma o jogo: ao chegar em casa, basta juntar o vídeo com o `.davidtags` e a partida inteira fica cortada em um clique!
+
+---
+
+### UC-T10: Clipe WhatsApp-Feedback (`< 12 MB`), Deslizar em Vertical no Celular e PWA Offline Estática (`pwa-static/`)
+
+- **Objetivo:** Enviar feedback curto e visual direto no grupo de WhatsApp/Signal do time (sempre abaixo de 12 MB, com cartões de título e desenhos gravados), permitir que atletas naveguem pelos lances com um dedo no celular e hospedar o app offline do DAVID a custo zero.
+- **Pré-requisito:** Uma Sessão de Vestiário montada (ver UC-T4) para o Clipe WhatsApp; para a PWA estática, acesso opcional ao GitHub Pages ou hospedagem HTTPS própria.
+
+**Passo a passo:**
+
+1. **Exportar Clipe WhatsApp-Feedback (`< 12 MB`) com cartões de título e câmera lenta:**
+   - Abra sua Sessão de Vestiário em **`📱 Vestiário ▾` → `➕ Nova Sessão de Vestiário`** (ou edite uma sessão salva), organize 2 a 6 lances-chave, escreva uma **nota técnica** objetiva em cada clipe e ligue **`0.5×`** nos lances que deseja em câmera lenta.
+   - Expanda **`📦 Criar exportação offline`**, abra **`⚙ Personalizar`** e selecione em **`Formato`** a opção **`💬 Clipe WhatsApp (cartões de título + câmera lenta, <12 MB)`**.
+   - Clique em **`⬇ Criar exportação`**. O DAVID gera automaticamente **cartões de título de 2 segundos** com sua anotação antes de cada clipe, grava os desenhos táticos direto na imagem, aplica câmera lenta `0.5×` nos clipes marcados e ajusta a compressão para o arquivo MP4 final ficar sempre **abaixo de 12 MB** — pronto para mandar no WhatsApp ou Signal sem travar nem perder nitidez!
+2. **Deslizar em vertical no celular (`/session` em telas até 640 px):**
+   - Quando um atleta ou técnico abre o app Vestiário (`/session`) em um celular na vertical, o DAVID ativa automaticamente a navegação por toque de bolso (**`◀ Deslizar = próximo lance ▶`**).
+   - Basta **deslizar o dedo para a esquerda ou direita** sobre o vídeo (ou sobre o cartão da nota técnica) para pular na hora para o próximo lance ou o anterior, com a lista compacta de clipes logo abaixo.
+3. **Hospedagem gratuita (R$ 0) da PWA Offline Estática (`pwa-static/`):**
+   - Quer que atletas e comissão técnica consigam abrir o app Vestiário (para `.davidpack`) e o Live-Tagger (`/live-tag`) no iPhone, iPad ou Android **sem precisar ligar o notebook antes**?
+   - A pasta **`pwa-static/`** do DAVID 1.0 traz a versão estática independente (~120–250 KB, **0 vídeos enviados para servidores**, 100 % privada em `IndexedDB` e `localStorage`).
+   - Siga os 5 passos descritos em **`pwa-static/DEPLOY_ANLEITUNG.md`** para publicar de graça no **GitHub Pages** ou em um domínio HTTPS próprio (por ex., `david.carloslucas.de`).
+   - Depois de abrir o link HTTPS uma única vez no celular/tablet e tocar em *Compartilhar → Adicionar à Tela de Início* (iOS) ou *Instalar app* (Android), todo o aplicativo funciona **100 % offline no modo avião**!
+
+> 💡 **Dica prática:** Sempre que atualizar o DAVID 1.0, rode `python scripts/build_static_pwa.py` e envie novamente a pasta `pwa-static/` — o Service Worker atualiza automaticamente todos os celulares e tablets da equipe.
+
+---
+
 ## Capítulo 3B: Pais e Atletas Individuais (2 Casos de Uso Compactos Passo a Passo)
 
 O DAVID 1.0 também foi pensado para pais, jovens atletas e jogadores individuais que, sem jargão tático complicado, querem montar vídeos de recordação ou acompanhar a própria evolução ao longo da temporada.
@@ -572,7 +642,7 @@ O DAVID 1.0 também foi pensado para pais, jovens atletas e jogadores individuai
 
 ---
 
-## Capítulo 4: Funções para Treinadores de Goleiros e Casos de Uso Passo a Passo (UC-GOL1 a UC-GOL4)
+## Capítulo 4: Funções para Treinadores de Goleiros e Casos de Uso Passo a Passo (UC-GOL1 a UC-GOL5)
 
 Treinamento de goleiros é um universo à parte no handebol. Quando depois do jogo você quer saber por que os arremessos de meia distância sempre entram no canto inferior esquerdo ou como seu goleiro se posiciona no tiro de 7 metros, você não precisa de lista de jogadas ensaiadas nem de menus de defesa 6:0/5:1 – você precisa de agilidade, clareza e o mapa do gol sempre à vista.
 
@@ -668,6 +738,24 @@ Foi exatamente para isso que o DAVID 1.0 criou o modo dedicado **`🧤 Treinador
 5. **Apagar e seguir:** No app Vestiário, **`✨ Ocultar ao dar Play`** já vem ligado por padrão: ao tocar em Play, seus traços ao vivo desaparecem suavemente – ou toque em **`🧹 Limpar`** / **`↩ Desfazer`**.
 
 > 💡 **Dica:** Seus desenhos ao vivo com **`✏️ Caneta`** no app Vestiário ficam em uma camada temporária separada e nunca sobrescrevem os desenhos preparados no PC! Com **`👁 Gráficos PC`** você liga e desliga as setas do PC quando quiser.
+
+---
+
+### UC-GOL5: Análise ao Vivo 3×3 no Intervalo no Celular ou Tablet (`/live-tag → 🧤 Goleiro ao vivo`)
+
+**Objetivo:** Registrar cada arremesso adversário ao vivo no banco ou na arquibancada em apenas 2–3 toques (número do arremessador + canto 3×3 do gol + resultado) e ter um **`Mapa de arremessos`** completo pronto para mostrar ao goleiro **assim que soa o apito do intervalo** — muito antes de o vídeo chegar ao PC!
+
+**Duração:** Em tempo real durante o 1º tempo e o 2º tempo (1 minuto de preleção no intervalo)
+
+**Passo a passo:**
+
+1. **Abrir a aba de Goleiro no Live-Tagger:** Abra `/live-tag` no celular ou tablet (via QR Code em **`📱 Vestiário ▾` → `⏱ Marcação ao Vivo (Celular)`** ou pela PWA estática instalada no modo avião) e toque no topo na aba **`🧤 Goleiro ao vivo`**.
+2. **Toque 1 – Arremessador adversário e posição:** Escolha o número da camisa em **`Arremessador adversário #`** (você pode digitar qualquer número) e selecione a **`Posição do arremesso`** (`PE`, `AE`, `C`, `AD`, `PD`, `PV` ou `7m`).
+3. **Toque 2 – Zona do gol 3×3 e resultado:** Toque no quadrante atingido da **`Zona do gol`** (`SE`, `SC`, `SD`, `ME`, `MC`, `MD`, `IE`, `IC`, `ID`) e confirme na hora o resultado: **`🧤 Defesa`**, **`⚽ Gol sofrido`** ou **`🧱 Fora/Bloqueio`**. O registro é salvo imediatamente com o tempo exato do cronômetro (se errar, toque em **`↩ Desfazer`**).
+4. **Ler o Mapa de arremessos no intervalo:** Logo abaixo, o painel **`Mapa de arremessos (n)`** atualiza ao vivo com 4 cartões KPI (**`Aprov.`**, **`Defesas`**, **`Gols sof.`**, **`Fora/Bloq.`**), o mapa de calor colorido do gol 3×3 e a lista **`Por arremessador`** (mostrando na hora padrões como *„#9 AE arremessou 4× — 3× rasteiro no IE!“*). Basta mostrar a tela direto ao seu goleiro no vestiário!
+5. **Importar no vídeo depois do jogo:** Ao fim da partida, toque em **`📤 Compartilhar / Salvar .davidtags`** (WhatsApp/AirDrop) ou em **`📡 Enviar para PC DAVID`**. Ao importar em **`📱 Vestiário ▾` → `📥 Importar Marcações (.davidtags)`**, o DAVID sincroniza todos os arremessos 3×3 direto no vídeo gravado e nas **`📊 Estatísticas da Temporada`**!
+
+> 💡 **Dica:** Tem um goleiro reserva no banco? Entregue o tablet no modo avião com **`🧤 Goleiro ao vivo`** aberto — ele fica 100 % ligado nos cantos preferidos dos arremessadores adversários e chega ao intervalo com o mapa de calor prontinho para a preleção!
 
 ---
 
@@ -910,7 +998,7 @@ O DAVID 1.0 calcula todos os seus clipes marcados, mapas de arremessos, jogadas 
 
 ## Capítulo 7: Visão Alfabética de Todas as Funções (A–Z)
 
-Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqui estão **todas as 48 funções importantes do DAVID 1.0** organizadas rigorosamente de A a Z em português brasileiro – com utilidade clara e o caminho exato de cliques.
+Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqui estão **todas as 54 funções importantes do DAVID 1.0** organizadas rigorosamente de A a Z em português brasileiro – com utilidade clara e o caminho exato de cliques.
 
 | Função | Para que serve | Onde encontrar (caminho de cliques) |
 | :--- | :--- | :--- |
@@ -927,6 +1015,7 @@ Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqu
 | **Caneta Tática (Desenho no PC e Dedo/Pencil no Vestiário)** | No PC desenha setas, linhas de passe, linhas, círculos, spotlights e textos permanentes nos clipes; no tablet oferece caneta para dedo/Apple Pencil que nada sobrescreve e some ao dar Play. | PC: abaixo do vídeo → **`🎨 Desenho e Foco`**; Tablet/Vestiário: barra de toque → **`✏️ Caneta`** |
 | **Central de Ajuda e Atalhos de Teclado** | Guias passo a passo interativos com campo de busca, botões diretos para agir e tabela completa de atalhos de teclado. | Barra superior → **`❓ Ajuda`** (ou na tela inicial → **`❓ Ajuda`**) |
 | **Checagem de PC e Auto-Otimização** | Mede núcleos de CPU, memória RAM e espaço livre em disco e define automaticamente perfil (`🌿 Econômico` / `⚖ Equilibrado` / `🚀 Rápido`), FPS e resolução ideais. | **`⚙`** → **`⚡ IA e Desempenho`** → **`🔄 Checar PC novamente e otimizar`** |
+| **Clipe WhatsApp-Feedback (`< 12 MB`)** | Exporta 2–6 lances da Sessão de Vestiário em um MP4 compacto (`< 12 MB`) com cartões de título automáticos de 2 s, desenhos gravados e câmera lenta `0.5×` – pronto para WhatsApp e Signal. | **`📱 Vestiário ▾`** → **`➕ Nova Sessão de Vestiário`** → **`📦 Criar exportação offline`** → **`⚙ Personalizar`** → **`💬 Clipe WhatsApp (<12 MB)`** |
 | **`.davidpack` (Pacote Offline de Vestiário)** | Arquivo compacto com todos os clipes, desenhos e notas técnicas de uma preleção – roda 100 % sem Wi-Fi e sem notebook no iPad e Android. | **`📱 Vestiário ▾`** → **`➕ Nova Sessão de Vestiário`** → **`📦 Criar exportação offline`** → formato **`📦 .davidpack`** |
 | **`.davidteam` (Pacote Inicial da Equipe)** | Arquivo leve com elenco, jogadas, Playbook do Adversário, etiquetas, padrões aprendidos e templates Instagram – compartilhado em 10 segundos com auxiliares técnicos ou pais. | **`⚙`** → **`👤 Perfil e Início`** → **`📦 Pacote Inicial da Equipe (.davidteam)`** (ou em **`👥 Equipe e Elenco`** → **`📤 Compartilhar equipe (.davidteam)`**) |
 | **Detecção de Jogadas (sem IA)** | Reconhece jogadas próprias e do adversário incluindo sinais de preparação (mesmo invertidas após virada de lado no 2º tempo!) sem instalar IA – e aprende a cada clique (`✓ Aplicar` / `✕ Errado`). | Barra lateral **`🎞 Clipes`** → **`Clipe ativo`** → **`🔍 Detectar preparação`** / **`🎯 Detectar jogada`** |
@@ -941,8 +1030,10 @@ Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqu
 | **Filtros da Linha do Tempo e Botão Clipes IA** | Mostra todos os clipes, marcadores de apito/comemoração/pausa e permite ocultar ou reexibir sugestões de IA pendentes com 1 clique. | Linha do tempo abaixo do vídeo → **`🤖 Clipes IA`**; filtros completos na aba **`🎞 Clipes`** |
 | **Foco-Crop e Zoom→Crop** | Define um recorte exato por clipe (desenhando um retângulo ou aproveitando direto o zoom atual) – ideal para Reels 9:16 e zoom na área do gol. | Abaixo do vídeo → **`🎨 Desenho e Foco`** → **`✂ Crop`** ou dar zoom (`+`) e **`🔍 Zoom→Crop`** |
 | **Freeze-Frame (Pausa Congelada)** | Pausa automaticamente o vídeo em um momento com desenho tático por 0,5 a 10 segundos tanto na reprodução quanto na exportação. | Abaixo do vídeo → **`🎨 Desenho e Foco`** → campo **`Freeze: … s`** |
+| **Goleiro ao Vivo – Mapa de Arremessos 3×3 (`/live-tag`)** | Registra arremessos adversários no banco em 2 toques (camisa + zona 3×3 + resultado) e exibe na hora o **`Mapa de arremessos`** com aproveitamento e padrões por arremessador no intervalo. | **`📱 Vestiário ▾`** → **`⏱ Marcação ao Vivo (Celular)`** → aba **`🧤 Goleiro ao vivo`** (ou `/live-tag` na PWA offline) |
 | **IA Nível A (Análise Imediata sem IA)** | Roda sem pacotes extras em qualquer notebook: detecta apitos do árbitro, comemorações de gol, pausas e lados da quadra, marcando tudo em cores na linha do tempo. | Barra superior → **`⚡ Análise ▾`** → **`⚡ Auto-Análise`** → **`⚡ Só Análise Rápida`** (ou Fase 1 no modo de 2 fases) |
 | **IA Nível B (YOLO + ByteTrack + OCR na CPU)** | IA local opcional sem placa de vídeo cara (sem NVIDIA): acompanha atletas, lê números de camisa (OCR) e sugere clipes por jogador. | **`⚡ Análise ▾`** → **`⚡ Auto-Análise`** ou instalar em **`⚙`** → **`⚡ IA e Desempenho`** → **`⬇ Instalar`** (ou `install_ai_cpu.bat`) |
+| **Live-Tagger de Ginásio (`.davidtags`)** | App móvel 100 % offline para marcar lances no ginásio (cronômetro 1º/2º tempo + 9 botões grandes), compartilhar `.davidtags` ou enviar via Wi-Fi e sincronizar em 1 clique no apito inicial. | **`📱 Vestiário ▾`** → **`⏱ Marcação ao Vivo (Celular)`** (importar em **`📥 Importar Marcações (.davidtags)`**) |
 | **Loop e Playlist** | **`🔁 Loop`** (`L`) repete o clipe atual continuamente; **`📋 Playlist`** reproduz em sequência automática todos os clipes filtrados no momento. | Barra de controle abaixo do vídeo → **`🔁 Loop`** / **`📋 Playlist`** |
 | **Mapa de Arremessos (Gol 3×3)** | Gol interativo com 9 quadrantes (`SE`–`ID`), posições de arremesso (`PE`–`7m`), resultado (`Defesa`/`Gol sofrido`/`Fora/Bloqueio`) e mapa de calor do aproveitamento do goleiro. | No modo Goleiro direto na aba **`⚡ Marcar`**; nos demais modos em **`🔧 Visualização ▾`** → **`Mapa de arremessos (Gol 3×3)`** (ou aba **`🎯 Tática`**) |
 | **Modo Projetor / TV** | Coloca o app Vestiário em tela cheia sem bordas para TV ou projetor – incluindo ponteiro laser vermelho ao segurar o dedo na tela. | No app Vestiário (`/session`) no topo direito → **`📺 TV`** (sair em **`✕ Sair da TV`**) |
@@ -951,9 +1042,12 @@ Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqu
 | **Perspectiva da Câmera** | Ajuda o DAVID a compensar ângulos típicos de ginásios amadores (`Auto`, `Arquibancada Centro`, `Diagonal / Canto`, `Atrás do gol`, `Celular / em movimento`). | Tela inicial → **`🎬 Detalhes do Vídeo`** → **`📷 Perspectiva da câmera`** (padrão em **`⚙`** → **`⚡ IA e Desempenho`**) |
 | **Playbook do Adversário e Scouting** | Banco de dados próprio para jogadas adversárias com sinais de preparação, aprendizado por adversário, notas de scouting e tags especiais (`Atleta-chave`, `Ponto fraco GOL`, etc.). | **`👥 Equipe ▾`** → **`👥 Equipe e Elenco`** → **`Jogadas`** → **`🎯 Playbook do Adversário`** (e modo **`Técnico – Tema de Foco`** → **`🎯 Análise do Adversário / Scouting`**) |
 | **Proteção contra Cliques Duplos e Nomes Inválidos** | Evita ações duplicadas por clique duplo acidental ou tecla travada e higieniza nomes de arquivo inválidos no Windows (caracteres especiais ou nomes reservados como `CON`/`NUL`). | Ativa automaticamente em todo o DAVID 1.0 para proteger seus dados |
-| **PWA Offline (App de Vestiário para Tablet)** | Aplicativo web instalável no iPad/Android („Adicionar à Tela de Início“) que reproduz sessões `.davidpack` salvas na memória local (IndexedDB) totalmente sem internet. | Abrir `/session` no navegador do tablet (via QR Code em **`📱 Vestiário ▾`** → **`📱 Tablet e Wi-Fi (QR)`**) |
+| **PWA Offline (App de Vestiário para Tablet e Celular)** | Aplicativo web instalável no iPad/iPhone/Android („Adicionar à Tela de Início“) que reproduz sessões `.davidpack` em `IndexedDB` sem internet – incluindo gesto **deslizar em vertical** no celular. | Abrir `/session` no navegador do tablet/celular (via QR Code em **`📱 Vestiário ▾`** → **`📱 Tablet e Wi-Fi (QR)`**) |
+| **PWA Offline Estática (`pwa-static/`)** | Versão estática independente (~120–250 KB, hospedagem gratuita no GitHub Pages ou domínio HTTPS próprio) para abrir Vestiário e `/live-tag` no modo avião sem ligar o notebook; 0 vídeos no servidor. | Pasta **`pwa-static/`** e guia **`pwa-static/DEPLOY_ANLEITUNG.md`** (gerar novamente com `python scripts/build_static_pwa.py`) |
 | **QR Code e Compartilhamento Wi-Fi** | Gera QR Code para exibição ao vivo ou download direto de `.davidpack` no tablet; o início automático em Wi-Fi é ativado com uma caixinha. | **`📱 Vestiário ▾`** → **`📱 Tablet e Wi-Fi (QR)`**; início automático em **`⚙`** → **`📱 Vestiário e Exportação`** (ou `start_lan.bat`) |
+| **Receber Vídeo do Celular (QR Code)** | Transfere vídeos do iPhone ou Android direto para o PC pelo Wi-Fi local via QR Code (sem cabo USB nem iTunes, token seguro de 30 min e checagem automática de espaço livre). | Tela inicial → **`📲 Do celular (QR)`** ou barra superior → **`📱 Vestiário ▾`** → **`📲 Vídeo do Celular (QR)`** |
 | **Relação e Números do Dia de Jogo** | Controla números de camisa diferentes só para uma partida (por ex., hoje `#8` em vez de `#5`), alerta em vermelho números repetidos e inclui convidados sem alterar o elenco base. | Barra superior → **`👥 Equipe ▾`** → **`👕 Relação e Números`** (ou na barra „Em Quadra“ → **`👕 Números`**) |
+| **Reportar Problema (Debug IA 1 Clique)** | Coleta automaticamente os últimos 30 cliques anonimizados (Breadcrumbs), histórico de API e erros de interface (mascarando PINs como `***` e caminhos como `<USER>`) para copiar para IA/Suporte, salvar `.zip`, enviar e-mail ou abrir Issue no GitHub. | Barra superior → **`🐞`** (ou **`❓ Ajuda`** → **`🐞 Reportar problema`**, ou **`⚙`** → **`🛠 Sistema e Manutenção`**) |
 | **Seletor de Modo e Visualização (`🔧 Visualização ▾`)** | Troca seu modo principal de trabalho ou ativa/oculta painéis extras individuais (`Mapa de arremessos`, `Scouting do Adversário`, `Estúdio Instagram-Reel`, `Filtros avançados`) e **`👁 Todas as opções`**. | Barra superior esquerda (botão de modo) ou topo direito → **`🔧 Visualização ▾`** |
 | **Semáforo de Qualidade de Vídeo** | Avalia automaticamente brilho, cintilação, trepidação e bordas pretas (`🟢` / `🟡` / `🔴`) e liga compensação automática de imagem. | Tela inicial em **`🎬 Detalhes do Vídeo`** e na barra superior ao lado do título do vídeo (clique para checar de novo) |
 | **Sessão de Vestiário (Ao Vivo e Offline)** | Monta clipes selecionados com ordem, notas técnicas e PIN opcional para preleções em iPad, tablet Android ou projetor – ao vivo na hora ou em pacote offline. | Barra superior → **`📱 Vestiário ▾`** (ou na aba **`🎞 Clipes`** → **`📱 Sessão de Vestiário`**) |
@@ -971,11 +1065,11 @@ No ginásio, depois de uma rodada corrida ou no domingo à noite, acontece com t
 
 - **`🩺 Doutor do Sistema`** (**`⚙`** → **`🛠 Sistema e Manutenção`**): Verifica banco de dados, pastas, ferramentas de vídeo (FFmpeg) e espaço livre com semáforos claros (`🟢`/`🟡`/`🔴`) e resolve falhas comuns em **`🔧 Reparar automaticamente`**.
 - **`💾 Backups automáticos (últimos 7 dias)`**: O DAVID faz backup automático do seu banco de dados. Se algo der errado, basta clicar em **`♻ Restaurar`** para voltar a um ponto anterior (e antes disso o DAVID salva automaticamente uma cópia de segurança do estado atual!).
-- **`🐞 Pacote de diagnóstico (.zip)`**: Cria em um clique um pequeno pacote de erro sem vídeos e **100 % limpo em privacidade** (nomes de usuário e caminhos privados do Windows são anonimizados automaticamente), pronto para enviar via **`✉ Reportar por e-mail`**.
+- **`🐞 Reportar problema` (Sistema de Debug IA em 1 Clique):** Coleta automaticamente seus últimos **30 cliques anonimizados (Breadcrumbs)**, o rastreamento de chamadas API e erros de interface — **100 % protegido em privacidade** (PINs ocultados como `***`, caminhos do PC trocados por `<USER>`, zero vídeos e zero nomes de atletas) — e oferece 3 caminhos práticos: **`📋 Copiar para IA / Suporte`**, **`📦 Salvar Pacote Debug (.zip)`** e **`✉ Enviar por E-mail` / `🐙 Abrir Issue no GitHub`**.
 
 ![Doutor do Sistema, backups automáticos e diagnóstico](images/12_system_doctor.png)
 
-Veja os **16 imprevistos mais comuns do dia a dia** e como resolver cada um em segundos:
+Veja os **18 imprevistos mais comuns do dia a dia** e como resolver cada um em segundos:
 
 ---
 
@@ -1145,22 +1239,51 @@ Veja os **16 imprevistos mais comuns do dia a dia** e como resolver cada um em s
 
 ---
 
-### 16. Encontrou um bug ou precisa de ajuda pessoal
+### 16. Encontrou um bug ou precisa de ajuda pessoal – `🐞 Reportar problema` (Debug IA em 1 Clique)
 
-- **❓ Problema / Sintoma:** Um erro se repete ou você quer enviar um relato de bug ou sugestão diretamente ao desenvolvedor.
-- **🔎 Causa provável:** Para investigar a fundo um erro, é preciso ter os logs técnicos exatos – sem que você tenha de procurar arquivos de log no HD.
+- **❓ Problema / Sintoma:** Um erro se repete, um botão não responde, ou você quer relatar rapidamente uma falha ao desenvolvedor ou colar os dados técnicos em um assistente de IA para resolver na hora.
+- **🔎 Causa provável:** Para diagnosticar um bug sem idas e vindas demoradas, são necessários os últimos passos feitos na tela, o rastreamento de API e os logs de erro — sem que você precise caçar arquivos no HD nem expor dados pessoais do clube.
+
+![Reportar problema e Sistema de Debug IA em 1 Clique](images/15_bug_report_debug.png)
+
 - **✅ Solução passo a passo:**
-  1. Abra **`⚙`** → **`🛠 Sistema e Manutenção`** (ou em **`❓ Ajuda`** no canto inferior esquerdo clique em **`🐞 Pacote de diagnóstico`**).
-  2. Escreva no campo **`O que você estava fazendo? (opcional)`** 1–2 frases curtas (por ex., `Ao exportar em 9:16 apareceu o erro ERR-4F2A19`).
-  3. Clique em **`🐞 Gerar pacote de diagnóstico (.zip)`**. O DAVID baixa um arquivo `.zip` minúsculo – **sem seus vídeos** e **100 % limpo em privacidade** (sem nomes de usuário ou caminhos privados).
-  4. Clique ao lado em **`✉ Reportar por e-mail`**: seu aplicativo de e-mail abre na hora uma mensagem preenchida para `scrum@carloslucas.de`. Anexe o arquivo `.zip` gerado e envie!
+  1. **Abrir com 1 clique:** Clique em **`🐞`** na barra superior, em **`❓ Ajuda` → `🐞 Reportar problema`**, em **`⚙` → `🛠 Sistema e Manutenção` → `Reportar problema (Debug IA)`** — ou diretamente no botão **`🐞 Reportar`** em qualquer aviso vermelho de erro!
+  2. **Escolher categoria e nota curta:** Selecione o que não está funcionando (*Botão não responde*, *Vídeo não carrega*, *Análise / exportação travada*, *Erro visual*, *iPad / Wi-Fi* ou *Outro*) e escreva, se quiser, 1 frase curta em **`Nota curta (opcional, 1 frase basta)`**.
+  3. **Conferir o resumo coletado automaticamente:** O DAVID reúne sozinho os últimos **30 cliques anonimizados (Breadcrumbs)**, o **rastreamento de API** recente (até 20 alertas/chamadas), erros de interface, idioma, modo ativo, tamanho da tela e blocos de erro do servidor. O selo **`🔒 Privacidade ativa`** garante que PINs/tokens são mascarados como **`***`**, caminhos do Windows viram **`<USER>`** e **nunca** entram vídeos nem nomes de atletas.
+  4. **Escolher um dos 3 caminhos fáceis de envio:**
+     - **`📋 Copiar para IA / Suporte`:** Copia o relatório estruturado pronto para colar direto em um assistente de IA ou chat de suporte.
+     - **`📦 Salvar Pacote Debug (.zip)`:** Baixa o pacote completo `.zip` anonimizado para o seu PC.
+     - **`✉ Enviar por E-mail`** *(abre rascunho preenchido para `scrum@carloslucas.de`)* ou **`🐙 Abrir Issue no GitHub`** *(abre direto o formulário de Issue preenchido)*.
 
-> 💡 **Dica:** Se você mesmo quiser dar uma olhada rápida nos registros, expanda na mesma seção **`📜 Mostrar visualização de logs ao vivo`** (atualizável em **`🔄 Atualizar logs`**).
+> 💡 **Dica:** Se você mesmo quiser dar uma olhada rápida nos registros ao vivo, expanda em **`⚙` → `🛠 Sistema e Manutenção`** a seção **`📜 Mostrar visualização de logs ao vivo`** (atualizável em **`🔄 Atualizar logs`**).
+
+---
+
+### 17. Envio de vídeo do celular via QR Code falha ou erro de disco cheio (`HTTP 507`)
+
+- **❓ Problema / Sintoma:** O celular não consegue abrir a página de envio do QR Code, o envio trava no meio ou aparece uma mensagem de erro **`HTTP 507`** / falta de espaço em disco.
+- **🔎 Causa provável:** O DAVID não foi aberto no modo Wi-Fi (`start_lan.bat`), o Firewall do Windows bloqueia a porta TCP `8765`, o Wi-Fi do ginásio isola os aparelhos entre si, o QR Code venceu após 30 minutos ou o HD do PC não tem espaço livre suficiente para receber um vídeo grande.
+- **✅ Solução passo a passo:**
+  1. **Confirmar modo LAN e mesmo Wi-Fi:** Inicie o DAVID por **`start_lan.bat`** (ou ligue o início Wi-Fi automático em **`⚙` → `📱 Vestiário e Exportação`**) e confirme que PC e celular estão no **mesmo Wi-Fi** (ou no **Roteador Wi-Fi / Hotspot** do celular se o Wi-Fi do ginásio bloquear conexões diretas).
+  2. **Renovar QR Code vencido:** Por segurança, cada link QR expira após **30 minutos**. Se passou desse tempo, basta clicar em **`🔄 Novo QR code`** e escanear novamente com a câmera.
+  3. **Resolver erro de disco cheio (`HTTP 507`):** O DAVID checa automaticamente o espaço livre antes de gravar o vídeo para proteger o Windows. Abra **`⚙` → `💾 Armazenamento e Arquivo` → `🧹 Limpar cache selecionado`** ou libere espaço em **`📦 Arquivo`** com **`📦 Economizar espaço`** / **`☁️ Mover para o arquivo`** (deixe idealmente pelo menos o dobro do tamanho do vídeo livre no HD) e repita o envio.
+
+---
+
+### 18. Marcações do Live-Tagger (`.davidtags`) fora de sincronia com o vídeo (Sincronização em 1 clique no apito inicial)
+
+- **❓ Problema / Sintoma:** Você importou um arquivo `.davidtags` do Live-Tagger de Ginásio, mas os clipes na linha do tempo começam vários minutos antes ou depois do lance real no vídeo.
+- **🔎 Causa provável:** A câmera começou a gravar alguns minutos antes do apito inicial (ou continuou gravando durante todo o intervalo entre o 1º e o 2º tempo), enquanto o cronômetro do `/live-tag` partiu de `00:00` exatamente no apito inicial.
+- **✅ Solução passo a passo:**
+  1. **Abrir a janela de importação:** Com o vídeo do jogo aberto, clique na barra superior em **`📱 Vestiário ▾` → `📥 Importar Marcações (.davidtags)`** e escolha seu registro na **`📡 Caixa Wi-Fi`** ou em **`📂 Escolher arquivo .davidtags`**.
+  2. **Alinhar o apito inicial do 1º tempo em 1 clique:** Pause o vídeo exatamente no apito inicial do **1º tempo** e clique em **`⏱ Tempo atual do vídeo`** ao lado de **`Início do 1º tempo no vídeo (seg ou MM:SS)`** (ou digite o tempo exato, por ex. `03:42`).
+  3. **Alinhar também o 2º tempo (se precisar):** Se o vídeo único inclui o intervalo inteiro ou se a câmera pausou no intervalo, avance até o apito inicial do **2º tempo** e preencha **`Início do 2º tempo no vídeo (opcional)`** — o DAVID alinha automaticamente cada tempo no segundo exato!
+  4. **Ajustar margens e importar:** Defina **`Antes (s)`** e **`Depois (s)`** (por ex., `6` s antes e `4` s depois) e clique em **`✅ Importar todas as cenas para o vídeo`**. *(Se já tiver importado com deslocamento errado, exclua esses clipes na aba **`🎞 Clipes`** e importe de novo com o apito inicial exato em 10 segundos!)*
 
 ---
 
 ## Conclusão, Contato e Dica de Impressão
 
 - **Ajuda interativa direto no DAVID 1.0:** Em **❓ Ajuda** no canto superior direito você acessa sempre os cartões pesquisáveis passo a passo e os atalhos de teclado – além do link direto de volta para este manual.
-- **Autoajuda e suporte:** Em caso de dúvidas ou problemas, o **🩺 Doutor do Sistema** em **⚙ Configurações → 🛠 Sistema e Manutenção** ajuda na hora. Para feedback ou relato de bugs, gere um **🐞 Pacote de diagnóstico (.zip)** limpo em privacidade e envie para **scrum@carloslucas.de**.
+- **Autoajuda e debug IA em 1 clique:** Em caso de dúvidas ou problemas, o **🩺 Doutor do Sistema** em **⚙ Configurações → 🛠 Sistema e Manutenção** ajuda na hora. Para bugs ou suporte rápido, clique em **🐞 Reportar problema** para copiar o resumo anonimizado para IA/Suporte, salvar um **📦 Pacote Debug (.zip)** ou enviar diretamente para **scrum@carloslucas.de**.
 - **Salvar como PDF:** Abra `docs/HANDBUCH_pt-BR.html` (ou `/handbuch?lang=pt-BR` no DAVID 1.0) e clique em **🖨 Imprimir / Salvar como PDF** – todas as páginas, tabelas, dicas e imagens são formatadas automaticamente em fundo claro pronto para impressão.

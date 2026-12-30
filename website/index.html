@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAVID 1.0 — Handball-Videoanalyse kostenlos für Amateurvereine</title>
+  <meta name="description" content="DAVID 1.0 bringt kostenlose Profi-Handball-Videoanalyse mit Spielzug-Erkennung, Torwart-3×3-Wurfbildern, Offline-Kabinen-App, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DAVID 1.0 — Handball-Videoanalyse kostenlos für Amateurvereine">
+  <meta property="og:description" content="Profi-Videoanalyse für jeden Amateurhandball-Verein — 100 % kostenlos, 100 % lokal, keine GPU nötig, in 4 Sprachen.">
+  <meta property="og:url" content="https://david.carloslucas.de/index.html">
+  <meta property="og:image" content="https://david.carloslucas.de/assets/og-david.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="./css/site.css">
+</head>
+<body data-page-title-key="meta.title_home">
+  <!-- Sticky Glass Header -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="./index.html" class="brand-logo">
+          <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+          <span class="brand-text">
+            <span class="brand-name">DAVID 1.0</span>
+            <span class="brand-sub">Handball Analysis</span>
+          </span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="./index.html" class="active" aria-current="page" data-s18n="nav.home">Start</a></li>
+          <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+          <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+          <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+          <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+        </ul>
+
+        <div class="nav-right">
+          <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+            <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+            <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+            <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+          </div>
+          <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+        </div>
+
+        <button type="button" id="btnMobileNav" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Menü öffnen oder schließen" data-s18n-aria-label="nav.menu_toggle">
+          <span class="mobile-menu-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="mobileNavBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <div id="mobileNavDrawer" class="mobile-drawer" aria-hidden="true">
+    <ul class="mobile-drawer-links">
+      <li><a href="./index.html" class="active" aria-current="page" data-s18n="nav.home">Start</a></li>
+      <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+      <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+      <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+      <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+    </ul>
+    <div class="lang-switcher" role="group" aria-label="Sprache wählen" data-s18n-aria-label="nav.lang_label">
+      <button type="button" class="lang-btn active" data-site-lang="de" aria-pressed="true">DE</button>
+      <button type="button" class="lang-btn" data-site-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-PT" aria-pressed="false">PT-PT</button>
+      <button type="button" class="lang-btn" data-site-lang="pt-BR" aria-pressed="false">PT-BR</button>
+    </div>
+    <a href="./app/index.html" class="nav-cta-app" data-s18n="nav.open_app">Kabinen-App</a>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow" data-s18n="home.hero_badge">Handball-Videoanalyse · Version 1.0 · 100 % Kostenlos</span>
+            <h1 class="hero-title" data-s18n="home.hero_title">Profi-Videoanalyse für jeden Amateurhandball-Verein.</h1>
+            <p class="hero-subtitle" data-s18n="home.hero_subtitle">DAVID bringt Spielzug-Erkennung, Torwart-Wurfbilder, Kabinen-App für iPad &amp; Smartphone, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop — komplett kostenlos und 100 % lokal.</p>
+
+            <div class="hero-badges">
+              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_free">100 % Kostenlos</span></span>
+              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_nogpu">Keine GPU nötig</span></span>
+              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_local">100 % Lokal &amp; DSGVO</span></span>
+              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_langs">4 Sprachen</span></span>
+            </div>
+
+            <div class="hero-actions">
+              <a href="./download.html" class="btn btn-primary btn-lg" data-s18n="home.cta_download">Für Windows herunterladen</a>
+              <a href="./app/index.html" class="btn btn-secondary btn-lg" data-s18n="home.cta_app">Web-App öffnen (Kabine)</a>
+              <a href="./features.html" class="btn btn-outline btn-lg" data-s18n="home.cta_features">Alle Funktionen ansehen</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <button type="button" class="hero-frame" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.hero_img_caption">
+              <div class="hero-frame-bar" aria-hidden="true">
+                <span class="hero-frame-dot"></span>
+                <span class="hero-frame-dot"></span>
+                <span class="hero-frame-dot"></span>
+                <span class="hero-frame-url">127.0.0.1:8765 — DAVID 1.0 Studio</span>
+              </div>
+              <img src="./docs/images/04_main_editor.png" alt="DAVID 1.0 Hauptoberfläche mit Handball-Videoplayer, Zeitstrahl und Spielzug-Auswertung" data-s18n-alt="home.hero_img_alt" loading="eager">
+              <div class="hero-frame-caption">
+                <span data-s18n="home.hero_img_caption">DAVID 1.0 Studio — Video, Zeitstrahl, Spielzüge &amp; Auswertung auf einen Blick</span>
+                <span class="hero-frame-zoom" data-s18n="common.zoom">Vergrößern</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- D · A · V · I · D Acronym Strip -->
+        <h2 class="sr-only" data-s18n="home.acronym_title">Wofür steht D · A · V · I · D?</h2>
+        <div class="acronym-strip" aria-label="D A V I D">
+          <div class="acronym-card">
+            <span class="acronym-letter" data-s18n="home.acronym_d1_letter">D</span>
+            <span class="acronym-word" data-s18n="home.acronym_d1_word">Dynamic</span>
+            <span class="acronym-desc" data-s18n="home.acronym_d1_desc">Schnelle, dynamische Spielanalyse direkt auf Laptop, Tablet oder Handy.</span>
+          </div>
+          <div class="acronym-card">
+            <span class="acronym-letter" data-s18n="home.acronym_a_letter">A</span>
+            <span class="acronym-word" data-s18n="home.acronym_a_word">Assessment</span>
+            <span class="acronym-desc" data-s18n="home.acronym_a_desc">Spielzüge, Abwehr, Torwart-Wurfbilder &amp; On/Off-Statistiken.</span>
+          </div>
+          <div class="acronym-card">
+            <span class="acronym-letter" data-s18n="home.acronym_v_letter">V</span>
+            <span class="acronym-word" data-s18n="home.acronym_v_word">Video</span>
+            <span class="acronym-desc" data-s18n="home.acronym_v_desc">Präzise Szenen-Clips, Taktik-Zeichnungen &amp; 9:16-Reels.</span>
+          </div>
+          <div class="acronym-card">
+            <span class="acronym-letter" data-s18n="home.acronym_i_letter">I</span>
+            <span class="acronym-word" data-s18n="home.acronym_i_word">Insights</span>
+            <span class="acronym-desc" data-s18n="home.acronym_i_desc">Klares Feedback in der Halbzeit, Kabine und per WhatsApp.</span>
+          </div>
+          <div class="acronym-card">
+            <span class="acronym-letter" data-s18n="home.acronym_d2_letter">D</span>
+            <span class="acronym-word" data-s18n="home.acronym_d2_word">Data</span>
+            <span class="acronym-desc" data-s18n="home.acronym_d2_desc">Wurfquoten, Paraden &amp; Saison-Trends — 100 % lokal gespeichert.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- David vs. Goliath Story -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="story-box">
+          <span class="badge badge-amber mb-2" data-s18n="home.story_badge">Die Idee hinter DAVID</span>
+          <h3 data-s18n="home.story_title">David gegen Goliath — Profi-Werkzeuge für die Halle von nebenan</h3>
+          <p data-s18n="home.story_text">Bundesliga-Clubs geben tausende Euro im Jahr für Videoanalyse-Abos und Kamerasysteme aus. Amateur- und Jugendvereine stehen mit Stativ, Handy-Video und viel Herzblut in der Halle. Genau für sie wurde DAVID gebaut: Kostenlose Profi-Videoanalyse ohne Abo, ohne Cloud-Zwang und ohne teure Grafikkarte.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Role Showcase Tabs -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-s18n="home.roles_badge">Für das ganze Team gebaut</span>
+          <h2 class="section-title" data-s18n="home.roles_title">Ein Werkzeug — vier Perspektiven rund ums Spiel</h2>
+          <p class="section-subtitle" data-s18n="home.roles_subtitle">Wähle deine Rolle und sieh, wie DAVID deinen Handball-Alltag sofort leichter macht:</p>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Rollen">
+          <button type="button" class="role-tab active" role="tab" id="tab-coach" aria-controls="pane-coach" aria-selected="true" data-role-tab="coach" data-s18n="home.role_coach_tab">Trainer &amp; Co-Trainer</button>
+          <button type="button" class="role-tab" role="tab" id="tab-gk" aria-controls="pane-gk" aria-selected="false" data-role-tab="gk" data-s18n="home.role_gk_tab">Torwart &amp; TW-Trainer</button>
+          <button type="button" class="role-tab" role="tab" id="tab-parent" aria-controls="pane-parent" aria-selected="false" data-role-tab="parent" data-s18n="home.role_parent_tab">Eltern &amp; Jugend</button>
+          <button type="button" class="role-tab" role="tab" id="tab-insta" aria-controls="pane-insta" aria-selected="false" data-role-tab="insta" data-s18n="home.role_insta_tab">Social Media &amp; Verein</button>
+        </div>
+
+        <div class="role-panel">
+          <!-- Coach -->
+          <div class="role-pane active" role="tabpanel" id="pane-coach" aria-labelledby="tab-coach" data-role-pane="coach">
+            <div class="role-panel-grid">
+              <div>
+                <h3 data-s18n="home.role_coach_title">Schneller analysieren, klarer coachen</h3>
+                <p class="role-tagline" data-s18n="home.role_coach_tagline">Von der Spielaufnahme bis zur fertigen Kabinen-Besprechung in wenigen Minuten.</p>
+                <ul class="role-list">
+                  <li data-s18n="home.role_coach_b1">Spielzüge und 4-Punkt-Kalibrierung funktionieren sogar komplett ohne KI und bei schiefer Hallenkamera.</li>
+                  <li data-s18n="home.role_coach_b2">Szenen mit Pfeilen, Zonen und Sprachnotizen markieren und als Offline-Kabinenpaket aufs iPad exportieren.</li>
+                  <li data-s18n="home.role_coach_b3">On/Off-Plus/Minus, Wurfquoten nach Position (LA, RL, RM, RR, RA, KM) und Saison-Statistiken auf Knopfdruck.</li>
+                  <li data-s18n="home.role_coach_b4">Kader, Trikotnummern und Playbook per .davidteam-Datei sekundenschnell mit dem Co-Trainer teilen.</li>
+                </ul>
+              </div>
+              <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.shot1_caption">
+                <div class="screenshot-media">
+                  <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID 1.0 Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                </div>
+                <div class="screenshot-caption">
+                  <strong data-s18n="home.shot1_title">Analyse-Studio &amp; Zeitstrahl</strong>
+                  <span data-s18n="home.shot1_caption">Videoplayer, Schnell-Tags, Spielstand und Szenenliste auf einen Blick.</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Goalkeeper -->
+          <div class="role-pane" role="tabpanel" id="pane-gk" aria-labelledby="tab-gk" data-role-pane="gk" hidden>
+            <div class="role-panel-grid">
+              <div>
+                <h3 data-s18n="home.role_gk_title">Jede Ecke lesen, jede Parade vorbereiten</h3>
+                <p class="role-tagline" data-s18n="home.role_gk_tagline">Vom Live-3×3-Wurfbild in der Halbzeit bis zum Gegner-Scouting vor dem Anpfiff.</p>
+                <ul class="role-list">
+                  <li data-s18n="home.role_gk_b1">Interaktives 3×3-Torwart-Wurfbild mit Treffer- und Paradenquote je Zone (oben, Mitte, unten).</li>
+                  <li data-s18n="home.role_gk_b2">Live-Halbzeit-Heatmap direkt auf dem Tablet oder Handy am Spielfeldrand erfassen — ohne Laptop.</li>
+                  <li data-s18n="home.role_gk_b3">Alle Würfe eines bestimmten gegnerischen Werfers (z. B. #9 Rückraum Links) mit einem Klick filtern.</li>
+                  <li data-s18n="home.role_gk_b4">Kompakte Video-Szenen der Lieblings-Wurfecken als WhatsApp-Clip direkt aufs Handy des Torwarts senden.</li>
+                </ul>
+              </div>
+              <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/09_goalkeeper_view.png" data-lightbox-caption-key="features.f3_img_caption">
+                <div class="screenshot-media">
+                  <img src="./docs/images/09_goalkeeper_view.png" alt="Torwart 3x3 Wurfbild und Live-Halbzeit-Heatmap in DAVID 1.0" data-s18n-alt="features.f3_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                </div>
+                <div class="screenshot-caption">
+                  <strong data-s18n="home.role_gk_tab">Torwart &amp; TW-Trainer</strong>
+                  <span data-s18n="features.f3_img_caption">3×3-Torwart-Wurfbild und Live-Heatmap für die Halbzeitpause</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Parents & Youth -->
+          <div class="role-pane" role="tabpanel" id="pane-parent" aria-labelledby="tab-parent" data-role-pane="parent" hidden>
+            <div class="role-panel-grid">
+              <div>
+                <h3 data-s18n="home.role_parent_title">Einfach filmen, sicher auswerten, positiv fördern</h3>
+                <p class="role-tagline" data-s18n="home.role_parent_tagline">Kein Technik-Stress am Spielfeldrand — und 100 % Datenschutz für Jugendteams.</p>
+                <ul class="role-list">
+                  <li data-s18n="home.role_parent_b1">Handy-Video kabellos per QR-Code im Vereins-WLAN direkt an den Trainer-Laptop senden — ohne Kabel oder USB-Stick.</li>
+                  <li data-s18n="home.role_parent_b2">Alle Videos bleiben zu 100 % lokal auf dem Vereins-PC — kein Cloud-Upload, volle DSGVO-Kontrolle.</li>
+                  <li data-s18n="home.role_parent_b3">Motivierende Kurz-Clips (&lt; 12 MB) mit positivem Trainer-Feedback direkt per WhatsApp an Jugendspieler.</li>
+                  <li data-s18n="home.role_parent_b4">Intuitive 4-sprachige Oberfläche und interaktive Hilfe mit „Zeig mir“-Führung für schnellen Einstieg.</li>
+                </ul>
+              </div>
+              <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/14_mobile_qr_upload.png" data-lightbox-caption-key="features.f7_img_caption">
+                <div class="screenshot-media">
+                  <img src="./docs/images/14_mobile_qr_upload.png" alt="Kabelloser QR-Code Handy-Upload Dialog in DAVID 1.0" data-s18n-alt="features.f7_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                </div>
+                <div class="screenshot-caption">
+                  <strong data-s18n="home.role_parent_tab">Eltern &amp; Jugend</strong>
+                  <span data-s18n="features.f7_img_caption">QR-Code scannen und Spielvideos kabellos im WLAN übertragen</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Social Media & Club -->
+          <div class="role-pane" role="tabpanel" id="pane-insta" aria-labelledby="tab-insta" data-role-pane="insta" hidden>
+            <div class="role-panel-grid">
+              <div>
+                <h3 data-s18n="home.role_insta_title">Spieltags-Highlights in Minuten statt Stunden</h3>
+                <p class="role-tagline" data-s18n="home.role_insta_tagline">Aus dem normalen Spielvideo werden sofort hochkante Reels, Stories und Vereins-Clips.</p>
+                <ul class="role-list">
+                  <li data-s18n="home.role_insta_b1">Integriertes Instagram-9:16-Studio mit automatischem Ausschnitt, Spielstand-Balken und Vereinsfarben.</li>
+                  <li data-s18n="home.role_insta_b2">Best-of-Tore, Paraden und Tempogegenstöße direkt aus den gesetzten Tags zu einem Highlight-Reel bündeln.</li>
+                  <li data-s18n="home.role_insta_b3">Export in optimaler Größe für Instagram Reels, TikTok, YouTube Shorts und die Mannschafts-WhatsApp-Gruppe.</li>
+                  <li data-s18n="home.role_insta_b4">Ideal für Sponsoren-Präsentation, Spieltagsberichte und Nachwuchsgewinnung im Verein.</li>
+                </ul>
+              </div>
+              <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/10_instagram_studio.png" data-lightbox-caption-key="features.f4_img_caption">
+                <div class="screenshot-media">
+                  <img src="./docs/images/10_instagram_studio.png" alt="Instagram 9:16 Clip-Studio und Export-Ansicht in DAVID 1.0" data-s18n-alt="features.f4_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                </div>
+                <div class="screenshot-caption">
+                  <strong data-s18n="home.role_insta_tab">Social Media &amp; Verein</strong>
+                  <span data-s18n="features.f4_img_caption">9:16-Social-Studio &amp; kompakte WhatsApp-Feedback-Clips (&lt; 12 MB)</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Highlight Cards -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-s18n="home.highlights_badge">Highlights</span>
+          <h2 class="section-title" data-s18n="home.highlights_title">Alles drin, was ein Handballteam wirklich braucht</h2>
+          <p class="section-subtitle" data-s18n="home.highlights_subtitle">Entwickelt aus der echten Hallenpraxis — ohne Ballast, ohne Abo-Fallen.</p>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="feature-card accent-cyan">
+            <div class="card-icon" aria-hidden="true">⚡</div>
+            <h3 class="card-title" data-s18n="home.hl_ai_title">2-Phasen-KI &amp; Turbo-GIF</h3>
+            <p class="card-text" data-s18n="home.hl_ai_desc">Optional zuschaltbare KI-Unterstützung plus pfeilschnelle Vorschau mit roter Spieler-Markierung — ganz ohne NVIDIA-Grafikkarte.</p>
+          </article>
+
+          <article class="feature-card accent-primary">
+            <div class="card-icon" aria-hidden="true">📐</div>
+            <h3 class="card-title" data-s18n="home.hl_playbook_title">Playbook &amp; 4-Punkt-Kalibrierung</h3>
+            <p class="card-text" data-s18n="home.hl_playbook_desc">Zeichne Laufwege und Spielzüge perspektivisch exakt aufs Feld — auch bei schräger Tribünenkamera und ganz ohne KI.</p>
+          </article>
+
+          <article class="feature-card accent-amber">
+            <div class="card-icon" aria-hidden="true">📱</div>
+            <h3 class="card-title" data-s18n="home.hl_kabine_title">Kabinen-App (iPad &amp; Handy)</h3>
+            <p class="card-text" data-s18n="home.hl_kabine_desc">Besprich Szenen im Stehen in der Kabine: Wisch-Steuerung, Taktik-Zeichnen und 100 % Offline-PWA ohne Hallen-WLAN.</p>
+          </article>
+
+          <article class="feature-card accent-green">
+            <div class="card-icon" aria-hidden="true">⏱️</div>
+            <h3 class="card-title" data-s18n="home.hl_livetag_title">Live-Hallen-Tagger</h3>
+            <p class="card-text" data-s18n="home.hl_livetag_desc">Tore, Paraden, Gegenstöße und Torwart-3×3-Heatmap live während des Spiels antippen und später sekundengenau mit dem Video synchronisieren.</p>
+          </article>
+
+          <article class="feature-card accent-cyan">
+            <div class="card-icon" aria-hidden="true">📊</div>
+            <h3 class="card-title" data-s18n="home.hl_stats_title">Saison- &amp; On/Off-Statistiken</h3>
+            <p class="card-text" data-s18n="home.hl_stats_desc">Wurfquoten, Torwartquoten, technische Fehler, Plus/Minus und Spielberichte über die gesamte Saison auswerten und exportieren.</p>
+          </article>
+
+          <article class="feature-card accent-primary">
+            <div class="card-icon" aria-hidden="true">🤝</div>
+            <h3 class="card-title" data-s18n="home.hl_team_title">QR-Handy-Upload &amp; .davidteam</h3>
+            <p class="card-text" data-s18n="home.hl_team_desc">Videos kabellos vom Smartphone auf den PC laden und komplette Mannschafts-Kader sowie Spielzüge als eine Datei teilen.</p>
+          </article>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="./features.html" class="btn btn-secondary btn-lg" data-s18n="home.highlights_cta">Alle 8 Funktionsbereiche im Detail →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Card Screenshot Gallery -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-s18n="home.gallery_badge">Einblicke</span>
+          <h2 class="section-title" data-s18n="home.gallery_title">So sieht DAVID 1.0 in der Praxis aus</h2>
+          <p class="section-subtitle" data-s18n="home.gallery_subtitle">Klicke auf einen Screenshot, um jedes Detail in voller Größe anzusehen.</p>
+        </div>
+
+        <div class="screenshot-gallery">
+          <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.shot1_caption">
+            <div class="screenshot-media">
+              <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID 1.0 Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">🔍</span>
+            </div>
+            <div class="screenshot-caption">
+              <strong data-s18n="home.shot1_title">Analyse-Studio &amp; Zeitstrahl</strong>
+              <span data-s18n="home.shot1_caption">Videoplayer, Schnell-Tags, Spielstand und Szenenliste auf einen Blick.</span>
+            </div>
+          </button>
+
+          <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/03_welcome_screen.png" data-lightbox-caption-key="home.shot2_caption">
+            <div class="screenshot-media">
+              <img src="./docs/images/03_welcome_screen.png" alt="Screenshot der 4-Punkt-Spielfeldkalibrierung und Taktik-Ansicht in DAVID 1.0" data-s18n-alt="home.shot2_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">🔍</span>
+            </div>
+            <div class="screenshot-caption">
+              <strong data-s18n="home.shot2_title">Playbook &amp; 4-Punkt-Kalibrierung</strong>
+              <span data-s18n="home.shot2_caption">Exakte Spielfeld-Perspektive für Laufwege und Spielzug-Erkennung — selbst ohne KI.</span>
+            </div>
+          </button>
+
+          <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/13_live_tagger.png" data-lightbox-caption-key="home.shot3_caption">
+            <div class="screenshot-media">
+              <img src="./docs/images/13_live_tagger.png" alt="Screenshot des Live-Hallen-Taggers mit 3x3-Torwart-Heatmap" data-s18n-alt="home.shot3_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">🔍</span>
+            </div>
+            <div class="screenshot-caption">
+              <strong data-s18n="home.shot3_title">Live-Tagger &amp; Torwart-Heatmap</strong>
+              <span data-s18n="home.shot3_caption">3×3-Wurfbild und Live-Events direkt am Spielfeldrand für die Halbzeitansprache.</span>
+            </div>
+          </button>
+
+          <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/08_kabine_tablet.png" data-lightbox-caption-key="home.shot4_caption">
+            <div class="screenshot-media">
+              <img src="./docs/images/08_kabine_tablet.png" alt="Screenshot der DAVID Kabinen-App auf einem Tablet" data-s18n-alt="home.shot4_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">🔍</span>
+            </div>
+            <div class="screenshot-caption">
+              <strong data-s18n="home.shot4_title">Kabinen-App auf Tablet &amp; Handy</strong>
+              <span data-s18n="home.shot4_caption">Offline-fähige Präsentation für die Mannschaftsbesprechung in der Kabine.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Sponsoring / Download CTA Banner -->
+    <section class="section">
+      <div class="container">
+        <div class="sponsor-banner">
+          <div class="sponsor-banner-body">
+            <span class="badge badge-amber mb-2" data-s18n="home.cta_banner_badge">Von Handballern für Handballer</span>
+            <h2 data-s18n="home.cta_banner_title">Bereit für deine nächste Spielanalyse — oder hast du Ideen für DAVID?</h2>
+            <p data-s18n="home.cta_banner_text">DAVID bleibt für den Amateurhandball dauerhaft kostenlos. Feedback, Feature-Wünsche, Übersetzungstipps und Vereins-Sponsoring sind jederzeit herzlich willkommen!</p>
+          </div>
+          <div class="sponsor-actions">
+            <a href="./download.html" class="btn btn-primary btn-lg" data-s18n="home.cta_banner_btn_download">Jetzt kostenlos starten</a>
+            <a href="./impressum.html#sponsor" class="btn btn-amber btn-lg" data-s18n="home.cta_banner_btn_feedback">Feedback &amp; Sponsoring</a>
+            <a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" data-s18n="home.cta_banner_btn_github">Projekt auf GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="./index.html" class="brand-logo">
+            <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
+            <span class="brand-text">
+              <span class="brand-name">DAVID 1.0</span>
+              <span class="brand-sub">Handball Analysis</span>
+            </span>
+          </a>
+          <p data-s18n="footer.mission">Profi-Videoanalyse kostenlos für den Amateurhandball weltweit — 100 % lokal, datenschutzfreundlich und ohne teure Spezial-Hardware.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.links_title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="./index.html" data-s18n="nav.home">Start</a></li>
+            <li><a href="./features.html" data-s18n="nav.features">Funktionen</a></li>
+            <li><a href="./download.html" data-s18n="nav.download">Download</a></li>
+            <li><a href="./help.html" data-s18n="nav.help">Hilfe</a></li>
+            <li><a href="./faq.html" data-s18n="nav.faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.resources_title">Ressourcen</h4>
+          <ul class="footer-links">
+            <li><a href="./app/index.html" data-s18n="nav.open_app">Kabinen-App</a></li>
+            <li><a href="./app/live-tag.html" data-s18n="footer.live_tagger">Live-Hallen-Tagger</a></li>
+            <li><a href="./docs/HANDBUCH.html" data-handbook-link data-s18n="footer.handbook">Illustriertes Handbuch</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" data-s18n="nav.github">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-s18n="footer.legal_title">Rechtliches &amp; Kontakt</h4>
+          <ul class="footer-links">
+            <li><a href="./impressum.html" data-s18n="nav.imprint">Impressum</a></li>
+            <li><a href="https://github.com/lusoluc/DAVID/issues" target="_blank" rel="noopener noreferrer" data-s18n="footer.report_bug">Fehler melden (GitHub)</a></li>
+            <li><a href="mailto:scrum@carloslucas.de" data-s18n="footer.contact">Kontakt per E-Mail</a></li>
+            <li><a href="https://carloslucas.de" target="_blank" rel="noopener noreferrer">carloslucas.de</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-s18n="footer.copyright">© Carlos Lucas · DAVID 1.0 — Kostenlos für nicht-kommerzielle Handballvereine.</span>
+        <span data-s18n="footer.privacy_note">Diese Website speichert keine Tracking-Cookies und lädt keine Nutzervideos hoch.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/site-i18n.js"></script>
+  <script src="./js/site.js"></script>
+</body>
+</html>
