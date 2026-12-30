@@ -3,29 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAVID 1.0 — Handball-Videoanalyse kostenlos für Amateurvereine</title>
-  <meta name="description" content="DAVID 1.0 bringt kostenlose Profi-Handball-Videoanalyse mit Spielzug-Erkennung, Torwart-3×3-Wurfbildern, Offline-Kabinen-App, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop.">
+  <title>DAVID — Handball-Videoanalyse kostenlos für Amateurvereine</title>
+  <meta name="description" content="DAVID bringt kostenlose Profi-Handball-Videoanalyse mit Spielzug-Erkennung, Torwart-3×3-Wurfbildern, Offline-Kabinen-App, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="DAVID 1.0 — Handball-Videoanalyse kostenlos für Amateurvereine">
+  <meta property="og:title" content="DAVID — Handball-Videoanalyse kostenlos für Amateurvereine">
   <meta property="og:description" content="Profi-Videoanalyse für jeden Amateurhandball-Verein — 100 % kostenlos, 100 % lokal, keine GPU nötig, in 4 Sprachen.">
   <meta property="og:url" content="https://david.carloslucas.de/index.html">
   <meta property="og:image" content="https://david.carloslucas.de/assets/og-david.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="icon" type="image/png" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-180.png">
   <link rel="stylesheet" href="./css/site.css">
 </head>
 <body data-page-title-key="meta.title_home">
-  <!-- Sticky Glass Header -->
+  <!-- Sticky Broadcast Header -->
   <header class="site-header">
     <div class="container">
       <nav class="site-nav" aria-label="Hauptnavigation">
-        <a href="./index.html" class="brand-logo">
-          <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
-          <span class="brand-text">
-            <span class="brand-name">DAVID 1.0</span>
-            <span class="brand-sub">Handball Analysis</span>
-          </span>
+        <a href="./index.html" class="brand-logo" aria-label="DAVID">
+          <img src="./assets/logo-kinetic-play-dark.svg" alt="DAVID" width="36" height="36">
         </a>
 
         <ul class="nav-links">
@@ -72,90 +69,193 @@
   </div>
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <span class="eyebrow" data-s18n="home.hero_badge">Handball-Videoanalyse · Version 1.0 · 100 % Kostenlos</span>
-            <h1 class="hero-title" data-s18n="home.hero_title">Profi-Videoanalyse für jeden Amateurhandball-Verein.</h1>
-            <p class="hero-subtitle" data-s18n="home.hero_subtitle">DAVID bringt Spielzug-Erkennung, Torwart-Wurfbilder, Kabinen-App für iPad &amp; Smartphone, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop — komplett kostenlos und 100 % lokal.</p>
+    <!-- 1. Full-Bleed Cinema Hero -->
+    <section class="cinema-hero">
+      <div class="cinema-hero-media">
+        <video class="cinema-hero-video" data-cinema-bg autoplay muted loop playsinline preload="metadata">
+          <source src="./assets/media/hero-arena.mp4" type="video/mp4">
+        </video>
+        <div class="cinema-hero-scrim" aria-hidden="true"></div>
+      </div>
 
-            <div class="hero-badges">
-              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_free">100 % Kostenlos</span></span>
-              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_nogpu">Keine GPU nötig</span></span>
-              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_local">100 % Lokal &amp; DSGVO</span></span>
-              <span class="trust-pill"><span class="trust-pill-dot" aria-hidden="true"></span><span data-s18n="home.trust_langs">4 Sprachen</span></span>
-            </div>
+      <div class="container cinema-hero-grid">
+        <div class="cinema-hero-copy">
+          <span class="cinema-kicker">
+            <span class="live-dot is-gold" aria-hidden="true"></span>
+            <span data-s18n="home.hero_badge">Handball-Videoanalyse · 100 % Kostenlos</span>
+          </span>
+          <h1 class="cinema-title" data-s18n="home.hero_title">Profi-Videoanalyse für jeden Amateurhandball-Verein.</h1>
+          <p class="cinema-lead" data-s18n="home.hero_subtitle">DAVID bringt Spielzug-Erkennung, Torwart-Wurfbilder, Kabinen-App für iPad &amp; Smartphone, Live-Hallen-Tagger und Social-Media-Clips auf deinen normalen Vereins-Laptop — komplett kostenlos und 100 % lokal.</p>
 
-            <div class="hero-actions">
-              <a href="./download.html" class="btn btn-primary btn-lg" data-s18n="home.cta_download">Für Windows herunterladen</a>
-              <a href="./app/index.html" class="btn btn-secondary btn-lg" data-s18n="home.cta_app">Web-App öffnen (Kabine)</a>
-              <a href="./features.html" class="btn btn-outline btn-lg" data-s18n="home.cta_features">Alle Funktionen ansehen</a>
-            </div>
+          <div class="hero-actions">
+            <a href="./download.html" class="btn btn-primary btn-xl" data-hero-smart-cta>
+              <svg class="icon-inline" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span data-hero-cta-label data-s18n="home.cta_download">Für Windows herunterladen</span>
+            </a>
+            <a href="./download.html" class="btn btn-outline btn-lg" data-s18n="home.cta_all_devices">Alle 4 Geräte-Pakete</a>
           </div>
 
-          <div class="hero-visual">
-            <button type="button" class="hero-frame" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.hero_img_caption">
-              <div class="hero-frame-bar" aria-hidden="true">
-                <span class="hero-frame-dot"></span>
-                <span class="hero-frame-dot"></span>
-                <span class="hero-frame-dot"></span>
-                <span class="hero-frame-url">127.0.0.1:8765 — DAVID 1.0 Studio</span>
-              </div>
-              <img src="./docs/images/04_main_editor.png" alt="DAVID 1.0 Hauptoberfläche mit Handball-Videoplayer, Zeitstrahl und Spielzug-Auswertung" data-s18n-alt="home.hero_img_alt" loading="eager">
-              <div class="hero-frame-caption">
-                <span data-s18n="home.hero_img_caption">DAVID 1.0 Studio — Video, Zeitstrahl, Spielzüge &amp; Auswertung auf einen Blick</span>
-                <span class="hero-frame-zoom" data-s18n="common.zoom">Vergrößern</span>
-              </div>
-            </button>
+          <div class="cinema-meta-bar" role="list">
+            <div class="cinema-meta-item" role="listitem">
+              <span class="cinema-meta-val" data-s18n="home.trust_local">100 % Lokal &amp; DSGVO</span>
+              <span class="cinema-meta-lbl" data-s18n="home.trust_free">0 € Kostenlos</span>
+            </div>
+            <div class="cinema-meta-item" role="listitem">
+              <span class="cinema-meta-val">CPU-only</span>
+              <span class="cinema-meta-lbl" data-s18n="home.trust_nogpu">Keine GPU nötig</span>
+            </div>
+            <div class="cinema-meta-item" role="listitem">
+              <span class="cinema-meta-val" data-s18n="home.trust_langs">4 Sprachen</span>
+              <span class="cinema-meta-lbl">DE · EN · PT-PT · PT-BR</span>
+            </div>
           </div>
         </div>
 
-        <!-- D · A · V · I · D Acronym Strip -->
-        <h2 class="sr-only" data-s18n="home.acronym_title">Wofür steht D · A · V · I · D?</h2>
-        <div class="acronym-strip" aria-label="D A V I D">
-          <div class="acronym-card">
-            <span class="acronym-letter" data-s18n="home.acronym_d1_letter">D</span>
-            <span class="acronym-word" data-s18n="home.acronym_d1_word">Dynamic</span>
-            <span class="acronym-desc" data-s18n="home.acronym_d1_desc">Schnelle, dynamische Spielanalyse direkt auf Laptop, Tablet oder Handy.</span>
+        <div class="tactical-stage" aria-label="Interaktive Handball-Taktik-Simulation">
+          <div class="tactical-topbar">
+            <span class="tactical-phase">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="play-phase-label">PHASE 1 · KREUZUNG</span>
+            </span>
+            <div class="tactical-hud">
+              <span id="hud-speed"><strong>86</strong> km/h</span>
+              <span class="tactical-hud-sep" aria-hidden="true"></span>
+              <span id="hud-angle"><strong>28°</strong></span>
+              <span class="tactical-hud-sep" aria-hidden="true"></span>
+              <span id="hud-xg"><strong class="is-gold">0.42</strong> xG</span>
+            </div>
           </div>
-          <div class="acronym-card">
-            <span class="acronym-letter" data-s18n="home.acronym_a_letter">A</span>
-            <span class="acronym-word" data-s18n="home.acronym_a_word">Assessment</span>
-            <span class="acronym-desc" data-s18n="home.acronym_a_desc">Spielzüge, Abwehr, Torwart-Wurfbilder &amp; On/Off-Statistiken.</span>
+
+          <div class="tactical-canvas-wrap">
+            <canvas id="handball-court-canvas"></canvas>
           </div>
-          <div class="acronym-card">
-            <span class="acronym-letter" data-s18n="home.acronym_v_letter">V</span>
-            <span class="acronym-word" data-s18n="home.acronym_v_word">Video</span>
-            <span class="acronym-desc" data-s18n="home.acronym_v_desc">Präzise Szenen-Clips, Taktik-Zeichnungen &amp; 9:16-Reels.</span>
-          </div>
-          <div class="acronym-card">
-            <span class="acronym-letter" data-s18n="home.acronym_i_letter">I</span>
-            <span class="acronym-word" data-s18n="home.acronym_i_word">Insights</span>
-            <span class="acronym-desc" data-s18n="home.acronym_i_desc">Klares Feedback in der Halbzeit, Kabine und per WhatsApp.</span>
-          </div>
-          <div class="acronym-card">
-            <span class="acronym-letter" data-s18n="home.acronym_d2_letter">D</span>
-            <span class="acronym-word" data-s18n="home.acronym_d2_word">Data</span>
-            <span class="acronym-desc" data-s18n="home.acronym_d2_desc">Wurfquoten, Paraden &amp; Saison-Trends — 100 % lokal gespeichert.</span>
+
+          <div class="tactical-footer">
+            <div class="play-selector-group" role="group" aria-label="Spielzug wählen">
+              <button type="button" class="play-select-btn is-active" data-play="0" aria-pressed="true" data-s18n="home.play_0">1. Kreuzung &amp; Sprungwurf</button>
+              <button type="button" class="play-select-btn" data-play="1" aria-pressed="false" data-s18n="home.play_1">2. 6m-Kreis-Durchbruch</button>
+              <button type="button" class="play-select-btn" data-play="2" aria-pressed="false" data-s18n="home.play_2">3. Rechtsaußen-Winkel</button>
+            </div>
+            <button type="button" id="toggle-sim-btn" class="sim-toggle-btn" aria-pressed="true">Pause</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- David vs. Goliath Story -->
+    <!-- 2. Architectural D · A · V · I · D Index Strip -->
+    <section aria-labelledby="acronym-heading">
+      <h2 id="acronym-heading" class="sr-only" data-s18n="home.acronym_title">Wofür steht D · A · V · I · D?</h2>
+      <div class="acronym-strip is-fullbleed" aria-label="D A V I D">
+        <div class="acronym-card">
+          <span class="acronym-index">01</span>
+          <span class="acronym-letter" data-s18n="home.acronym_d1_letter">D</span>
+          <span class="acronym-word" data-s18n="home.acronym_d1_word">Dynamic</span>
+          <span class="acronym-desc" data-s18n="home.acronym_d1_desc">Schnelle, dynamische Spielanalyse direkt auf Laptop, Tablet oder Handy.</span>
+        </div>
+        <div class="acronym-card">
+          <span class="acronym-index">02</span>
+          <span class="acronym-letter" data-s18n="home.acronym_a_letter">A</span>
+          <span class="acronym-word" data-s18n="home.acronym_a_word">Assessment</span>
+          <span class="acronym-desc" data-s18n="home.acronym_a_desc">Spielzüge, Abwehr, Torwart-Wurfbilder &amp; On/Off-Statistiken.</span>
+        </div>
+        <div class="acronym-card">
+          <span class="acronym-index">03</span>
+          <span class="acronym-letter" data-s18n="home.acronym_v_letter">V</span>
+          <span class="acronym-word" data-s18n="home.acronym_v_word">Video</span>
+          <span class="acronym-desc" data-s18n="home.acronym_v_desc">Präzise Szenen-Clips, Taktik-Zeichnungen &amp; 9:16-Reels.</span>
+        </div>
+        <div class="acronym-card">
+          <span class="acronym-index">04</span>
+          <span class="acronym-letter" data-s18n="home.acronym_i_letter">I</span>
+          <span class="acronym-word" data-s18n="home.acronym_i_word">Insights</span>
+          <span class="acronym-desc" data-s18n="home.acronym_i_desc">Klares Feedback in der Halbzeit, Kabine und per WhatsApp.</span>
+        </div>
+        <div class="acronym-card">
+          <span class="acronym-index">05</span>
+          <span class="acronym-letter" data-s18n="home.acronym_d2_letter">D</span>
+          <span class="acronym-word" data-s18n="home.acronym_d2_word">Data</span>
+          <span class="acronym-desc" data-s18n="home.acronym_d2_desc">Wurfquoten, Paraden &amp; Saison-Trends — 100 % lokal gespeichert.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Live Broadcast Telemetry Strip -->
+    <section class="telemetry-strip" aria-label="Kennzahlen">
+      <div class="container">
+        <div class="telemetry-grid">
+          <div class="telemetry-cell">
+            <span class="telemetry-value is-vermilion mono-num" data-count-to="0" data-count-suffix=" €">0 €</span>
+            <span class="telemetry-label" data-s18n="home.tel_1_label">Kosten für Amateurvereine</span>
+            <span class="telemetry-sub" data-s18n="home.tel_1_sub">Kein Abo, kein Wasserzeichen</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-value mono-num" data-count-to="100" data-count-suffix=" %">100 %</span>
+            <span class="telemetry-label" data-s18n="home.tel_2_label">Lokal auf deinem Gerät</span>
+            <span class="telemetry-sub" data-s18n="home.tel_2_sub">DSGVO-konform, 0 Cloud-Upload</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-value is-gold mono-num">3×3</span>
+            <span class="telemetry-label" data-s18n="home.tel_3_label">Präzise Torzonen-Matrix</span>
+            <span class="telemetry-sub" data-s18n="home.tel_3_sub">Paraden &amp; Wurfquoten live</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-value mono-num" data-count-to="4">4</span>
+            <span class="telemetry-label" data-s18n="home.tel_4_label">Authentische Handball-Sprachen</span>
+            <span class="telemetry-sub" data-s18n="home.tel_4_sub">DE · EN · PT-PT · PT-BR</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Before/After Tactical Vision Slider -->
+    <section class="section vision-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-s18n="home.vision_eyebrow">Taktik-Vision · Vorher / Nachher</span>
+          <h2 class="section-title" data-s18n="home.vision_title">Vom schiefen Hallenvideo zur Broadcast-Analyse</h2>
+          <p class="section-subtitle" data-s18n="home.vision_desc">Ziehe den Regler und vergleiche eine normale Tribünen-Aufnahme mit der 4-Punkt-Kalibrierung, 3×3-Torzonen und Laufwegen in DAVID.</p>
+        </div>
+
+        <div data-vision-slider data-vision-default="52">
+          <div class="vision-compare">
+            <div class="vision-layer-before">
+              <canvas id="visionBeforeCanvas"></canvas>
+              <span class="vision-label is-before" data-s18n="home.vision_before">Rohvideo (Tribüne)</span>
+            </div>
+            <div class="vision-layer-after">
+              <canvas id="visionAfterCanvas"></canvas>
+              <span class="vision-label is-after" data-s18n="home.vision_after">DAVID Taktik-Vision</span>
+            </div>
+            <div class="vision-handle" aria-hidden="true">
+              <span class="vision-handle-knob">
+                <svg class="icon-inline" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <input type="range" class="vision-range-input" min="0" max="100" value="52" aria-label="Taktik-Vision Vergleich">
+          </div>
+
+          <div class="vision-caption-bar">
+            <span data-s18n="home.vision_meta_1">4-Punkt-Homografie ohne KI</span>
+            <span data-s18n="home.vision_meta_2">3×3-Torraster &amp; Wurfwinkel</span>
+            <span data-s18n="home.vision_meta_3">Läuft auf jedem Laptop</span>
+            <span class="text-gold" data-s18n="home.vision_hint">Ziehen oder Pfeiltasten nutzen</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. David vs. Goliath Editorial Story Band -->
     <section class="section-sm">
       <div class="container">
         <div class="story-box">
-          <span class="badge badge-amber mb-2" data-s18n="home.story_badge">Die Idee hinter DAVID</span>
+          <span class="badge badge-gold mb-2" data-s18n="home.story_badge">Die Idee hinter DAVID</span>
           <h3 data-s18n="home.story_title">David gegen Goliath — Profi-Werkzeuge für die Halle von nebenan</h3>
           <p data-s18n="home.story_text">Bundesliga-Clubs geben tausende Euro im Jahr für Videoanalyse-Abos und Kamerasysteme aus. Amateur- und Jugendvereine stehen mit Stativ, Handy-Video und viel Herzblut in der Halle. Genau für sie wurde DAVID gebaut: Kostenlose Profi-Videoanalyse ohne Abo, ohne Cloud-Zwang und ohne teure Grafikkarte.</p>
         </div>
       </div>
     </section>
 
-    <!-- 4 Role Showcase Tabs -->
+    <!-- 6. 4 Role Showcase Tabs -->
     <section class="section section-alt">
       <div class="container">
         <div class="section-header">
@@ -165,10 +265,22 @@
         </div>
 
         <div class="role-tabs" role="tablist" aria-label="Rollen">
-          <button type="button" class="role-tab active" role="tab" id="tab-coach" aria-controls="pane-coach" aria-selected="true" data-role-tab="coach" data-s18n="home.role_coach_tab">Trainer &amp; Co-Trainer</button>
-          <button type="button" class="role-tab" role="tab" id="tab-gk" aria-controls="pane-gk" aria-selected="false" data-role-tab="gk" data-s18n="home.role_gk_tab">Torwart &amp; TW-Trainer</button>
-          <button type="button" class="role-tab" role="tab" id="tab-parent" aria-controls="pane-parent" aria-selected="false" data-role-tab="parent" data-s18n="home.role_parent_tab">Eltern &amp; Jugend</button>
-          <button type="button" class="role-tab" role="tab" id="tab-insta" aria-controls="pane-insta" aria-selected="false" data-role-tab="insta" data-s18n="home.role_insta_tab">Social Media &amp; Verein</button>
+          <button type="button" class="role-tab active" role="tab" id="tab-coach" aria-controls="pane-coach" aria-selected="true" data-role-tab="coach">
+            <svg class="icon-inline" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M12 4v14"/><path d="m7 12 2-2 2 2"/><path d="M8 21h8"/></svg>
+            <span data-s18n="home.role_coach_tab">Trainer &amp; Co-Trainer</span>
+          </button>
+          <button type="button" class="role-tab" role="tab" id="tab-gk" aria-controls="pane-gk" aria-selected="false" data-role-tab="gk">
+            <svg class="icon-inline" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-s18n="home.role_gk_tab">Torwart &amp; TW-Trainer</span>
+          </button>
+          <button type="button" class="role-tab" role="tab" id="tab-parent" aria-controls="pane-parent" aria-selected="false" data-role-tab="parent">
+            <svg class="icon-inline" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14a5 5 0 0 1 4 6"/></svg>
+            <span data-s18n="home.role_parent_tab">Eltern &amp; Jugend</span>
+          </button>
+          <button type="button" class="role-tab" role="tab" id="tab-insta" aria-controls="pane-insta" aria-selected="false" data-role-tab="insta">
+            <svg class="icon-inline" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+            <span data-s18n="home.role_insta_tab">Social Media &amp; Verein</span>
+          </button>
         </div>
 
         <div class="role-panel">
@@ -187,8 +299,10 @@
               </div>
               <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.shot1_caption">
                 <div class="screenshot-media">
-                  <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID 1.0 Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
-                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                  <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">
+                    <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
                 </div>
                 <div class="screenshot-caption">
                   <strong data-s18n="home.shot1_title">Analyse-Studio &amp; Zeitstrahl</strong>
@@ -213,8 +327,10 @@
               </div>
               <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/09_goalkeeper_view.png" data-lightbox-caption-key="features.f3_img_caption">
                 <div class="screenshot-media">
-                  <img src="./docs/images/09_goalkeeper_view.png" alt="Torwart 3x3 Wurfbild und Live-Halbzeit-Heatmap in DAVID 1.0" data-s18n-alt="features.f3_img_alt" loading="lazy">
-                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                  <img src="./docs/images/09_goalkeeper_view.png" alt="Torwart 3x3 Wurfbild und Live-Halbzeit-Heatmap in DAVID" data-s18n-alt="features.f3_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">
+                    <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
                 </div>
                 <div class="screenshot-caption">
                   <strong data-s18n="home.role_gk_tab">Torwart &amp; TW-Trainer</strong>
@@ -239,8 +355,10 @@
               </div>
               <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/14_mobile_qr_upload.png" data-lightbox-caption-key="features.f7_img_caption">
                 <div class="screenshot-media">
-                  <img src="./docs/images/14_mobile_qr_upload.png" alt="Kabelloser QR-Code Handy-Upload Dialog in DAVID 1.0" data-s18n-alt="features.f7_img_alt" loading="lazy">
-                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                  <img src="./docs/images/14_mobile_qr_upload.png" alt="Kabelloser QR-Code Handy-Upload Dialog in DAVID" data-s18n-alt="features.f7_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">
+                    <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
                 </div>
                 <div class="screenshot-caption">
                   <strong data-s18n="home.role_parent_tab">Eltern &amp; Jugend</strong>
@@ -265,8 +383,10 @@
               </div>
               <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/10_instagram_studio.png" data-lightbox-caption-key="features.f4_img_caption">
                 <div class="screenshot-media">
-                  <img src="./docs/images/10_instagram_studio.png" alt="Instagram 9:16 Clip-Studio und Export-Ansicht in DAVID 1.0" data-s18n-alt="features.f4_img_alt" loading="lazy">
-                  <span class="zoom-badge" aria-hidden="true">🔍</span>
+                  <img src="./docs/images/10_instagram_studio.png" alt="Instagram 9:16 Clip-Studio und Export-Ansicht in DAVID" data-s18n-alt="features.f4_img_alt" loading="lazy">
+                  <span class="zoom-badge" aria-hidden="true">
+                    <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
                 </div>
                 <div class="screenshot-caption">
                   <strong data-s18n="home.role_insta_tab">Social Media &amp; Verein</strong>
@@ -279,7 +399,7 @@
       </div>
     </section>
 
-    <!-- 6 Highlight Cards -->
+    <!-- 7. 6 Highlight Features -->
     <section class="section">
       <div class="container">
         <div class="section-header">
@@ -288,39 +408,51 @@
           <p class="section-subtitle" data-s18n="home.highlights_subtitle">Entwickelt aus der echten Hallenpraxis — ohne Ballast, ohne Abo-Fallen.</p>
         </div>
 
-        <div class="card-grid-3">
-          <article class="feature-card accent-cyan">
-            <div class="card-icon" aria-hidden="true">⚡</div>
+        <div class="card-grid-3 hairline-grid">
+          <article class="feature-card accent-vermilion">
+            <div class="icon-badge is-vermilion mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_ai_title">2-Phasen-KI &amp; Turbo-GIF</h3>
             <p class="card-text" data-s18n="home.hl_ai_desc">Optional zuschaltbare KI-Unterstützung plus pfeilschnelle Vorschau mit roter Spieler-Markierung — ganz ohne NVIDIA-Grafikkarte.</p>
           </article>
 
           <article class="feature-card accent-primary">
-            <div class="card-icon" aria-hidden="true">📐</div>
+            <div class="icon-badge is-neutral mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_playbook_title">Playbook &amp; 4-Punkt-Kalibrierung</h3>
             <p class="card-text" data-s18n="home.hl_playbook_desc">Zeichne Laufwege und Spielzüge perspektivisch exakt aufs Feld — auch bei schräger Tribünenkamera und ganz ohne KI.</p>
           </article>
 
-          <article class="feature-card accent-amber">
-            <div class="card-icon" aria-hidden="true">📱</div>
+          <article class="feature-card accent-gold">
+            <div class="icon-badge mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="17" r="0.8"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_kabine_title">Kabinen-App (iPad &amp; Handy)</h3>
             <p class="card-text" data-s18n="home.hl_kabine_desc">Besprich Szenen im Stehen in der Kabine: Wisch-Steuerung, Taktik-Zeichnen und 100 % Offline-PWA ohne Hallen-WLAN.</p>
           </article>
 
           <article class="feature-card accent-green">
-            <div class="card-icon" aria-hidden="true">⏱️</div>
+            <div class="icon-badge is-green mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_livetag_title">Live-Hallen-Tagger</h3>
             <p class="card-text" data-s18n="home.hl_livetag_desc">Tore, Paraden, Gegenstöße und Torwart-3×3-Heatmap live während des Spiels antippen und später sekundengenau mit dem Video synchronisieren.</p>
           </article>
 
-          <article class="feature-card accent-cyan">
-            <div class="card-icon" aria-hidden="true">📊</div>
+          <article class="feature-card accent-vermilion">
+            <div class="icon-badge is-vermilion mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_stats_title">Saison- &amp; On/Off-Statistiken</h3>
             <p class="card-text" data-s18n="home.hl_stats_desc">Wurfquoten, Torwartquoten, technische Fehler, Plus/Minus und Spielberichte über die gesamte Saison auswerten und exportieren.</p>
           </article>
 
           <article class="feature-card accent-primary">
-            <div class="card-icon" aria-hidden="true">🤝</div>
+            <div class="icon-badge is-neutral mb-2" aria-hidden="true">
+              <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14a5 5 0 0 1 4 6"/></svg>
+            </div>
             <h3 class="card-title" data-s18n="home.hl_team_title">QR-Handy-Upload &amp; .davidteam</h3>
             <p class="card-text" data-s18n="home.hl_team_desc">Videos kabellos vom Smartphone auf den PC laden und komplette Mannschafts-Kader sowie Spielzüge als eine Datei teilen.</p>
           </article>
@@ -332,20 +464,22 @@
       </div>
     </section>
 
-    <!-- 4-Card Screenshot Gallery -->
+    <!-- 8. 4-Card Real Screenshot Gallery -->
     <section class="section section-alt">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow" data-s18n="home.gallery_badge">Einblicke</span>
-          <h2 class="section-title" data-s18n="home.gallery_title">So sieht DAVID 1.0 in der Praxis aus</h2>
+          <h2 class="section-title" data-s18n="home.gallery_title">So sieht DAVID in der Praxis aus</h2>
           <p class="section-subtitle" data-s18n="home.gallery_subtitle">Klicke auf einen Screenshot, um jedes Detail in voller Größe anzusehen.</p>
         </div>
 
         <div class="screenshot-gallery">
           <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/04_main_editor.png" data-lightbox-caption-key="home.shot1_caption">
             <div class="screenshot-media">
-              <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID 1.0 Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
-              <span class="zoom-badge" aria-hidden="true">🔍</span>
+              <img src="./docs/images/04_main_editor.png" alt="Screenshot des DAVID Haupt-Studios mit Videoplayer und Tagging-Leiste" data-s18n-alt="home.shot1_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">
+                <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
             </div>
             <div class="screenshot-caption">
               <strong data-s18n="home.shot1_title">Analyse-Studio &amp; Zeitstrahl</strong>
@@ -355,8 +489,10 @@
 
           <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/03_welcome_screen.png" data-lightbox-caption-key="home.shot2_caption">
             <div class="screenshot-media">
-              <img src="./docs/images/03_welcome_screen.png" alt="Screenshot der 4-Punkt-Spielfeldkalibrierung und Taktik-Ansicht in DAVID 1.0" data-s18n-alt="home.shot2_alt" loading="lazy">
-              <span class="zoom-badge" aria-hidden="true">🔍</span>
+              <img src="./docs/images/03_welcome_screen.png" alt="Screenshot der 4-Punkt-Spielfeldkalibrierung und Taktik-Ansicht in DAVID" data-s18n-alt="home.shot2_alt" loading="lazy">
+              <span class="zoom-badge" aria-hidden="true">
+                <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
             </div>
             <div class="screenshot-caption">
               <strong data-s18n="home.shot2_title">Playbook &amp; 4-Punkt-Kalibrierung</strong>
@@ -367,7 +503,9 @@
           <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/13_live_tagger.png" data-lightbox-caption-key="home.shot3_caption">
             <div class="screenshot-media">
               <img src="./docs/images/13_live_tagger.png" alt="Screenshot des Live-Hallen-Taggers mit 3x3-Torwart-Heatmap" data-s18n-alt="home.shot3_alt" loading="lazy">
-              <span class="zoom-badge" aria-hidden="true">🔍</span>
+              <span class="zoom-badge" aria-hidden="true">
+                <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
             </div>
             <div class="screenshot-caption">
               <strong data-s18n="home.shot3_title">Live-Tagger &amp; Torwart-Heatmap</strong>
@@ -378,7 +516,9 @@
           <button type="button" class="screenshot-card" data-lightbox-src="./docs/images/08_kabine_tablet.png" data-lightbox-caption-key="home.shot4_caption">
             <div class="screenshot-media">
               <img src="./docs/images/08_kabine_tablet.png" alt="Screenshot der DAVID Kabinen-App auf einem Tablet" data-s18n-alt="home.shot4_alt" loading="lazy">
-              <span class="zoom-badge" aria-hidden="true">🔍</span>
+              <span class="zoom-badge" aria-hidden="true">
+                <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
             </div>
             <div class="screenshot-caption">
               <strong data-s18n="home.shot4_title">Kabinen-App auf Tablet &amp; Handy</strong>
@@ -389,18 +529,18 @@
       </div>
     </section>
 
-    <!-- Bottom Sponsoring / Download CTA Banner -->
+    <!-- 9. Bottom Sponsoring / Download CTA Banner -->
     <section class="section">
       <div class="container">
         <div class="sponsor-banner">
           <div class="sponsor-banner-body">
-            <span class="badge badge-amber mb-2" data-s18n="home.cta_banner_badge">Von Handballern für Handballer</span>
+            <span class="badge badge-gold mb-2" data-s18n="home.cta_banner_badge">Von Handballern für Handballer</span>
             <h2 data-s18n="home.cta_banner_title">Bereit für deine nächste Spielanalyse — oder hast du Ideen für DAVID?</h2>
             <p data-s18n="home.cta_banner_text">DAVID bleibt für den Amateurhandball dauerhaft kostenlos. Feedback, Feature-Wünsche, Übersetzungstipps und Vereins-Sponsoring sind jederzeit herzlich willkommen!</p>
           </div>
           <div class="sponsor-actions">
             <a href="./download.html" class="btn btn-primary btn-lg" data-s18n="home.cta_banner_btn_download">Jetzt kostenlos starten</a>
-            <a href="./impressum.html#sponsor" class="btn btn-amber btn-lg" data-s18n="home.cta_banner_btn_feedback">Feedback &amp; Sponsoring</a>
+            <a href="./impressum.html#sponsor" class="btn btn-gold btn-lg" data-s18n="home.cta_banner_btn_feedback">Feedback &amp; Sponsoring</a>
             <a href="https://github.com/lusoluc/DAVID" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" data-s18n="home.cta_banner_btn_github">Projekt auf GitHub</a>
           </div>
         </div>
@@ -413,12 +553,8 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="./index.html" class="brand-logo">
-            <img src="./assets/icon-192.png" alt="DAVID 1.0 Logo" width="36" height="36">
-            <span class="brand-text">
-              <span class="brand-name">DAVID 1.0</span>
-              <span class="brand-sub">Handball Analysis</span>
-            </span>
+          <a href="./index.html" class="brand-logo" aria-label="DAVID">
+            <img src="./assets/logo-kinetic-play-dark.svg" alt="DAVID" width="40" height="40">
           </a>
           <p data-s18n="footer.mission">Profi-Videoanalyse kostenlos für den Amateurhandball weltweit — 100 % lokal, datenschutzfreundlich und ohne teure Spezial-Hardware.</p>
         </div>
@@ -456,13 +592,14 @@
       </div>
 
       <div class="footer-bottom">
-        <span data-s18n="footer.copyright">© Carlos Lucas · DAVID 1.0 — Kostenlos für nicht-kommerzielle Handballvereine.</span>
+        <span data-s18n="footer.copyright">© Carlos Lucas · DAVID — Kostenlos für nicht-kommerzielle Handballvereine.</span>
         <span data-s18n="footer.privacy_note">Diese Website speichert keine Tracking-Cookies und lädt keine Nutzervideos hoch.</span>
       </div>
     </div>
   </footer>
 
   <script src="./js/site-i18n.js"></script>
+  <script src="./js/tactical-canvas.js"></script>
   <script src="./js/site.js"></script>
 </body>
 </html>

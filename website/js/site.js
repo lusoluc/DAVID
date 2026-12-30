@@ -600,6 +600,280 @@
     });
   }
 
+  /* ---------------- Before/After Tactical Vision Slider ---------------- */
+  function initVisionSlider() {
+    var sliders = document.querySelectorAll("[data-vision-slider]");
+    if (!sliders.length) return;
+
+    sliders.forEach(function (root) {
+      var compare = root.querySelector(".vision-compare") || root;
+      var range = root.querySelector(".vision-range-input");
+      var handle = root.querySelector(".vision-handle");
+      var defaultPos = parseFloat(root.getAttribute("data-vision-default") || (range ? range.value : "52"));
+      if (isNaN(defaultPos)) defaultPos = 52;
+
+      function clampPct(val) {
+        return Math.max(0, Math.min(100, val));
+      }
+
+      function setPosition(pct) {
+        var clamped = Math.round(clampPct(pct) * 10) / 10;
+        var posStr = clamped + "%";
+        root.style.setProperty("--vision-pos", posStr);
+        if (compare !== root) {
+          compare.style.setProperty("--vision-pos", posStr);
+        }
+        if (range && String(range.value) !== String(Math.round(clamped))) {
+          range.value = String(Math.round(clamped));
+        }
+        if (handle) {
+          handle.setAttribute("aria-valuenow", String(Math.round(clamped)));
+        }
+      }
+
+      function updateFromClientX(clientX) {
+        var rect = compare.getBoundingClientRect();
+        if (!rect.width) return;
+        setPosition(((clientX - rect.left) / rect.width) * 100);
+      }
+
+      setPosition(defaultPos);
+
+      if (range) {
+        range.addEventListener("input", function () {
+          setPosition(parseFloat(range.value));
+        });
+        range.addEventListener("change", function () {
+          setPosition(parseFloat(range.value));
+        });
+      }
+
+      var isDragging = false;
+      function onPointerDown(ev) {
+        if (ev.target === range) return;
+        isDragging = true;
+        compare.classList.add("is-dragging");
+        updateFromClientX(ev.clientX);
+        if (typeof compare.setPointerCapture === "function" && ev.pointerId !== undefined) {
+          try { compare.setPointerCapture(ev.pointerId); } catch (_err) { /* ignore */ }
+        }
+      }
+
+      function onPointerMove(ev) {
+        if (!isDragging) return;
+        updateFromClientX(ev.clientX);
+      }
+
+      function onPointerUp(ev) {
+        if (!isDragging) return;
+        isDragging = false;
+        compare.classList.remove("is-dragging");
+        if (typeof compare.releasePointerCapture === "function" && ev.pointerId !== undefined) {
+          try { compare.releasePointerCapture(ev.pointerId); } catch (_err) { /* ignore */ }
+        }
+      }
+
+      if (window.PointerEvent) {
+        compare.addEventListener("pointerdown", onPointerDown);
+        compare.addEventListener("pointermove", onPointerMove);
+        compare.addEventListener("pointerup", onPointerUp);
+        compare.addEventListener("pointercancel", onPointerUp);
+      } else {
+        compare.addEventListener("touchstart", function (ev) {
+          if (ev.touches && ev.touches[0]) updateFromClientX(ev.touches[0].clientX);
+        }, { passive: true });
+        compare.addEventListener("touchmove", function (ev) {
+          if (ev.touches && ev.touches[0]) updateFromClientX(ev.touches[0].clientX);
+        }, { passive: true });
+      }
+
+      var keyTarget = handle || compare;
+      keyTarget.addEventListener("keydown", function (ev) {
+        if (ev.target === range) return;
+        var current = parseFloat(root.style.getPropertyValue("--vision-pos")) || defaultPos;
+        var step = ev.shiftKey ? 10 : 4;
+        if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          setPosition(current - step);
+        } else if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          setPosition(current + step);
+        } else if (ev.key === "Home") {
+          ev.preventDefault();
+          setPosition(0);
+        } else if (ev.key === "End") {
+          ev.preventDefault();
+          setPosition(100);
+        }
+      });
+    });
+  }
+
+  /* ---------------- Telemetry Counters ([data-count-to]) ---------------- */
+  function initTelemetryCounters() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-count-to]"));
+    if (!nodes.length) return;
+
+    var reduceMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function formatValue(val, decimals, prefix, suffix) {
+      return prefix + val.toFixed(decimals) + suffix;
+    }
+
+    function detectDecimals(raw) {
+      var dot = String(raw || "").indexOf(".");
+      if (dot === -1) return 0;
+      return String(raw).length - dot - 1;
+    }
+
+    function applyFinal(el) {
+      var target = parseFloat(el.getAttribute("data-count-to"));
+      if (isNaN(target)) return;
+      var decAttr = el.getAttribute("data-count-decimals");
+      var decimals = decAttr !== null ? Math.max(0, parseInt(decAttr, 10) || 0) : detectDecimals(el.getAttribute("data-count-to"));
+      var prefix = el.getAttribute("data-count-prefix") || "";
+      var suffix = el.getAttribute("data-count-suffix") || "";
+      el.textContent = formatValue(target, decimals, prefix, suffix);
+      el.setAttribute("data-counted", "1");
+    }
+
+    function animateNode(el) {
+      if (el.getAttribute("data-counted") === "1") return;
+      var target = parseFloat(el.getAttribute("data-count-to"));
+      if (isNaN(target)) return;
+      if (reduceMotion) {
+        applyFinal(el);
+        return;
+      }
+
+      el.setAttribute("data-counted", "1");
+      var from = parseFloat(el.getAttribute("data-count-from") || "0");
+      if (isNaN(from)) from = 0;
+      var duration = parseInt(el.getAttribute("data-count-duration") || "1050", 10);
+      if (isNaN(duration)) duration = 1050;
+      duration = Math.max(200, Math.min(3000, duration));
+
+      var decAttr = el.getAttribute("data-count-decimals");
+      var decimals = decAttr !== null ? Math.max(0, parseInt(decAttr, 10) || 0) : detectDecimals(el.getAttribute("data-count-to"));
+      var prefix = el.getAttribute("data-count-prefix") || "";
+      var suffix = el.getAttribute("data-count-suffix") || "";
+
+      var start = 0;
+      function frame(ts) {
+        if (!start) start = ts;
+        var t = Math.min(1, (ts - start) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        var current = from + (target - from) * eased;
+        el.textContent = formatValue(current, decimals, prefix, suffix);
+        if (t < 1) {
+          window.requestAnimationFrame(frame);
+        } else {
+          el.textContent = formatValue(target, decimals, prefix, suffix);
+        }
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+      nodes.forEach(applyFinal);
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateNode(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    nodes.forEach(function (el) {
+      io.observe(el);
+    });
+  }
+
+  /* ---------------- Hero Smart Device CTA ([data-hero-smart-cta]) ---------------- */
+  var HERO_CTA_COPY = {
+    de: {
+      windows: "Für Windows herunterladen",
+      mac: "Für Mac herunterladen",
+      tablet: "Kabinen-App fürs Tablet",
+      phone: "Live-Hallen-App öffnen"
+    },
+    en: {
+      windows: "Download for Windows",
+      mac: "Download for Mac",
+      tablet: "Open Tablet Locker App",
+      phone: "Open Live Hall App"
+    },
+    "pt-PT": {
+      windows: "Transferir para Windows",
+      mac: "Transferir para Mac",
+      tablet: "Abrir App de Balneário",
+      phone: "Abrir App de Pavilhão"
+    },
+    "pt-BR": {
+      windows: "Baixar para Windows",
+      mac: "Baixar para Mac",
+      tablet: "Abrir App de Vestiário",
+      phone: "Abrir App de Quadra"
+    }
+  };
+
+  function setCtaTextPreservingIcons(el, text) {
+    var labelTarget = el.querySelector("[data-hero-cta-label]");
+    if (labelTarget) {
+      labelTarget.textContent = text;
+      return;
+    }
+    var updated = false;
+    for (var i = 0; i < el.childNodes.length; i += 1) {
+      var node = el.childNodes[i];
+      if (node.nodeType === 3 && (node.nodeValue || "").trim().length > 0) {
+        node.nodeValue = text;
+        updated = true;
+        break;
+      }
+    }
+    if (!updated) {
+      el.appendChild(document.createTextNode(text));
+    }
+  }
+
+  function initHeroSmartCta() {
+    var ctas = document.querySelectorAll("[data-hero-smart-cta]");
+    if (!ctas.length) return;
+
+    function updateCtas() {
+      var profile = detectDeviceProfile();
+      var group = pillGroupForProfile(profile);
+      var lang = getCurrentLang();
+      var dict = HERO_CTA_COPY[lang] || HERO_CTA_COPY.de;
+      var label = dict[group] || dict.windows;
+      var targetHref = "./download.html?device=" + encodeURIComponent(profile);
+
+      ctas.forEach(function (cta) {
+        var keepHref = cta.getAttribute("data-hero-keep-href") === "true";
+        if (!keepHref && cta.tagName === "A") {
+          cta.setAttribute("href", targetHref);
+        }
+        cta.setAttribute("data-detected-device", group);
+        setCtaTextPreservingIcons(cta, label);
+      });
+    }
+
+    updateCtas();
+
+    var api = getI18n();
+    if (api && typeof api.onChange === "function") {
+      api.onChange(function () {
+        updateCtas();
+      });
+    }
+  }
+
   /* ---------------- Boot ---------------- */
   function boot() {
     initLanguageSwitcher();
@@ -609,6 +883,9 @@
     initFaq();
     initLightbox();
     initSmartDownload();
+    initVisionSlider();
+    initTelemetryCounters();
+    initHeroSmartCta();
   }
 
   if (document.readyState === "loading") {

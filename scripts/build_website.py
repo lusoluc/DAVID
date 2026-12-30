@@ -47,6 +47,121 @@ ICON_FILES = (
     "icon-512.png",
     "apple-touch-icon-180.png",
 )
+SVG_BRAND_FILES = (
+    "logo-kinetic-play.svg",
+    "logo-kinetic-play-dark.svg",
+    "favicon.svg",
+    "logo-lockup-dark.svg",
+    "logo-lockup-light.svg",
+)
+
+# Broadcast Carbon & Gold palette
+BRAND_CARBON = (10, 11, 14, 255)       # #0A0B0E
+BRAND_SLATE = (20, 23, 30, 255)        # #14171E
+BRAND_HAIRLINE = (34, 38, 49, 255)     # #222631
+BRAND_VERMILION = (255, 68, 25, 255)   # #FF4419
+BRAND_GOLD = (212, 163, 89, 255)       # #D4A359
+BRAND_WHITE = (247, 247, 245, 255)     # #F7F7F5
+BRAND_MUTED = (168, 176, 188, 255)     # #A8B0BC
+
+
+def _cubic_bezier(
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    p3: tuple[float, float],
+    steps: int = 48,
+) -> list[tuple[float, float]]:
+    pts: list[tuple[float, float]] = []
+    for i in range(1, steps + 1):
+        t = i / steps
+        mt = 1.0 - t
+        x = mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0]
+        y = mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1]
+        pts.append((x, y))
+    return pts
+
+
+def draw_kinetic_play_mark(
+    draw: ImageDraw.ImageDraw,
+    x0: float,
+    y0: float,
+    size: float,
+    arc_color: tuple[int, int, int, int] = (255, 255, 255, 255),
+    play_color: tuple[int, int, int, int] = BRAND_VERMILION,
+) -> None:
+    """Draw the exact KINETIC PLAY mark from logo-2-kinetic-play.svg scaled into (x0, y0, size)."""
+    s = size / 120.0
+    d_arc: list[tuple[float, float]] = [(24.0, 16.0), (56.0, 16.0)]
+    d_arc.extend(_cubic_bezier((56.0, 16.0), (85.0, 16.0), (104.0, 35.0), (104.0, 60.0)))
+    d_arc.extend(_cubic_bezier((104.0, 60.0), (104.0, 85.0), (83.0, 104.0), (52.0, 104.0)))
+    d_arc.extend([(16.0, 104.0), (17.4, 89.0), (51.0, 89.0)])
+    d_arc.extend(_cubic_bezier((51.0, 89.0), (71.0, 89.0), (82.0, 77.0), (82.0, 60.0)))
+    d_arc.extend(_cubic_bezier((82.0, 60.0), (82.0, 43.0), (71.0, 31.0), (53.0, 31.0)))
+    d_arc.append((22.6, 31.0))
+
+    play_tri = [(22.0, 38.0), (71.0, 60.0), (18.0, 82.0)]
+    draw.polygon([(x0 + px * s, y0 + py * s) for px, py in d_arc], fill=arc_color)
+    draw.polygon([(x0 + px * s, y0 + py * s) for px, py in play_tri], fill=play_color)
+
+
+def draw_david_wordmark(
+    img: Image.Image,
+    x0: float,
+    y0: float,
+    height: float,
+    color: tuple[int, int, int, int] = (255, 255, 255, 255),
+) -> float:
+    """Draw the exact geometric DAVID wordmark (no '1.0') using even-odd counter cutouts."""
+    s = height / 36.0
+    width_px = int(round(180.0 * s)) + 4
+    height_px = int(round(height)) + 4
+    mask = Image.new("L", (width_px, height_px), 0)
+    md = ImageDraw.Draw(mask)
+
+    def _d_contours(dx: float) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+        outer: list[tuple[float, float]] = [(dx, 0.0), (dx + 15.0, 0.0)]
+        outer.extend(_cubic_bezier((dx + 15.0, 0.0), (dx + 25.5, 0.0), (dx + 31.0, 6.8), (dx + 31.0, 18.0)))
+        outer.extend(_cubic_bezier((dx + 31.0, 18.0), (dx + 31.0, 29.2), (dx + 25.5, 36.0), (dx + 15.0, 36.0)))
+        outer.append((dx, 36.0))
+
+        inner: list[tuple[float, float]] = [(dx + 7.0, 6.5), (dx + 7.0, 29.5), (dx + 14.5, 29.5)]
+        inner.extend(_cubic_bezier((dx + 14.5, 29.5), (dx + 20.8, 29.5), (dx + 23.8, 25.2), (dx + 23.8, 18.0)))
+        inner.extend(_cubic_bezier((dx + 23.8, 18.0), (dx + 23.8, 10.8), (dx + 20.8, 6.5), (dx + 14.5, 6.5)))
+        return outer, inner
+
+    def _scale(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        return [(px * s, py * s) for px, py in pts]
+
+    # D (left)
+    d1_out, d1_in = _d_contours(0.0)
+    md.polygon(_scale(d1_out), fill=255)
+    md.polygon(_scale(d1_in), fill=0)
+
+    # A
+    a_out = [(55.2, 0.0), (62.8, 0.0), (76.0, 36.0), (68.4, 36.0), (65.4, 27.6), (52.6, 27.6), (49.6, 36.0), (42.0, 36.0)]
+    a_in = [(54.6, 21.4), (63.4, 21.4), (59.0, 8.8)]
+    md.polygon(_scale(a_out), fill=255)
+    md.polygon(_scale(a_in), fill=0)
+
+    # V
+    v_out = [(84.0, 0.0), (91.8, 0.0), (101.0, 26.8), (110.2, 0.0), (118.0, 0.0), (104.8, 36.0), (97.2, 36.0)]
+    md.polygon(_scale(v_out), fill=255)
+
+    # I
+    i_out = [(129.0, 0.0), (136.5, 0.0), (136.5, 36.0), (129.0, 36.0)]
+    md.polygon(_scale(i_out), fill=255)
+
+    # D (right)
+    d2_out, d2_in = _d_contours(149.0)
+    md.polygon(_scale(d2_out), fill=255)
+    md.polygon(_scale(d2_in), fill=0)
+
+    solid = Image.new("RGBA", (width_px, height_px), color)
+    layer = Image.new("RGBA", (width_px, height_px), (0, 0, 0, 0))
+    layer.paste(solid, (0, 0), mask)
+    img.alpha_composite(layer, (int(round(x0)), int(round(y0))))
+    return 180.0 * s
 
 BACKLINK_CSS = """
     /* Injected by scripts/build_website.py for website/docs/ */
@@ -210,10 +325,11 @@ def draw_handball_court_motif(base: Image.Image, scale: int) -> None:
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
 
-    line_soft = (56, 189, 248, 62)      # crisp cyan court lines
-    line_faint = (148, 163, 184, 38)    # faint slate markings
-    line_amber = (245, 158, 11, 95)     # goal/penalty highlight
-    fill_zone = (37, 99, 235, 36)       # translucent 6m goal-area fill
+    line_soft = (247, 247, 245, 52)     # crisp Stark White hairline court lines
+    line_faint = (247, 247, 245, 28)    # subtle court framing
+    line_gold = (212, 163, 89, 110)     # Indoor Court Gold 6m/ball accent
+    line_verm = (255, 68, 25, 138)      # Signal Vermilion goal/penalty accent
+    fill_zone = (212, 163, 89, 24)      # translucent gold 6m goal-area fill
 
     # Right-side half-court anchored off the right edge for clean framing
     pad_y = 66 * scale
@@ -226,13 +342,13 @@ def draw_handball_court_motif(base: Image.Image, scale: int) -> None:
     d.line([(court_left, h - pad_y), (court_right, h - pad_y)], fill=line_faint, width=2 * scale)
     d.line([(court_right, pad_y), (court_right, h - pad_y)], fill=line_soft, width=3 * scale)
 
-    # Center line & center dot (subtle)
-    d.line([(court_left, pad_y), (court_left, h - pad_y)], fill=(148, 163, 184, 18), width=2 * scale)
+    # Center line (subtle)
+    d.line([(court_left, pad_y), (court_left, h - pad_y)], fill=(247, 247, 245, 16), width=2 * scale)
 
     # 6m goal-area semicircle (anchored on right goal line)
     r6 = 165 * scale
     bbox6 = (court_right - r6, mid_y - r6, court_right + r6, mid_y + r6)
-    d.pieslice(bbox6, start=90, end=270, fill=fill_zone, outline=line_soft, width=3 * scale)
+    d.pieslice(bbox6, start=90, end=270, fill=fill_zone, outline=line_gold, width=3 * scale)
 
     # 9m free-throw dashed arc
     r9 = 258 * scale
@@ -241,33 +357,33 @@ def draw_handball_court_motif(base: Image.Image, scale: int) -> None:
 
     # 7m penalty line + 4m goalkeeper restraining line
     x7 = court_right - int(r6 * 1.18)
-    d.line([(x7, mid_y - 16 * scale), (x7, mid_y + 16 * scale)], fill=line_amber, width=4 * scale)
+    d.line([(x7, mid_y - 16 * scale), (x7, mid_y + 16 * scale)], fill=line_verm, width=4 * scale)
     x4 = court_right - int(r6 * 0.66)
     d.line([(x4, mid_y - 8 * scale), (x4, mid_y + 8 * scale)], fill=line_faint, width=3 * scale)
 
-    # Goal rectangle (amber posts)
+    # Goal rectangle (Signal Vermilion posts)
     goal_w = 24 * scale
     goal_h = 56 * scale
     d.rectangle(
         [court_right, mid_y - goal_h, court_right + goal_w, mid_y + goal_h],
-        fill=(245, 158, 11, 24),
-        outline=line_amber,
+        fill=(255, 68, 25, 24),
+        outline=line_verm,
         width=4 * scale,
     )
 
     # Subtle tactical passing/shot vector arcs into the goal area
-    for target_y, alpha in ((mid_y - 26 * scale, 48), (mid_y + 18 * scale, 36)):
+    for target_y, alpha in ((mid_y - 26 * scale, 90), (mid_y + 18 * scale, 56)):
         sx, sy = court_right - 295 * scale, mid_y + (target_y - mid_y) * 2
-        d.line([(sx, sy), (court_right - 12 * scale, target_y)], fill=(245, 158, 11, alpha), width=2 * scale)
+        d.line([(sx, sy), (court_right - 12 * scale, target_y)], fill=(255, 68, 25, alpha), width=2 * scale)
         dot_r = 6 * scale
-        d.ellipse([sx - dot_r, sy - dot_r, sx + dot_r, sy + dot_r], fill=(56, 189, 248, 85))
+        d.ellipse([sx - dot_r, sy - dot_r, sx + dot_r, sy + dot_r], fill=(212, 163, 89, 130))
 
     # Subtle corner handball circle accent near top-right of 6m arc
     ball_cx, ball_cy, ball_r = court_right - 110 * scale, mid_y - 78 * scale, 10 * scale
     d.ellipse(
         [ball_cx - ball_r, ball_cy - ball_r, ball_cx + ball_r, ball_cy + ball_r],
-        fill=(245, 158, 11, 180),
-        outline=(255, 255, 255, 120),
+        fill=(212, 163, 89, 210),
+        outline=(255, 255, 255, 160),
         width=2 * scale,
     )
 
@@ -292,27 +408,27 @@ def draw_handball_court_motif(base: Image.Image, scale: int) -> None:
 
 
 def generate_og_image(dst: Path) -> None:
-    """Generate a crisp 1200x630 OpenGraph preview card using 2x supersampling."""
+    """Generate a crisp 1200x630 Broadcast Carbon & Gold OpenGraph card (2x supersampled)."""
     scale = 2
     final_w, final_h = 1200, 630
     w, h = final_w * scale, final_h * scale
 
-    img = Image.new("RGBA", (w, h), (11, 18, 32, 255))  # #0b1220
+    img = Image.new("RGBA", (w, h), BRAND_CARBON)  # #0A0B0E Studio Carbon
 
-    # Ambient radial glows (cyan/blue left-center, warm handball amber right)
+    # Restrained Broadcast studio lighting (subtle Vermilion left accent + Gold right court halo)
     glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     gd.ellipse(
-        [-120 * scale, -180 * scale, 780 * scale, 640 * scale],
-        fill=(37, 99, 235, 78),
+        [-220 * scale, -220 * scale, 640 * scale, 540 * scale],
+        fill=(255, 68, 25, 28),
     )
     gd.ellipse(
-        [660 * scale, -40 * scale, 1340 * scale, 680 * scale],
-        fill=(14, 165, 233, 52),
+        [680 * scale, 10 * scale, 1340 * scale, 660 * scale],
+        fill=(212, 163, 89, 26),
     )
     gd.ellipse(
-        [860 * scale, 220 * scale, 1320 * scale, 700 * scale],
-        fill=(245, 158, 11, 34),
+        [340 * scale, 260 * scale, 980 * scale, 780 * scale],
+        fill=(20, 23, 30, 140),
     )
     glow = glow.filter(ImageFilter.GaussianBlur(radius=95 * scale))
     img.alpha_composite(glow)
@@ -322,94 +438,83 @@ def generate_og_image(dst: Path) -> None:
 
     d = ImageDraw.Draw(img)
 
-    # Crisp thin border frame & top gradient-ish accent strip
-    bar_h = 7 * scale
-    seg_w = w // 3
-    d.rectangle([0, 0, seg_w, bar_h], fill=(59, 130, 246, 255))        # #3b82f6
-    d.rectangle([seg_w, 0, seg_w * 2, bar_h], fill=(56, 189, 248, 255))  # #38bdf8
-    d.rectangle([seg_w * 2, 0, w, bar_h], fill=(245, 158, 11, 255))    # #f59e0b
-    d.rectangle([1, 1, w - 2, h - 2], outline=(51, 65, 85, 110), width=2 * scale)
+    # Broadcast Carbon & Gold top strip & hairline frame
+    bar_h = 6 * scale
+    split_x = int(w * 0.62)
+    d.rectangle([0, 0, split_x, bar_h], fill=BRAND_VERMILION)
+    d.rectangle([split_x, 0, w, bar_h], fill=BRAND_GOLD)
+    d.rectangle([1, 1, w - 2, h - 2], outline=BRAND_HAIRLINE, width=2 * scale)
 
-    # Load crisp system fonts
+    # Load crisp system fonts for UI copy (brand mark + wordmark are pure vector Bezier paths)
     f_bold = ["segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"]
     f_semi = ["seguisb.ttf", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"]
     f_reg = ["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf"]
 
-    font_title = load_font(f_bold, 66 * scale)
     font_headline = load_font(f_bold, 50 * scale)
     font_sub = load_font(f_reg, 26 * scale)
-    font_eyebrow = load_font(f_semi, 18 * scale)
+    font_eyebrow = load_font(f_semi, 17 * scale)
     font_pill = load_font(f_bold, 19 * scale)
     font_chip = load_font(f_semi, 18 * scale)
     font_url = load_font(f_bold, 25 * scale)
 
     margin_x = 76 * scale
 
-    # Top row: DAVID emblem icon + brand wordmark + version/free badge
-    icon_size = 112 * scale
-    icon_x, icon_y = margin_x, 76 * scale
-    icon_path = FRONTEND_ICONS / "icon-512.png"
-    if icon_path.is_file():
-        icon = Image.open(icon_path).convert("RGBA")
-        icon = icon.resize((icon_size, icon_size), Image.Resampling.LANCZOS)
-        # Subtle shadow halo behind icon
-        halo = Image.new("RGBA", (icon_size + 40 * scale, icon_size + 40 * scale), (0, 0, 0, 0))
-        hd = ImageDraw.Draw(halo)
-        hd.rounded_rectangle(
-            [16 * scale, 18 * scale, icon_size + 24 * scale, icon_size + 26 * scale],
-            radius=28 * scale,
-            fill=(0, 0, 0, 110),
-        )
-        halo = halo.filter(ImageFilter.GaussianBlur(radius=10 * scale))
-        img.alpha_composite(halo, (icon_x - 20 * scale, icon_y - 20 * scale))
-        img.alpha_composite(icon, (icon_x, icon_y))
+    # Top row: Standalone KINETIC PLAY icon mark (no wordmark text inside logo!)
+    mark_box = 128 * scale
+    mark_x = margin_x - int(round(mark_box * (16.0 / 120.0)))  # optically align left edge of D-arc to margin_x
+    mark_y = 64 * scale
+    draw_kinetic_play_mark(
+        d,
+        x0=mark_x,
+        y0=mark_y,
+        size=mark_box,
+        arc_color=(255, 255, 255, 255),
+        play_color=BRAND_VERMILION,
+    )
 
-    brand_x = icon_x + icon_size + 28 * scale
-    d.text((brand_x, icon_y + 2 * scale), "DAVID 1.0", font=font_title, fill=(248, 250, 252, 255))
-
-    # Eyebrow badge under brand name (drawn on RGBA overlay for true alpha compositing)
+    # Eyebrow badge directly beneath the standalone mark (RGBA overlay for crisp compositing)
     ui_overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ud = ImageDraw.Draw(ui_overlay)
 
     eyebrow_text = "PRO-LEVEL ANALYTICS  ·  100% LOCAL"
     eb = ud.textbbox((0, 0), eyebrow_text, font=font_eyebrow)
     eb_w = (eb[2] - eb[0]) + 32 * scale
-    eb_h = 36 * scale
-    eyebrow_y = icon_y + 78 * scale
+    eb_h = 34 * scale
+    eyebrow_y = mark_y + mark_box + 20 * scale
     ud.rounded_rectangle(
-        [brand_x, eyebrow_y, brand_x + eb_w, eyebrow_y + eb_h],
-        radius=18 * scale,
-        fill=(14, 165, 233, 44),
-        outline=(56, 189, 248, 175),
+        [margin_x, eyebrow_y, margin_x + eb_w, eyebrow_y + eb_h],
+        radius=17 * scale,
+        fill=(20, 23, 30, 230),
+        outline=(212, 163, 89, 175),
         width=2 * scale,
     )
     ud.text(
-        (brand_x + 16 * scale, eyebrow_y + (eb_h - (eb[3] - eb[1])) // 2 - eb[1]),
+        (margin_x + 16 * scale, eyebrow_y + (eb_h - (eb[3] - eb[1])) // 2 - eb[1]),
         eyebrow_text,
         font=font_eyebrow,
-        fill=(186, 230, 253, 255),
+        fill=BRAND_GOLD,
     )
 
     # Main hero tagline
-    tag_y = 248 * scale
-    ud.text((margin_x, tag_y), "Handball Video Analysis", font=font_headline, fill=(255, 255, 255, 255))
+    tag_y = eyebrow_y + eb_h + 26 * scale
+    ud.text((margin_x, tag_y), "Handball Video Analysis", font=font_headline, fill=BRAND_WHITE)
     ud.text(
         (margin_x, tag_y + 66 * scale),
         "Free for Amateur Handball",
         font=font_headline,
-        fill=(245, 158, 11, 255),  # warm handball amber accent
+        fill=BRAND_VERMILION,
     )
 
     # Concise value subtitle
-    sub_y = tag_y + 144 * scale
+    sub_y = tag_y + 140 * scale
     ud.text(
         (margin_x, sub_y),
         "100% local & GDPR-safe  ·  Zero video uploads  ·  Offline PWA",
         font=font_sub,
-        fill=(203, 213, 225, 255),
+        fill=BRAND_MUTED,
     )
 
-    # Subtle feature chips row
+    # Feature chips row (Panel Slate + Hairline)
     chip_y = sub_y + 52 * scale
     chip_x = margin_x
     for label in ("Live-Tagger", "Goalkeeper 3×3", "Telestrator", "WhatsApp Clips"):
@@ -418,22 +523,22 @@ def generate_og_image(dst: Path) -> None:
         ch = 38 * scale
         ud.rounded_rectangle(
             [chip_x, chip_y, chip_x + cw, chip_y + ch],
-            radius=10 * scale,
-            fill=(17, 28, 51, 210),
-            outline=(71, 85, 105, 185),
+            radius=8 * scale,
+            fill=(20, 23, 30, 235),
+            outline=BRAND_HAIRLINE,
             width=2 * scale,
         )
         ud.text(
             (chip_x + 15 * scale, chip_y + (ch - (cb[3] - cb[1])) // 2 - cb[1]),
             label,
             font=font_chip,
-            fill=(226, 232, 240, 255),
+            fill=BRAND_WHITE,
         )
         chip_x += cw + 12 * scale
 
     # Bottom divider line
     footer_top = h - 102 * scale
-    ud.line([(margin_x, footer_top), (w - margin_x, footer_top)], fill=(71, 85, 105, 145), width=2 * scale)
+    ud.line([(margin_x, footer_top), (w - margin_x, footer_top)], fill=BRAND_HAIRLINE, width=2 * scale)
 
     # Bottom-left: 4 language pills DE · EN · PT-PT · PT-BR
     pill_y = footer_top + 28 * scale
@@ -442,8 +547,9 @@ def generate_og_image(dst: Path) -> None:
         pb = ud.textbbox((0, 0), code, font=font_pill)
         pw = (pb[2] - pb[0]) + 34 * scale
         ph = 42 * scale
-        fill_bg = (37, 99, 235, 235) if is_accent else (30, 41, 59, 225)
-        outline_c = (96, 165, 250, 225) if is_accent else (71, 85, 105, 195)
+        fill_bg = BRAND_VERMILION if is_accent else BRAND_SLATE
+        outline_c = BRAND_VERMILION if is_accent else BRAND_HAIRLINE
+        text_c = BRAND_CARBON if is_accent else BRAND_WHITE
         ud.rounded_rectangle(
             [pill_x, pill_y, pill_x + pw, pill_y + ph],
             radius=21 * scale,
@@ -453,15 +559,15 @@ def generate_og_image(dst: Path) -> None:
         )
         tx = pill_x + (pw - (pb[2] - pb[0])) // 2 - pb[0]
         ty = pill_y + (ph - (pb[3] - pb[1])) // 2 - pb[1]
-        ud.text((tx, ty), code, font=font_pill, fill=(248, 250, 252, 255))
+        ud.text((tx, ty), code, font=font_pill, fill=text_c)
         pill_x += pw + 12 * scale
 
-    # Bottom-right: david.carloslucas.de URL
+    # Bottom-right: david.carloslucas.de URL in Indoor Court Gold
     ub = ud.textbbox((0, 0), SITE_DOMAIN, font=font_url)
     uw = ub[2] - ub[0]
     ux = w - margin_x - uw
     uy = pill_y + (42 * scale - (ub[3] - ub[1])) // 2 - ub[1]
-    ud.text((ux, uy), SITE_DOMAIN, font=font_url, fill=(56, 189, 248, 255))
+    ud.text((ux, uy), SITE_DOMAIN, font=font_url, fill=BRAND_GOLD)
 
     img.alpha_composite(ui_overlay)
 
@@ -472,8 +578,9 @@ def generate_og_image(dst: Path) -> None:
 
 
 def build_assets() -> int:
-    """Generate og-david.png and copy favicon/app icons into website/assets/."""
+    """Generate og-david.png, copy raster icons, and ensure media/ & brand SVGs are present."""
     OUT_ASSETS.mkdir(parents=True, exist_ok=True)
+    (OUT_ASSETS / "media").mkdir(parents=True, exist_ok=True)
     count = 0
 
     og_path = OUT_ASSETS / "og-david.png"
@@ -485,6 +592,12 @@ def build_assets() -> int:
         if not src.is_file():
             raise FileNotFoundError(f"Missing icon file: {src}")
         shutil.copy2(src, OUT_ASSETS / name)
+        count += 1
+
+    for svg_name in SVG_BRAND_FILES:
+        svg_path = OUT_ASSETS / svg_name
+        if not svg_path.is_file():
+            raise FileNotFoundError(f"Missing brand SVG asset: {svg_path}")
         count += 1
 
     return count
@@ -534,10 +647,10 @@ def main() -> None:
     total_mb = total_bytes / (1024 * 1024)
 
     print("")
-    print("=== DAVID 1.0 Website Build Summary ===")
+    print("=== DAVID Website Build Summary ===")
     print(f"  website/app/       : {app_files} files (static offline PWA + tablet/phone profiles)")
     print(f"  website/docs/      : {doc_html} HTML handbooks + {doc_imgs} PNG screenshots")
-    print(f"  website/assets/    : {asset_files} files (og-david.png 1200x630 + 3 icons)")
+    print(f"  website/assets/    : {asset_files} files (og-david.png 1200x630 + 3 PNG icons + 5 SVGs + media/)")
     print(f"  website/downloads/ : {dl_files} installer files")
     print(f"  website/CNAME      : {SITE_DOMAIN}")
     print(f"  TOTAL website/     : {len(all_files)} files, {total_mb:.2f} MB")

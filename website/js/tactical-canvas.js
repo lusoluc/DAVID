@@ -1,0 +1,1713 @@
+/* ============================================================================
+ * DAVID 1.0 Tactical Motion Canvas & Cinema Hero Helper
+ * Broadcast Carbon & Gold · Zero-CDN · Vanilla JS
+ *
+ * Modules:
+ *   1. 60fps 3D-perspective Handball Tactical Court (#handball-court-canvas)
+ *   2. Optional ambient background video controller ([data-cinema-bg])
+ *   3. Before/After Tactical Vision Canvas (#visionBeforeCanvas / #visionAfterCanvas)
+ *
+ * Exposes window.DavidTacticalCanvas
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+  var PALETTE = {
+    carbon: "#0A0B0E",
+    slate: "#14171E",
+    slateEdge: "#252A36",
+    courtTop: "#0B2950",
+    courtBottom: "#133E73",
+    creaseTop: "#1A5194",
+    creaseBottom: "#0E3464",
+    vermilion: "#FF4419",
+    vermilionSoft: "rgba(255, 68, 25, 0.24)",
+    gold: "#D4A359",
+    goldSoft: "rgba(212, 163, 89, 0.22)",
+    white: "#F7F7F5",
+    lineWhite: "rgba(247, 247, 245, 0.9)",
+    lineDashed: "rgba(247, 247, 245, 0.56)",
+    defenderFill: "#1C212D",
+    defenderStroke: "rgba(247, 247, 245, 0.72)",
+    ballCore: "#FFF7E8",
+    postRed: "#D93829"
+  };
+
+  var I18N_DICT = {
+    de: {
+      gk: "TW",
+      pos: ["LA", "RL", "RM", "RR", "KM", "RA"],
+      defPrefix: "D",
+      releaseLabel: "ABWURF",
+      playText: "Abspielen",
+      pauseText: "Pause",
+      simPlayAria: "Taktik-Simulation abspielen",
+      simPauseAria: "Taktik-Simulation pausieren",
+      calibratedTag: "4-PUNKT KALIBRIERT",
+      rawTag: "ROHVIDEO · HALLE",
+      zoneTag: "3x3 ZIELZONE",
+      errLabel: "FEHLER",
+      plays: [
+        {
+          name: "PHASE 01 · KREUZUNG RL -> RR · SPRUNGWURF",
+          zoneLabel: "OBEN RECHTS · 3x3"
+        },
+        {
+          name: "PHASE 02 · SPERRE & 6M-KREIS-DURCHBRUCH",
+          zoneLabel: "UNTEN LINKS · 3x3"
+        },
+        {
+          name: "PHASE 03 · VERLAGERUNG & RA-WINKEL",
+          zoneLabel: "OBEN LINKS · 3x3"
+        }
+      ]
+    },
+    en: {
+      gk: "GK",
+      pos: ["LW", "LB", "CB", "RB", "PV", "RW"],
+      defPrefix: "D",
+      releaseLabel: "RELEASE",
+      playText: "Play",
+      pauseText: "Pause",
+      simPlayAria: "Play tactical simulation",
+      simPauseAria: "Pause tactical simulation",
+      calibratedTag: "4-POINT CALIBRATED",
+      rawTag: "RAW HALL FOOTAGE",
+      zoneTag: "3x3 TARGET ZONE",
+      errLabel: "ERROR",
+      plays: [
+        {
+          name: "PHASE 01 · CROSS LB -> RB · JUMP SHOT",
+          zoneLabel: "TOP RIGHT · 3x3"
+        },
+        {
+          name: "PHASE 02 · SCREEN & 6M PIVOT BREAK",
+          zoneLabel: "BOTTOM LEFT · 3x3"
+        },
+        {
+          name: "PHASE 03 · SWITCH & RW CORNER ANGLE",
+          zoneLabel: "TOP LEFT · 3x3"
+        }
+      ]
+    },
+    "pt-PT": {
+      gk: "GR",
+      pos: ["PE", "LE", "CE", "LD", "PV", "PD"],
+      defPrefix: "D",
+      releaseLabel: "REMATE",
+      playText: "Reproduzir",
+      pauseText: "Pausa",
+      simPlayAria: "Reproduzir simulação tática",
+      simPauseAria: "Pausar simulação tática",
+      calibratedTag: "CALIBRAÇÃO 4 PONTOS",
+      rawTag: "VÍDEO BRUTO · PAVILHÃO",
+      zoneTag: "ZONA ALVO 3x3",
+      errLabel: "ERRO",
+      plays: [
+        {
+          name: "FASE 01 · CRUZAMENTO LE -> LD · REMATE",
+          zoneLabel: "SUPERIOR DIR. · 3x3"
+        },
+        {
+          name: "FASE 02 · BLOQUEIO & RUPTURA AOS 6M",
+          zoneLabel: "INFERIOR ESQ. · 3x3"
+        },
+        {
+          name: "FASE 03 · VARIAÇÃO & ÂNGULO DO PD",
+          zoneLabel: "SUPERIOR ESQ. · 3x3"
+        }
+      ]
+    },
+    "pt-BR": {
+      gk: "GOL",
+      pos: ["PE", "AE", "AC", "AD", "PV", "PD"],
+      defPrefix: "D",
+      releaseLabel: "ARREMESSO",
+      playText: "Reproduzir",
+      pauseText: "Pausar",
+      simPlayAria: "Reproduzir simulação tática",
+      simPauseAria: "Pausar simulação tática",
+      calibratedTag: "CALIBRAÇÃO 4 PONTOS",
+      rawTag: "VÍDEO BRUTO · QUADRA",
+      zoneTag: "ZONA ALVO 3x3",
+      errLabel: "ERRO",
+      plays: [
+        {
+          name: "FASE 01 · CRUZAMENTO AE -> AD · ARREMESSO",
+          zoneLabel: "SUPERIOR DIR. · 3x3"
+        },
+        {
+          name: "FASE 02 · BLOQUEIO & INFILTRAÇÃO NOS 6M",
+          zoneLabel: "INFERIOR ESQ. · 3x3"
+        },
+        {
+          name: "FASE 03 · VIRADA & ÂNGULO DO PD",
+          zoneLabel: "SUPERIOR ESQ. · 3x3"
+        }
+      ]
+    }
+  };
+
+  function getLang() {
+    var api = window.DavidSiteI18n;
+    if (api && typeof api.getLang === "function") {
+      var l = api.getLang();
+      if (l && I18N_DICT[l]) return l;
+    }
+    try {
+      var stored = window.localStorage.getItem("david_lang");
+      if (stored && I18N_DICT[stored]) return stored;
+    } catch (_err) {
+      /* ignore storage restrictions */
+    }
+    var docLang = document.documentElement.lang || "";
+    if (I18N_DICT[docLang]) return docLang;
+    return "de";
+  }
+
+  function getCopy() {
+    return I18N_DICT[getLang()] || I18N_DICT.de;
+  }
+
+  function clamp01(v) {
+    return v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function getReducedMotionQuery() {
+    if (typeof window.matchMedia !== "function") return null;
+    return window.matchMedia("(prefers-reduced-motion: reduce)");
+  }
+
+  function prefersReducedMotion() {
+    var mq = getReducedMotionQuery();
+    return Boolean(mq && mq.matches);
+  }
+
+  function hasSaveData() {
+    try {
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      return Boolean(conn && conn.saveData);
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function drawPoly(ctx, points, fill, stroke, lineWidth) {
+    if (!ctx || !points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (var i = 1; i < points.length; i += 1) {
+      ctx.lineTo(points[i].x, points[i].y);
+    }
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth || 1;
+      ctx.stroke();
+    }
+  }
+
+  /* =========================================================================
+   * 1. 60FPS 3D-PERSPECTIVE HANDBALL TACTICAL COURT
+   * ========================================================================= */
+  var PLAYS = [
+    {
+      speed: "108 km/h",
+      angle: "14.2°",
+      height: "2.64 m",
+      xg: "xG 0.68",
+      targetZone: { col: 2, row: 0 },
+      goalHit: { x: 1.18, y: 0.0, z: 1.72 },
+      releaseZ: 2.48,
+      apexZ: 2.86,
+      duration: 5.4,
+      attackers: [
+        { p0: [-8.3, 2.2], p1: [-8.6, 1.5], p2: [-8.5, 1.3] },
+        { p0: [-4.6, 10.6], p1: [-1.4, 9.6], p2: [0.4, 9.8] },
+        { p0: [0.2, 11.4], p1: [-3.0, 10.1], p2: [-3.4, 10.4] },
+        { p0: [5.4, 10.5], p1: [2.9, 9.2], p2: [2.1, 7.2] },
+        { p0: [-1.2, 6.4], p1: [0.3, 6.2], p2: [0.5, 6.1] },
+        { p0: [8.4, 2.4], p1: [8.7, 1.6], p2: [8.6, 1.4] }
+      ],
+      defenders: [
+        { p0: [-5.8, 4.3], p1: [-5.4, 4.6], p2: [-5.0, 4.7] },
+        { p0: [-3.1, 6.2], p1: [-2.4, 6.4], p2: [-1.7, 6.5] },
+        { p0: [-0.8, 6.5], p1: [0.2, 6.6], p2: [0.6, 6.6] },
+        { p0: [1.6, 6.5], p1: [2.3, 6.8], p2: [2.2, 6.5] },
+        { p0: [4.2, 5.7], p1: [4.5, 5.8], p2: [4.3, 5.6] },
+        { p0: [6.4, 3.8], p1: [6.6, 3.6], p2: [6.5, 3.4] }
+      ],
+      gk: { p0: [-0.3, 1.1], p1: [0.25, 1.3], p2: [0.55, 1.4] },
+      passes: [
+        { from: 1, to: 2, t0: 0.08, t1: 0.30 },
+        { from: 2, to: 3, t0: 0.34, t1: 0.54 }
+      ],
+      shooterIdx: 3,
+      shotT0: 0.62,
+      shotT1: 0.84
+    },
+    {
+      speed: "86 km/h",
+      angle: "8.5°",
+      height: "1.92 m",
+      xg: "xG 0.84",
+      targetZone: { col: 0, row: 2 },
+      goalHit: { x: -1.12, y: 0.0, z: 0.42 },
+      releaseZ: 1.72,
+      apexZ: 1.98,
+      duration: 5.2,
+      attackers: [
+        { p0: [-8.2, 2.3], p1: [-8.5, 1.6], p2: [-8.5, 1.5] },
+        { p0: [-4.8, 10.4], p1: [-3.2, 8.9], p2: [-2.8, 8.6] },
+        { p0: [0.4, 11.2], p1: [-0.6, 8.8], p2: [-0.9, 8.2] },
+        { p0: [5.0, 10.4], p1: [4.6, 9.6], p2: [4.8, 9.4] },
+        { p0: [1.5, 6.4], p1: [-0.8, 6.2], p2: [-1.1, 5.1] },
+        { p0: [8.3, 2.5], p1: [8.5, 1.8], p2: [8.4, 1.6] }
+      ],
+      defenders: [
+        { p0: [-6.0, 4.1], p1: [-5.8, 4.2], p2: [-5.7, 4.1] },
+        { p0: [-3.2, 6.2], p1: [-3.0, 6.8], p2: [-2.7, 6.5] },
+        { p0: [-0.9, 6.5], p1: [-1.9, 6.6], p2: [-1.9, 6.2] },
+        { p0: [1.5, 6.5], p1: [0.9, 6.7], p2: [0.7, 6.4] },
+        { p0: [4.1, 5.8], p1: [3.9, 5.9], p2: [3.8, 5.7] },
+        { p0: [6.4, 3.9], p1: [6.3, 3.7], p2: [6.2, 3.6] }
+      ],
+      gk: { p0: [0.2, 1.1], p1: [-0.3, 1.6], p2: [-0.65, 2.0] },
+      passes: [
+        { from: 1, to: 2, t0: 0.10, t1: 0.30 },
+        { from: 2, to: 4, t0: 0.38, t1: 0.56 }
+      ],
+      shooterIdx: 4,
+      shotT0: 0.63,
+      shotT1: 0.83
+    },
+    {
+      speed: "94 km/h",
+      angle: "18.4°",
+      height: "2.38 m",
+      xg: "xG 0.61",
+      targetZone: { col: 0, row: 0 },
+      goalHit: { x: -1.16, y: 0.0, z: 1.74 },
+      releaseZ: 2.24,
+      apexZ: 2.66,
+      duration: 5.4,
+      attackers: [
+        { p0: [-8.4, 2.2], p1: [-8.4, 2.0], p2: [-8.3, 2.0] },
+        { p0: [-4.5, 10.6], p1: [-3.4, 10.2], p2: [-3.2, 10.3] },
+        { p0: [-0.6, 11.0], p1: [1.4, 9.8], p2: [2.0, 9.6] },
+        { p0: [4.2, 10.4], p1: [5.6, 8.2], p2: [5.9, 8.0] },
+        { p0: [0.4, 6.4], p1: [2.4, 6.1], p2: [2.8, 6.0] },
+        { p0: [8.8, 2.9], p1: [7.6, 2.1], p2: [5.4, 2.7] }
+      ],
+      defenders: [
+        { p0: [-5.6, 4.3], p1: [-4.9, 4.7], p2: [-4.7, 4.8] },
+        { p0: [-2.8, 6.3], p1: [-1.8, 6.5], p2: [-1.6, 6.4] },
+        { p0: [-0.4, 6.5], p1: [0.7, 6.6], p2: [1.0, 6.5] },
+        { p0: [2.0, 6.4], p1: [3.2, 6.5], p2: [3.6, 6.3] },
+        { p0: [4.5, 5.5], p1: [5.3, 5.5], p2: [5.5, 5.2] },
+        { p0: [6.8, 3.3], p1: [7.1, 3.1], p2: [7.0, 2.9] }
+      ],
+      gk: { p0: [0.0, 1.0], p1: [0.85, 1.35], p2: [1.05, 1.55] },
+      passes: [
+        { from: 2, to: 3, t0: 0.10, t1: 0.30 },
+        { from: 3, to: 5, t0: 0.35, t1: 0.55 }
+      ],
+      shooterIdx: 5,
+      shotT0: 0.62,
+      shotT1: 0.85
+    }
+  ];
+
+  var courtState = {
+    canvas: null,
+    ctx: null,
+    width: 640,
+    height: 400,
+    currentPlayIdx: 0,
+    playElapsed: 0,
+    isPlaying: true,
+    isVisible: true,
+    isTabActive: true,
+    reducedMotion: false,
+    rafId: 0,
+    lastTimestamp: 0
+  };
+
+  var REDUCED_MOTION_PROGRESS = 0.89;
+
+  function samplePath(pt, progress) {
+    if (progress <= 0.5) {
+      var u0 = easeInOut(progress / 0.5);
+      return [lerp(pt.p0[0], pt.p1[0], u0), lerp(pt.p0[1], pt.p1[1], u0)];
+    }
+    var u1 = easeInOut((progress - 0.5) / 0.5);
+    return [lerp(pt.p1[0], pt.p2[0], u1), lerp(pt.p1[1], pt.p2[1], u1)];
+  }
+
+  function projectCourt(wx, wy, wz) {
+    var z = wz || 0;
+    var depth = Math.max(4.5, 23.0 - wy);
+    var scale = 16.0 / depth;
+    var baseScale = 16.0 / 23.0;
+    var sx = courtState.width * 0.5 + wx * scale * (courtState.width * 0.052);
+    var sy = courtState.height * (0.215 + (scale - baseScale) * 0.94) - z * scale * (courtState.height * 0.082);
+    return { x: sx, y: sy, s: scale };
+  }
+
+  function buildCreasePoints(radius, steps) {
+    var pts = [];
+    var n = steps || 32;
+    for (var i = 0; i <= n; i += 1) {
+      var aL = Math.PI - (i / n) * (Math.PI / 2);
+      var xL = -1.5 + Math.cos(aL) * radius;
+      var yL = Math.sin(aL) * radius;
+      if (xL >= -10 && xL <= 10) pts.push(projectCourt(xL, yL, 0));
+    }
+    for (var j = 0; j <= n; j += 1) {
+      var aR = (Math.PI / 2) - (j / n) * (Math.PI / 2);
+      var xR = 1.5 + Math.cos(aR) * radius;
+      var yR = Math.sin(aR) * radius;
+      if (xR >= -10 && xR <= 10) pts.push(projectCourt(xR, yR, 0));
+    }
+    return pts;
+  }
+
+  function resizeCourtCanvas() {
+    var canvas = courtState.canvas;
+    var ctx = courtState.ctx;
+    if (!canvas || !ctx) return;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    courtState.width = Math.max(280, Math.round(rect.width));
+    courtState.height = Math.max(180, Math.round(rect.height));
+    canvas.width = Math.round(courtState.width * dpr);
+    canvas.height = Math.round(courtState.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function syncCourtHud() {
+    var play = PLAYS[courtState.currentPlayIdx];
+    var copy = getCopy();
+    var localizedPlay = copy.plays[courtState.currentPlayIdx] || copy.plays[0];
+
+    var elPhase = document.getElementById("play-phase-label");
+    var elSpeed = document.getElementById("hud-speed");
+    var elAngle = document.getElementById("hud-angle");
+    var elXg = document.getElementById("hud-xg");
+
+    if (elPhase) elPhase.textContent = localizedPlay.name;
+    if (elSpeed) elSpeed.textContent = play.speed;
+    if (elAngle) elAngle.textContent = play.angle;
+    if (elXg) elXg.textContent = play.xg;
+
+    var playBtns = document.querySelectorAll("[data-play]");
+    playBtns.forEach(function (btn) {
+      var idx = parseInt(btn.getAttribute("data-play"), 10);
+      var isActive = idx === courtState.currentPlayIdx;
+      btn.classList.toggle("is-active", isActive);
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    var toggleBtn = document.getElementById("toggle-sim-btn");
+    if (toggleBtn) {
+      var activePlayState = courtState.isPlaying && !courtState.reducedMotion;
+      toggleBtn.textContent = activePlayState ? copy.pauseText : copy.playText;
+      toggleBtn.setAttribute("aria-pressed", activePlayState ? "false" : "true");
+      toggleBtn.setAttribute("aria-label", activePlayState ? copy.simPauseAria : copy.simPlayAria);
+    }
+  }
+
+  function drawCourtFrame(progress) {
+    var ctx = courtState.ctx;
+    if (!ctx) return;
+
+    var w = courtState.width;
+    var h = courtState.height;
+    var play = PLAYS[courtState.currentPlayIdx];
+    var copy = getCopy();
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Arena Broadcast Carbon Surround
+    var bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, PALETTE.carbon);
+    bgGrad.addColorStop(0.28, "#0F131B");
+    bgGrad.addColorStop(1, PALETTE.slate);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Architectural stadium wall behind goal + subtle gold LED hairline
+    var backLeft = projectCourt(-13.5, -2.2, 0);
+    var backRight = projectCourt(13.5, -2.2, 0);
+    var wallH = Math.max(22, backLeft.y);
+    ctx.fillStyle = "rgba(7, 8, 11, 0.92)";
+    ctx.fillRect(0, 0, w, wallH);
+
+    ctx.strokeStyle = "rgba(212, 163, 89, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, wallH);
+    ctx.lineTo(w, backRight.y);
+    ctx.stroke();
+
+    // 2. Authentic Gerflor / Taraflex Blue Playing Surface
+    var flGrad = ctx.createLinearGradient(0, projectCourt(0, 0, 0).y, 0, projectCourt(0, 13.2, 0).y);
+    flGrad.addColorStop(0, PALETTE.courtTop);
+    flGrad.addColorStop(1, PALETTE.courtBottom);
+    drawPoly(ctx, [
+      projectCourt(-10, 0, 0),
+      projectCourt(10, 0, 0),
+      projectCourt(10, 13.2, 0),
+      projectCourt(-10, 13.2, 0)
+    ], flGrad, PALETTE.lineWhite, 2);
+
+    // Subtle overhead arena lighting sheen
+    var sheen = ctx.createRadialGradient(
+      w * 0.5, h * 0.44, 12,
+      w * 0.5, h * 0.44, w * 0.48
+    );
+    sheen.addColorStop(0, "rgba(247, 247, 245, 0.08)");
+    sheen.addColorStop(1, "rgba(247, 247, 245, 0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, wallH, w, h - wallH);
+
+    // Faint longitudinal floor calibration ticks (broadcast precision)
+    ctx.save();
+    ctx.strokeStyle = "rgba(247, 247, 245, 0.055)";
+    ctx.lineWidth = 1;
+    for (var gxTick = -8; gxTick <= 8; gxTick += 2) {
+      var gt0 = projectCourt(gxTick, 0, 0);
+      var gt1 = projectCourt(gxTick, 13.2, 0);
+      ctx.beginPath();
+      ctx.moveTo(gt0.x, gt0.y);
+      ctx.lineTo(gt1.x, gt1.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. 6-Meter Goal Area + Signal Vermilion Release Pulse
+    var creasePts = buildCreasePoints(6.0, 32);
+    var crGrad = ctx.createLinearGradient(0, projectCourt(0, 0, 0).y, 0, projectCourt(0, 6.0, 0).y);
+    crGrad.addColorStop(0, PALETTE.creaseTop);
+    crGrad.addColorStop(1, PALETTE.creaseBottom);
+    drawPoly(ctx, creasePts, crGrad, PALETTE.lineWhite, 2);
+
+    var pulseWindow = progress >= play.shotT0 - 0.04 ? (progress - (play.shotT0 - 0.04)) / 0.36 : -1;
+    if (pulseWindow >= 0 && pulseWindow <= 1) {
+      var pulseRadius = 6.0 + pulseWindow * 1.25;
+      var pulseAlpha = (1 - pulseWindow) * 0.72;
+      var pulsePts = buildCreasePoints(pulseRadius, 30);
+      ctx.save();
+      ctx.beginPath();
+      for (var pIdx = 0; pIdx < pulsePts.length; pIdx += 1) {
+        if (pIdx === 0) ctx.moveTo(pulsePts[pIdx].x, pulsePts[pIdx].y);
+        else ctx.lineTo(pulsePts[pIdx].x, pulsePts[pIdx].y);
+      }
+      ctx.strokeStyle = PALETTE.vermilion;
+      ctx.globalAlpha = pulseAlpha;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. 9-Meter Dashed Free-Throw Line
+    var ninePts = buildCreasePoints(9.0, 42);
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = PALETTE.lineDashed;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (var nIdx = 0; nIdx < ninePts.length; nIdx += 1) {
+      if (nIdx === 0) ctx.moveTo(ninePts[nIdx].x, ninePts[nIdx].y);
+      else ctx.lineTo(ninePts[nIdx].x, ninePts[nIdx].y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. 4m Goalkeeper Line & 7m Penalty Mark
+    var gkL = projectCourt(-0.45, 4.0, 0);
+    var gkR = projectCourt(0.45, 4.0, 0);
+    ctx.strokeStyle = "rgba(212, 163, 89, 0.85)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(gkL.x, gkL.y);
+    ctx.lineTo(gkR.x, gkR.y);
+    ctx.stroke();
+
+    var penL = projectCourt(-0.55, 7.0, 0);
+    var penR = projectCourt(0.55, 7.0, 0);
+    ctx.strokeStyle = PALETTE.lineWhite;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(penL.x, penL.y);
+    ctx.lineTo(penR.x, penR.y);
+    ctx.stroke();
+
+    // 6. 3D Handball Goal (3m wide x 2m high) + 3x3 Target Matrix
+    var gBL = projectCourt(-1.5, 0, 0);
+    var gBR = projectCourt(1.5, 0, 0);
+    var gTL = projectCourt(-1.5, 0, 2.0);
+    var gTR = projectCourt(1.5, 0, 2.0);
+    var nBL = projectCourt(-1.5, -1.0, 0);
+    var nBR = projectCourt(1.5, -1.0, 0);
+    var nTL = projectCourt(-1.5, -0.8, 1.92);
+    var nTR = projectCourt(1.5, -0.8, 1.92);
+
+    drawPoly(ctx, [gBL, gTL, nTL, nBL], "rgba(247,247,245,0.06)", "rgba(247,247,245,0.24)", 1);
+    drawPoly(ctx, [gBR, gTR, nTR, nBR], "rgba(247,247,245,0.06)", "rgba(247,247,245,0.24)", 1);
+    drawPoly(ctx, [nBL, nTL, nTR, nBR], "rgba(247,247,245,0.09)", "rgba(247,247,245,0.28)", 1);
+    drawPoly(ctx, [gTL, gTR, nTR, nTL], "rgba(247,247,245,0.05)", "rgba(247,247,245,0.22)", 1);
+
+    // 3x3 Grid inside goal mouth
+    ctx.save();
+    ctx.strokeStyle = "rgba(247,247,245,0.26)";
+    ctx.lineWidth = 1;
+    for (var col = 1; col <= 2; col += 1) {
+      var gxLine = -1.5 + col * 1.0;
+      var cBot = projectCourt(gxLine, 0, 0);
+      var cTop = projectCourt(gxLine, 0, 2.0);
+      ctx.beginPath();
+      ctx.moveTo(cBot.x, cBot.y);
+      ctx.lineTo(cTop.x, cTop.y);
+      ctx.stroke();
+    }
+    for (var row = 1; row <= 2; row += 1) {
+      var gzLine = row * (2.0 / 3);
+      var rL = projectCourt(-1.5, 0, gzLine);
+      var rR = projectCourt(1.5, 0, gzLine);
+      ctx.beginPath();
+      ctx.moveTo(rL.x, rL.y);
+      ctx.lineTo(rR.x, rR.y);
+      ctx.stroke();
+    }
+
+    if (progress >= play.shotT1 - 0.04) {
+      var hitAlpha = clamp01((progress - (play.shotT1 - 0.04)) / 0.08);
+      var zx0 = -1.5 + play.targetZone.col * 1.0;
+      var zx1 = zx0 + 1.0;
+      var zz1 = 2.0 - play.targetZone.row * (2.0 / 3);
+      var zz0 = zz1 - (2.0 / 3);
+      ctx.globalAlpha = 0.50 * hitAlpha;
+      drawPoly(ctx, [
+        projectCourt(zx0, 0, zz0),
+        projectCourt(zx1, 0, zz0),
+        projectCourt(zx1, 0, zz1),
+        projectCourt(zx0, 0, zz1)
+      ], PALETTE.vermilion, PALETTE.vermilion, 1.5);
+    }
+    ctx.restore();
+
+    // Striped Goal Posts & Crossbar
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = PALETTE.white;
+    ctx.beginPath();
+    ctx.moveTo(gBL.x, gBL.y);
+    ctx.lineTo(gTL.x, gTL.y);
+    ctx.lineTo(gTR.x, gTR.y);
+    ctx.lineTo(gBR.x, gBR.y);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = PALETTE.postRed;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(gBL.x, gBL.y);
+    ctx.lineTo(gTL.x, gTL.y);
+    ctx.lineTo(gTR.x, gTR.y);
+    ctx.lineTo(gBR.x, gBR.y);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Compute Player Positions
+    var atkPos = play.attackers.map(function (a) { return samplePath(a, progress); });
+    var defPos = play.defenders.map(function (d) { return samplePath(d, progress); });
+    var gkPos = samplePath(play.gk, progress);
+
+    // 8. Pass Vectors (crisp dashed gold/white tactical arrows)
+    play.passes.forEach(function (pass) {
+      if (progress < pass.t0) return;
+      var pFrac = clamp01((progress - pass.t0) / (pass.t1 - pass.t0));
+      var pFrom = atkPos[pass.from];
+      var pTo = atkPos[pass.to];
+      var curX = lerp(pFrom[0], pTo[0], pFrac);
+      var curY = lerp(pFrom[1], pTo[1], pFrac);
+      var sFrom = projectCourt(pFrom[0], pFrom[1], 0.14);
+      var sCur = projectCourt(curX, curY, 0.14);
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(212, 163, 89, 0.85)";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(sFrom.x, sFrom.y);
+      ctx.lineTo(sCur.x, sCur.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Subtle anchor dot at pass origin
+      ctx.fillStyle = PALETTE.gold;
+      ctx.beginPath();
+      ctx.arc(sFrom.x, sFrom.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 9. Draw Players Back-to-Front
+    var entities = [];
+    entities.push({ id: copy.gk, x: gkPos[0], y: gkPos[1], z: 0, type: "gk", isShooter: false });
+
+    defPos.forEach(function (p, i) {
+      entities.push({ id: copy.defPrefix + (i + 1), x: p[0], y: p[1], z: 0, type: "def", isShooter: false });
+    });
+
+    atkPos.forEach(function (p, i) {
+      var isShooter = i === play.shooterIdx;
+      var jumpZ = 0;
+      if (isShooter && progress >= play.shotT0 - 0.08 && progress <= play.shotT0 + 0.16) {
+        var jPhase = clamp01((progress - (play.shotT0 - 0.08)) / 0.24);
+        jumpZ = Math.sin(jPhase * Math.PI) * 0.85;
+      }
+      entities.push({ id: copy.pos[i] || ("A" + (i + 1)), x: p[0], y: p[1], z: jumpZ, type: "atk", isShooter: isShooter });
+    });
+
+    entities.sort(function (a, b) { return a.y - b.y; });
+
+    entities.forEach(function (ent) {
+      var shadow = projectCourt(ent.x, ent.y, 0);
+      var pos = projectCourt(ent.x, ent.y, ent.z);
+      var radius = Math.max(8, pos.s * 11.4);
+
+      // Floor shadow
+      ctx.fillStyle = "rgba(6, 7, 10, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(shadow.x, shadow.y + 1.5, radius * 0.96, radius * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tracking halo ring on shooter & goalkeeper
+      if (ent.isShooter || ent.type === "gk") {
+        ctx.save();
+        ctx.strokeStyle = ent.isShooter ? "rgba(255, 68, 25, 0.65)" : "rgba(212, 163, 89, 0.62)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(shadow.x, shadow.y + 1.2, radius * 1.42, radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Marker disc
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+      if (ent.type === "atk") {
+        ctx.fillStyle = ent.isShooter ? PALETTE.vermilion : PALETTE.white;
+      } else if (ent.type === "gk") {
+        ctx.fillStyle = PALETTE.gold;
+      } else {
+        ctx.fillStyle = PALETTE.defenderFill;
+      }
+      ctx.fill();
+
+      ctx.lineWidth = ent.isShooter ? 2.2 : 1.5;
+      ctx.strokeStyle = ent.type === "atk" && !ent.isShooter
+        ? PALETTE.carbon
+        : (ent.type === "def" ? PALETTE.defenderStroke : PALETTE.white);
+      ctx.stroke();
+
+      // Label
+      var useDarkText = (ent.type === "atk" && !ent.isShooter) || ent.type === "gk" || ent.isShooter;
+      ctx.fillStyle = useDarkText ? PALETTE.carbon : PALETTE.white;
+      var fontSize = Math.max(7.5, Math.round(radius * (ent.id.length > 2 ? 0.64 : 0.78)));
+      ctx.font = "800 " + fontSize + "px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ent.id, pos.x, pos.y + 0.5);
+    });
+
+    // 10. Ball & 3D Parabolic Trajectory Arc
+    var ballX = atkPos[play.passes[0].from][0];
+    var ballY = atkPos[play.passes[0].from][1];
+    var ballZ = 1.1;
+
+    if (progress < play.shotT0) {
+      var foundPass = false;
+      for (var k = 0; k < play.passes.length; k += 1) {
+        var passItem = play.passes[k];
+        if (progress >= passItem.t0 && progress <= passItem.t1) {
+          var u = (progress - passItem.t0) / (passItem.t1 - passItem.t0);
+          ballX = lerp(atkPos[passItem.from][0], atkPos[passItem.to][0], u);
+          ballY = lerp(atkPos[passItem.from][1], atkPos[passItem.to][1], u);
+          ballZ = 1.15 + Math.sin(u * Math.PI) * 0.45;
+          foundPass = true;
+          break;
+        } else if (progress > passItem.t1) {
+          ballX = atkPos[passItem.to][0];
+          ballY = atkPos[passItem.to][1];
+          ballZ = 1.15;
+        }
+      }
+      if (!foundPass && progress >= play.passes[play.passes.length - 1].t1) {
+        var sPos = atkPos[play.shooterIdx];
+        ballX = sPos[0];
+        ballY = sPos[1];
+        ballZ = 1.45;
+      }
+    } else {
+      var shotU = clamp01((progress - play.shotT0) / (play.shotT1 - play.shotT0));
+      var origin = play.attackers[play.shooterIdx].p2;
+      var target = play.goalHit;
+
+      // Ground projection shadow line
+      var sh0 = projectCourt(origin[0], origin[1], 0);
+      var sh1 = projectCourt(lerp(origin[0], target.x, shotU), lerp(origin[1], target.y, shotU), 0);
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "rgba(247, 247, 245, 0.34)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sh0.x, sh0.y);
+      ctx.lineTo(sh1.x, sh1.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Soft outer glow under trajectory
+      var steps = 28;
+      var maxStep = Math.max(1, Math.floor(shotU * steps));
+      ctx.save();
+      ctx.strokeStyle = PALETTE.vermilionSoft;
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (var sg = 0; sg <= maxStep; sg += 1) {
+        var fg = sg / steps;
+        var gtx = lerp(origin[0], target.x, fg);
+        var gty = lerp(origin[1], target.y, fg);
+        var gtz = (1 - fg) * (1 - fg) * play.releaseZ + 2 * (1 - fg) * fg * play.apexZ + fg * fg * target.z;
+        var gpt = projectCourt(gtx, gty, gtz);
+        if (sg === 0) ctx.moveTo(gpt.x, gpt.y);
+        else ctx.lineTo(gpt.x, gpt.y);
+      }
+      ctx.stroke();
+
+      // Crisp Signal Vermilion parabolic curve
+      ctx.strokeStyle = PALETTE.vermilion;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (var sc = 0; sc <= maxStep; sc += 1) {
+        var fc = sc / steps;
+        var ctxX = lerp(origin[0], target.x, fc);
+        var ctxY = lerp(origin[1], target.y, fc);
+        var ctxZ = (1 - fc) * (1 - fc) * play.releaseZ + 2 * (1 - fc) * fc * play.apexZ + fc * fc * target.z;
+        var cpt = projectCourt(ctxX, ctxY, ctxZ);
+        if (sc === 0) ctx.moveTo(cpt.x, cpt.y);
+        else ctx.lineTo(cpt.x, cpt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ballX = lerp(origin[0], target.x, shotU);
+      ballY = lerp(origin[1], target.y, shotU);
+      ballZ = (1 - shotU) * (1 - shotU) * play.releaseZ + 2 * (1 - shotU) * shotU * play.apexZ + shotU * shotU * target.z;
+
+      if (shotU >= 0.96) {
+        var imp = projectCourt(target.x, target.y, target.z);
+        var impFrac = clamp01((progress - play.shotT1) / 0.16);
+        var ringR = 5 + impFrac * 15;
+        var ringAlpha = clamp01(1 - impFrac * 0.85);
+        ctx.save();
+        ctx.strokeStyle = PALETTE.white;
+        ctx.globalAlpha = ringAlpha;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(imp.x, imp.y, Math.max(5, ringR), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Draw Handball
+    var ballProj = projectCourt(ballX, ballY, ballZ);
+    ctx.beginPath();
+    ctx.arc(ballProj.x, ballProj.y, Math.max(4, ballProj.s * 6.2), 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.ballCore;
+    ctx.fill();
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = PALETTE.vermilion;
+    ctx.stroke();
+
+    // 11. Broadcast Carbon & Gold Corner Telemetry Widget (3x3 Goal Matrix)
+    var boxW = Math.min(146, w - 24);
+    var boxH = 62;
+    var bx = w - boxW - 12;
+    var by = h - boxH - 12;
+    if (w >= 320 && h >= 200) {
+      ctx.save();
+      drawRoundedRectPath(ctx, bx, by, boxW, boxH, 4);
+      ctx.fillStyle = "rgba(10, 11, 14, 0.86)";
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.slateEdge;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Gold top accent rule
+      ctx.fillStyle = PALETTE.gold;
+      ctx.fillRect(bx + 1, by + 1, 24, 2);
+
+      // Mini 3x3 grid
+      var mx = bx + 10;
+      var my = by + 13;
+      var cell = 11;
+      for (var mr = 0; mr < 3; mr += 1) {
+        for (var mc = 0; mc < 3; mc += 1) {
+          var isHit = mc === play.targetZone.col && mr === play.targetZone.row;
+          ctx.fillStyle = isHit ? PALETTE.vermilion : "rgba(247, 247, 245, 0.13)";
+          ctx.fillRect(mx + mc * (cell + 2), my + mr * (cell + 2), cell, cell);
+        }
+      }
+
+      // Telemetry text
+      ctx.fillStyle = "rgba(180, 186, 198, 0.82)";
+      ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(copy.releaseLabel, bx + 56, by + 12);
+
+      ctx.fillStyle = PALETTE.white;
+      ctx.font = "700 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText(play.height, bx + 56, by + 24);
+
+      ctx.fillStyle = PALETTE.gold;
+      ctx.font = "700 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      ctx.fillText(play.speed, bx + 56, by + 41);
+      ctx.restore();
+    }
+  }
+
+  function stopCourtLoop() {
+    if (courtState.rafId) {
+      window.cancelAnimationFrame(courtState.rafId);
+      courtState.rafId = 0;
+    }
+  }
+
+  function shouldRunCourtLoop() {
+    return Boolean(
+      courtState.canvas &&
+      courtState.ctx &&
+      courtState.isPlaying &&
+      courtState.isVisible &&
+      courtState.isTabActive &&
+      !courtState.reducedMotion
+    );
+  }
+
+  function stepCourt(ts) {
+    courtState.rafId = 0;
+    if (!shouldRunCourtLoop()) return;
+
+    if (!courtState.lastTimestamp) courtState.lastTimestamp = ts;
+    var dt = Math.min((ts - courtState.lastTimestamp) / 1000, 0.05);
+    courtState.lastTimestamp = ts;
+
+    var play = PLAYS[courtState.currentPlayIdx];
+    courtState.playElapsed += dt;
+    if (courtState.playElapsed >= play.duration) {
+      courtState.playElapsed = 0;
+      courtState.currentPlayIdx = (courtState.currentPlayIdx + 1) % PLAYS.length;
+      syncCourtHud();
+    }
+
+    var progress = clamp01(courtState.playElapsed / PLAYS[courtState.currentPlayIdx].duration);
+    drawCourtFrame(progress);
+    courtState.rafId = window.requestAnimationFrame(stepCourt);
+  }
+
+  function ensureCourtLoop() {
+    if (shouldRunCourtLoop()) {
+      if (!courtState.rafId) {
+        courtState.lastTimestamp = 0;
+        courtState.rafId = window.requestAnimationFrame(stepCourt);
+      }
+    } else {
+      stopCourtLoop();
+      if (courtState.ctx) {
+        var progress = courtState.reducedMotion
+          ? REDUCED_MOTION_PROGRESS
+          : clamp01(courtState.playElapsed / PLAYS[courtState.currentPlayIdx].duration);
+        drawCourtFrame(progress);
+      }
+    }
+  }
+
+  function setPlay(index) {
+    var idx = parseInt(index, 10);
+    if (isNaN(idx) || idx < 0 || idx >= PLAYS.length) idx = 0;
+    courtState.currentPlayIdx = idx;
+    courtState.playElapsed = 0;
+    syncCourtHud();
+    if (courtState.ctx) {
+      drawCourtFrame(courtState.reducedMotion ? REDUCED_MOTION_PROGRESS : 0);
+    }
+    ensureCourtLoop();
+  }
+
+  function setPlaying(flag) {
+    courtState.isPlaying = Boolean(flag);
+    syncCourtHud();
+    ensureCourtLoop();
+  }
+
+  function initHandballCourt() {
+    var canvas = document.getElementById("handball-court-canvas");
+    if (!canvas || !canvas.getContext) return;
+
+    courtState.canvas = canvas;
+    courtState.ctx = canvas.getContext("2d");
+    courtState.reducedMotion = prefersReducedMotion();
+    if (courtState.reducedMotion) {
+      courtState.isPlaying = false;
+    }
+
+    resizeCourtCanvas();
+    syncCourtHud();
+    drawCourtFrame(courtState.reducedMotion ? REDUCED_MOTION_PROGRESS : 0.72);
+
+    // Event delegation for play buttons & pause/play toggle
+    document.addEventListener("click", function (ev) {
+      var target = ev.target;
+      if (!target || !target.closest) return;
+
+      var playBtn = target.closest("[data-play]");
+      if (playBtn) {
+        var nextIdx = parseInt(playBtn.getAttribute("data-play"), 10);
+        setPlay(isNaN(nextIdx) ? 0 : nextIdx);
+        return;
+      }
+
+      var toggleBtn = target.closest("#toggle-sim-btn");
+      if (toggleBtn) {
+        if (courtState.reducedMotion) {
+          courtState.reducedMotion = false;
+          setPlaying(true);
+        } else {
+          setPlaying(!courtState.isPlaying);
+        }
+      }
+    });
+
+    // ResizeObserver for crisp Retina DPR resizing
+    if (typeof ResizeObserver !== "undefined") {
+      var ro = new ResizeObserver(function () {
+        resizeCourtCanvas();
+        if (courtState.ctx) {
+          var progress = courtState.reducedMotion
+            ? REDUCED_MOTION_PROGRESS
+            : clamp01(courtState.playElapsed / PLAYS[courtState.currentPlayIdx].duration);
+          drawCourtFrame(progress);
+        }
+      });
+      ro.observe(canvas);
+    } else {
+      window.addEventListener("resize", function () {
+        resizeCourtCanvas();
+        ensureCourtLoop();
+      });
+    }
+
+    // Pause automatically when offscreen
+    if (typeof IntersectionObserver !== "undefined") {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          courtState.isVisible = entry.isIntersecting;
+        });
+        ensureCourtLoop();
+      }, { threshold: 0.05 });
+      io.observe(canvas);
+    }
+
+    // Pause when tab hidden
+    document.addEventListener("visibilitychange", function () {
+      courtState.isTabActive = !document.hidden;
+      ensureCourtLoop();
+    });
+
+    // React to prefers-reduced-motion changes
+    var mq = getReducedMotionQuery();
+    if (mq) {
+      var onMotionChange = function (ev) {
+        courtState.reducedMotion = Boolean(ev.matches);
+        if (courtState.reducedMotion) courtState.isPlaying = false;
+        syncCourtHud();
+        ensureCourtLoop();
+      };
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", onMotionChange);
+      } else if (typeof mq.addListener === "function") {
+        mq.addListener(onMotionChange);
+      }
+    }
+
+    ensureCourtLoop();
+  }
+
+  /* =========================================================================
+   * 2. OPTIONAL BACKGROUND VIDEO AUTOPLAY HELPER ([data-cinema-bg])
+   * ========================================================================= */
+  function initCinemaVideos() {
+    var videos = document.querySelectorAll("video[data-cinema-bg]");
+    if (!videos.length) return;
+
+    var reduce = prefersReducedMotion();
+    var saveData = hasSaveData();
+
+    videos.forEach(function (video) {
+      var sources = video.querySelectorAll("source[src]");
+      var hasSrcAttr = Boolean(video.getAttribute("src")) || sources.length > 0;
+
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+
+      function markUnavailable() {
+        video.classList.remove("is-ready");
+        video.classList.add("is-unavailable");
+        try {
+          video.pause();
+        } catch (_err) {
+          /* ignore pause edge cases */
+        }
+      }
+
+      function markReady() {
+        if (video.classList.contains("is-unavailable")) return;
+        video.classList.add("is-ready");
+        if (!reduce && !saveData && !document.hidden) {
+          var playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {
+              /* autoplay rejected gracefully */
+            });
+          }
+        }
+      }
+
+      if (!hasSrcAttr || reduce || saveData || video.hasAttribute("data-cinema-disabled")) {
+        markUnavailable();
+        return;
+      }
+
+      function checkUnavailableState() {
+        if (video.error || video.networkState === 3) {
+          markUnavailable();
+        }
+      }
+
+      // Catch fast 404s that completed before JS listeners attached
+      if (video.error || video.networkState === 3) {
+        markUnavailable();
+        return;
+      }
+
+      video.addEventListener("error", markUnavailable, { once: true });
+      sources.forEach(function (source) {
+        source.addEventListener("error", markUnavailable, { once: true });
+      });
+      video.addEventListener("stalled", checkUnavailableState);
+      video.addEventListener("abort", checkUnavailableState);
+      window.addEventListener("load", checkUnavailableState, { once: true });
+
+      video.addEventListener("loadeddata", markReady, { once: true });
+      video.addEventListener("canplay", markReady, { once: true });
+
+      if (video.readyState >= 2) {
+        markReady();
+      } else {
+        window.setTimeout(checkUnavailableState, 600);
+      }
+
+      if (typeof IntersectionObserver !== "undefined") {
+        var vio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!video.classList.contains("is-ready")) return;
+            if (entry.isIntersecting && !document.hidden && !reduce && !saveData) {
+              var p = video.play();
+              if (p && typeof p.catch === "function") p.catch(function () { /* ignore */ });
+            } else {
+              try { video.pause(); } catch (_err) { /* ignore */ }
+            }
+          });
+        }, { threshold: 0.05 });
+        vio.observe(video);
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!video.classList.contains("is-ready")) return;
+        if (document.hidden || reduce || saveData) {
+          try { video.pause(); } catch (_err) { /* ignore */ }
+        } else {
+          var p = video.play();
+          if (p && typeof p.catch === "function") p.catch(function () { /* ignore */ });
+        }
+      });
+    });
+  }
+
+  /* =========================================================================
+   * 3. BEFORE / AFTER TACTICAL VISION CANVAS
+   *    (#visionBeforeCanvas raw hall perspective & #visionAfterCanvas calibrated)
+   * ========================================================================= */
+  var visionCanvases = {
+    before: null,
+    after: null
+  };
+
+  // Tilted elevated balcony homography mapping normalized court coords:
+  // u: 0 (left sideline) -> 1 (right sideline)
+  // v: 0 (far goal line) -> 1 (near midfield side)
+  function createVisionProjector(w, h) {
+    // 4 perspective corners simulating an angled grandstand tripod camera
+    var tl = { x: w * 0.24, y: h * 0.26 };
+    var tr = { x: w * 0.88, y: h * 0.22 };
+    var bl = { x: w * -0.06, y: h * 0.88 };
+    var br = { x: w * 0.96, y: h * 0.95 };
+
+    function bilerp(u, v) {
+      // Slight perspective foreshortening along depth axis
+      var vp = Math.pow(Math.max(0, Math.min(1.3, v)), 1.24);
+      var topX = lerp(tl.x, tr.x, u);
+      var topY = lerp(tl.y, tr.y, u);
+      var botX = lerp(bl.x, br.x, u);
+      var botY = lerp(bl.y, br.y, u);
+      return {
+        x: lerp(topX, botX, vp),
+        y: lerp(topY, botY, vp),
+        s: lerp(0.56, 1.18, vp)
+      };
+    }
+
+    function court(wx, wy, wz) {
+      // wx in [-10, 10], wy in [0, 12], wz in [0, 3]
+      var u = (wx + 10) / 20;
+      var v = wy / 12;
+      var p = bilerp(u, v);
+      return {
+        x: p.x,
+        y: p.y - (wz || 0) * h * 0.085 * p.s,
+        s: p.s
+      };
+    }
+
+    return { court: court, tl: tl, tr: tr, bl: bl, br: br };
+  }
+
+  function buildVisionArc(proj, radius) {
+    var pts = [];
+    var n = 24;
+    for (var i = 0; i <= n; i += 1) {
+      var aL = Math.PI - (i / n) * (Math.PI / 2);
+      var xL = -1.5 + Math.cos(aL) * radius;
+      var yL = Math.sin(aL) * radius;
+      if (xL >= -10 && xL <= 10) pts.push(proj.court(xL, yL, 0));
+    }
+    for (var j = 0; j <= n; j += 1) {
+      var aR = (Math.PI / 2) - (j / n) * (Math.PI / 2);
+      var xR = 1.5 + Math.cos(aR) * radius;
+      var yR = Math.sin(aR) * radius;
+      if (xR >= -10 && xR <= 10) pts.push(proj.court(xR, yR, 0));
+    }
+    return pts;
+  }
+
+  function drawSilhouettePlayer(ctx, pos, color, radius, isAirborne, shadowPos) {
+    var sh = shadowPos || pos;
+    ctx.fillStyle = "rgba(8, 10, 14, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(sh.x, sh.y + 1, radius * 1.1, radius * 0.45, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Torso silhouette
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect
+      ? ctx.roundRect(pos.x - radius * 0.48, pos.y - radius * 2.25, radius * 0.96, radius * 1.48, radius * 0.35)
+      : ctx.rect(pos.x - radius * 0.48, pos.y - radius * 2.25, radius * 0.96, radius * 1.48);
+    ctx.fill();
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y - radius * 2.75, radius * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs (subtle stride)
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, radius * 0.34);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    if (isAirborne) {
+      ctx.moveTo(pos.x - radius * 0.2, pos.y - radius * 0.9);
+      ctx.lineTo(pos.x - radius * 0.6, pos.y - radius * 0.1);
+      ctx.moveTo(pos.x + radius * 0.2, pos.y - radius * 0.9);
+      ctx.lineTo(pos.x + radius * 0.72, pos.y - radius * 0.25);
+    } else {
+      ctx.moveTo(pos.x - radius * 0.22, pos.y - radius * 0.9);
+      ctx.lineTo(pos.x - radius * 0.32, pos.y);
+      ctx.moveTo(pos.x + radius * 0.22, pos.y - radius * 0.9);
+      ctx.lineTo(pos.x + radius * 0.32, pos.y);
+    }
+    ctx.stroke();
+  }
+
+  function renderVisionScene(canvas, calibrated) {
+    if (!canvas || !canvas.getContext) return;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(280, Math.round(rect.width));
+    var h = Math.max(180, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var copy = getCopy();
+    var proj = createVisionProjector(w, h);
+
+    // 1. Hall Wall & Seating Background
+    var bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    if (calibrated) {
+      bgGrad.addColorStop(0, "#0A0B0E");
+      bgGrad.addColorStop(0.28, "#10141D");
+      bgGrad.addColorStop(1, "#0D1118");
+    } else {
+      bgGrad.addColorStop(0, "#1E1F22");
+      bgGrad.addColorStop(0.28, "#2A2B2F");
+      bgGrad.addColorStop(1, "#222428");
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle grandstand stripes on back wall
+    ctx.fillStyle = calibrated ? "rgba(212, 163, 89, 0.05)" : "rgba(255, 255, 255, 0.03)";
+    for (var rowB = 0; rowB < 4; rowB += 1) {
+      ctx.fillRect(0, h * (0.04 + rowB * 0.045), w, 2);
+    }
+
+    // 2. Floor Plane (Tilted Gerflor vs Raw Dull Hall Floor)
+    var floorPoly = [
+      proj.court(-10, 0, 0),
+      proj.court(10, 0, 0),
+      proj.court(10, 12, 0),
+      proj.court(-10, 12, 0)
+    ];
+    var fGrad = ctx.createLinearGradient(0, proj.tl.y, 0, h);
+    if (calibrated) {
+      fGrad.addColorStop(0, PALETTE.courtTop);
+      fGrad.addColorStop(1, PALETTE.courtBottom);
+    } else {
+      fGrad.addColorStop(0, "#3C4652");
+      fGrad.addColorStop(1, "#4B545E");
+    }
+    drawPoly(ctx, floorPoly, fGrad, calibrated ? "rgba(247,247,245,0.88)" : "rgba(220,220,214,0.45)", calibrated ? 2 : 1.5);
+
+    // Uneven gym halogen glare (raw only) vs clean studio light (calibrated)
+    if (!calibrated) {
+      var glare = ctx.createRadialGradient(w * 0.42, h * 0.48, 8, w * 0.42, h * 0.48, w * 0.36);
+      glare.addColorStop(0, "rgba(255, 240, 200, 0.14)");
+      glare.addColorStop(1, "rgba(255, 240, 200, 0)");
+      ctx.fillStyle = glare;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // 3. 6m Crease & 9m Line
+    var crease6 = buildVisionArc(proj, 6.0);
+    drawPoly(
+      ctx,
+      crease6,
+      calibrated ? "rgba(26, 81, 148, 0.85)" : "rgba(105, 114, 124, 0.55)",
+      calibrated ? "rgba(247,247,245,0.92)" : "rgba(235,235,228,0.48)",
+      calibrated ? 2 : 1.4
+    );
+
+    var line9 = buildVisionArc(proj, 9.0);
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = calibrated ? "rgba(247,247,245,0.62)" : "rgba(225,225,218,0.34)";
+    ctx.lineWidth = calibrated ? 1.5 : 1.1;
+    ctx.beginPath();
+    line9.forEach(function (pt, idx) {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Calibrated 4-Point Perspective Homography Grid (AFTER only)
+    if (calibrated) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(212, 163, 89, 0.34)";
+      ctx.lineWidth = 1;
+      for (var ux = -8; ux <= 8; ux += 4) {
+        var u0 = proj.court(ux, 0, 0);
+        var u1 = proj.court(ux, 12, 0);
+        ctx.beginPath();
+        ctx.moveTo(u0.x, u0.y);
+        ctx.lineTo(u1.x, u1.y);
+        ctx.stroke();
+      }
+      for (var vy = 2; vy <= 10; vy += 2) {
+        var v0 = proj.court(-10, vy, 0);
+        var v1 = proj.court(10, vy, 0);
+        ctx.beginPath();
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(v1.x, v1.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 5. Tilted 3D Goal + 3x3 Target Zones (AFTER only)
+    var gBL = proj.court(-1.5, 0, 0);
+    var gBR = proj.court(1.5, 0, 0);
+    var gTL = proj.court(-1.5, 0, 2.0);
+    var gTR = proj.court(1.5, 0, 2.0);
+    var nBL = proj.court(-1.5, -0.9, 0);
+    var nBR = proj.court(1.5, -0.9, 0);
+    var nTL = proj.court(-1.5, -0.75, 1.9);
+    var nTR = proj.court(1.5, -0.75, 1.9);
+
+    drawPoly(ctx, [nBL, nTL, nTR, nBR], "rgba(255,255,255,0.06)", "rgba(255,255,255,0.20)", 1);
+    drawPoly(ctx, [gBL, gTL, nTL, nBL], "rgba(255,255,255,0.05)", "rgba(255,255,255,0.18)", 1);
+    drawPoly(ctx, [gBR, gTR, nTR, nBR], "rgba(255,255,255,0.05)", "rgba(255,255,255,0.18)", 1);
+
+    if (calibrated) {
+      // 3x3 grid + top-right hot zone
+      ctx.save();
+      ctx.strokeStyle = "rgba(247,247,245,0.34)";
+      ctx.lineWidth = 1;
+      for (var c = 1; c <= 2; c += 1) {
+        var gx = -1.5 + c;
+        var gb = proj.court(gx, 0, 0);
+        var gt = proj.court(gx, 0, 2.0);
+        ctx.beginPath();
+        ctx.moveTo(gb.x, gb.y);
+        ctx.lineTo(gt.x, gt.y);
+        ctx.stroke();
+      }
+      for (var r = 1; r <= 2; r += 1) {
+        var gz = r * (2.0 / 3);
+        var gl = proj.court(-1.5, 0, gz);
+        var gr = proj.court(1.5, 0, gz);
+        ctx.beginPath();
+        ctx.moveTo(gl.x, gl.y);
+        ctx.lineTo(gr.x, gr.y);
+        ctx.stroke();
+      }
+      drawPoly(ctx, [
+        proj.court(0.5, 0, 4.0 / 3),
+        proj.court(1.5, 0, 4.0 / 3),
+        proj.court(1.5, 0, 2.0),
+        proj.court(0.5, 0, 2.0)
+      ], "rgba(255, 68, 25, 0.56)", PALETTE.vermilion, 1.5);
+      ctx.restore();
+    }
+
+    // Goal frame
+    ctx.strokeStyle = calibrated ? PALETTE.white : "rgba(235,235,228,0.62)";
+    ctx.lineWidth = calibrated ? 2.6 : 2;
+    ctx.beginPath();
+    ctx.moveTo(gBL.x, gBL.y);
+    ctx.lineTo(gTL.x, gTL.y);
+    ctx.lineTo(gTR.x, gTR.y);
+    ctx.lineTo(gBR.x, gBR.y);
+    ctx.stroke();
+
+    // 6. Players (EXACT same world coordinates in Before & After!)
+    var actors = [
+      { id: copy.gk, wx: 0.35, wy: 1.35, wz: 0, role: "gk", air: false },
+      { id: "D2", wx: -2.4, wy: 5.9, wz: 0, role: "def", air: false },
+      { id: "D3", wx: 0.2, wy: 6.2, wz: 0, role: "def", air: false },
+      { id: "D4", wx: 2.8, wy: 5.8, wz: 0, role: "def", air: false },
+      { id: copy.pos[1], wx: -2.8, wy: 9.2, wz: 0, role: "atk", air: false },
+      { id: copy.pos[2], wx: -0.2, wy: 9.8, wz: 0, role: "atk", air: false },
+      { id: copy.pos[3], wx: 3.1, wy: 7.4, wz: 0.65, role: "shooter", air: true },
+      { id: copy.pos[4], wx: 1.3, wy: 6.3, wz: 0, role: "atk", air: false }
+    ];
+
+    actors.sort(function (a, b) { return a.wy - b.wy; });
+
+    // Pass Vectors (underneath players, AFTER only)
+    if (calibrated) {
+      var p1 = proj.court(-2.8, 9.2, 0.08);
+      var p2 = proj.court(-0.2, 9.8, 0.08);
+      var p3 = proj.court(3.1, 7.4, 0.08);
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = PALETTE.gold;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    actors.forEach(function (act) {
+      var floorPt = proj.court(act.wx, act.wy, 0);
+      var bodyPt = proj.court(act.wx, act.wy, act.wz);
+      var rad = Math.max(7, floorPt.s * Math.min(w, h) * 0.030);
+
+      // Perspective floor tracking ring (AFTER only)
+      if (calibrated) {
+        ctx.save();
+        var ringColor = act.role === "shooter"
+          ? PALETTE.vermilion
+          : (act.role === "gk" ? PALETTE.gold : (act.role === "atk" ? "rgba(247,247,245,0.72)" : "rgba(180,186,198,0.45)"));
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = act.role === "shooter" || act.role === "gk" ? 2.1 : 1.3;
+        ctx.beginPath();
+        ctx.ellipse(floorPt.x, floorPt.y + 1, rad * 1.48, rad * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var bodyColor;
+      if (calibrated) {
+        bodyColor = act.role === "shooter"
+          ? PALETTE.vermilion
+          : (act.role === "gk" ? PALETTE.gold : (act.role === "atk" ? PALETTE.white : "#242B3A"));
+      } else {
+        bodyColor = act.role === "gk"
+          ? "#8E8466"
+          : (act.role === "atk" || act.role === "shooter" ? "#B8B5AC" : "#2D323B");
+      }
+
+      drawSilhouettePlayer(ctx, bodyPt, bodyColor, rad, act.air, floorPt);
+
+      // Compact tracking ID pill above key players (AFTER only)
+      if (calibrated && (act.role === "shooter" || act.role === "gk" || act.role === "atk")) {
+        var tagW = act.id.length > 2 ? 32 : 24;
+        var tagH = 15;
+        var tx = bodyPt.x - tagW * 0.5;
+        var ty = bodyPt.y - rad * 3.25 - tagH - 3;
+        drawRoundedRectPath(ctx, tx, ty, tagW, tagH, 3);
+        ctx.fillStyle = act.role === "shooter" ? PALETTE.vermilion : (act.role === "gk" ? PALETTE.gold : "rgba(10,11,14,0.88)");
+        ctx.fill();
+        ctx.fillStyle = PALETTE.carbon;
+        ctx.font = "800 8.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(act.id, tx + tagW * 0.5, ty + tagH * 0.5 + 0.5);
+      }
+    });
+
+    // 7. Shot Trajectory Arc + 4-Point Anchor Pins (AFTER only)
+    if (calibrated) {
+      var orig = [3.1, 7.4, 2.2];
+      var dest = [1.02, 0.0, 1.66];
+      var apex = 2.82;
+      ctx.save();
+      ctx.strokeStyle = PALETTE.vermilionSoft;
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (var sg = 0; sg <= 24; sg += 1) {
+        var fg = sg / 24;
+        var pGlow = proj.court(
+          lerp(orig[0], dest[0], fg),
+          lerp(orig[1], dest[1], fg),
+          (1 - fg) * (1 - fg) * orig[2] + 2 * (1 - fg) * fg * apex + fg * fg * dest[2]
+        );
+        if (sg === 0) ctx.moveTo(pGlow.x, pGlow.y);
+        else ctx.lineTo(pGlow.x, pGlow.y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = PALETTE.vermilion;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (var sc = 0; sc <= 24; sc += 1) {
+        var fc = sc / 24;
+        var pArc = proj.court(
+          lerp(orig[0], dest[0], fc),
+          lerp(orig[1], dest[1], fc),
+          (1 - fc) * (1 - fc) * orig[2] + 2 * (1 - fc) * fc * apex + fc * fc * dest[2]
+        );
+        if (sc === 0) ctx.moveTo(pArc.x, pArc.y);
+        else ctx.lineTo(pArc.x, pArc.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4 Calibration Reference Pins (P1-P4)
+      var pins = [
+        { label: "P1", pt: proj.court(-6.8, 0.0, 0) },
+        { label: "P2", pt: proj.court(6.8, 0.0, 0) },
+        { label: "P3", pt: proj.court(-8.2, 9.5, 0) },
+        { label: "P4", pt: proj.court(8.2, 9.5, 0) }
+      ];
+      pins.forEach(function (pin) {
+        ctx.save();
+        ctx.fillStyle = PALETTE.gold;
+        ctx.strokeStyle = PALETTE.carbon;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pin.pt.x, pin.pt.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(10,11,14,0.88)";
+        drawRoundedRectPath(ctx, pin.pt.x + 7, pin.pt.y - 8, 22, 14, 2);
+        ctx.fill();
+        ctx.fillStyle = PALETTE.gold;
+        ctx.font = "800 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pin.label, pin.pt.x + 18, pin.pt.y - 1);
+        ctx.restore();
+      });
+
+      // Bottom-right calibration telemetry badge
+      if (w >= 340) {
+        var bw = 152;
+        var bh = 44;
+        var bx = w - bw - 14;
+        var by = h - bh - 14;
+        drawRoundedRectPath(ctx, bx, by, bw, bh, 4);
+        ctx.fillStyle = "rgba(10,11,14,0.88)";
+        ctx.fill();
+        ctx.strokeStyle = PALETTE.gold;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.gold;
+        ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(copy.calibratedTag, bx + 10, by + 8);
+
+        ctx.fillStyle = PALETTE.white;
+        ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        ctx.fillText(copy.errLabel + " < 0.14 m  |  108 km/h", bx + 10, by + 22);
+      }
+    } else {
+      // Raw subtle vignette & hall timestamp look (NO tactical UI!)
+      var vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.42)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      // Simple handball in shooter's hand
+      var rawBall = proj.court(3.1, 7.4, 2.2);
+      ctx.fillStyle = "#D4CEBE";
+      ctx.beginPath();
+      ctx.arc(rawBall.x, rawBall.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function redrawVisionCanvases() {
+    if (visionCanvases.before) renderVisionScene(visionCanvases.before, false);
+    if (visionCanvases.after) renderVisionScene(visionCanvases.after, true);
+  }
+
+  function initVisionCanvases() {
+    visionCanvases.before = document.getElementById("visionBeforeCanvas");
+    visionCanvases.after = document.getElementById("visionAfterCanvas");
+    if (!visionCanvases.before && !visionCanvases.after) return;
+
+    redrawVisionCanvases();
+
+    if (typeof ResizeObserver !== "undefined") {
+      var vro = new ResizeObserver(function () {
+        redrawVisionCanvases();
+      });
+      if (visionCanvases.before) vro.observe(visionCanvases.before);
+      if (visionCanvases.after) vro.observe(visionCanvases.after);
+    } else {
+      window.addEventListener("resize", redrawVisionCanvases);
+    }
+  }
+
+  /* =========================================================================
+   * BOOT & PUBLIC API
+   * ========================================================================= */
+  function redrawAll() {
+    syncCourtHud();
+    if (courtState.ctx) {
+      var progress = courtState.reducedMotion
+        ? REDUCED_MOTION_PROGRESS
+        : clamp01(courtState.playElapsed / PLAYS[courtState.currentPlayIdx].duration);
+      drawCourtFrame(progress);
+    }
+    redrawVisionCanvases();
+  }
+
+  function boot() {
+    initHandballCourt();
+    initCinemaVideos();
+    initVisionCanvases();
+
+    var api = window.DavidSiteI18n;
+    if (api && typeof api.onChange === "function") {
+      api.onChange(function () {
+        redrawAll();
+      });
+    }
+  }
+
+  window.DavidTacticalCanvas = {
+    setPlay: setPlay,
+    setPlaying: setPlaying,
+    redrawAll: redrawAll,
+    getState: function () {
+      return {
+        playIndex: courtState.currentPlayIdx,
+        isPlaying: courtState.isPlaying,
+        reducedMotion: courtState.reducedMotion,
+        lang: getLang()
+      };
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
