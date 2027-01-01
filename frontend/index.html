@@ -56,6 +56,10 @@
           <span data-i18n="topbar.lineup">👕 Aufstellung &amp; Nummern</span>
           <span class="dropdown-hint" data-i18n="topbar.lineup_hint">Spieltag</span>
         </button>
+        <button id="btnOpenShowcase" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="showcase.menu_item">⭐ Spieler-Showcase</span>
+          <span class="dropdown-hint" data-i18n="showcase.menu_hint">Scouting-Video</span>
+        </button>
       </div>
     </div>
 
@@ -758,6 +762,13 @@
             <div class="role-card-title">Instagram / Promo</div>
             <div class="role-card-desc">Hochformat-Highlights (9:16 / 4:5) mit wiederverwendbarem Vereins-Layout für Reels &amp; Stories.</div>
             <div class="role-card-tags">Separate Ansicht ohne Analyse-Ballast</div>
+          </button>
+
+          <button type="button" class="role-card role-card-showcase" data-mode="showcase" id="roleCardShowcase">
+            <div class="role-card-icon">🎬</div>
+            <div class="role-card-title" data-i18n="showcase.role_card_title">Spieler-Showcase</div>
+            <div class="role-card-desc" data-i18n="showcase.role_card_desc">Highlight-Video EINES Spielers aus vielen Spielen – mit Vorspann, Nachspann &amp; Kontakt für Trainer und Vereine.</div>
+            <div class="role-card-tags" data-i18n="showcase.role_card_tags">Eigenes, aufgeräumtes Studio</div>
           </button>
         </div>
       </div>
@@ -2134,6 +2145,7 @@
   <script src="/static/js/setup-wizard.js"></script>
   <script src="/static/js/settings.js"></script>
   <script src="/static/js/bug-report.js"></script>
+  <script src="/static/js/showcase.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

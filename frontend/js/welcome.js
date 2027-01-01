@@ -670,6 +670,13 @@ window.DavidWelcome = (() => {
 
     document.querySelectorAll("#roleCards .role-card").forEach((card) => {
       card.addEventListener("click", async () => {
+        if (card.dataset.mode === "showcase") {
+          // Dedicated, distraction-free studio – does not change the analysis role
+          const pid = state.focusPlayerId || null;
+          hide();
+          window.DavidShowcase?.open?.({ playerId: pid });
+          return;
+        }
         state.mode = card.dataset.mode;
         renderModeCards();
         if (state.mode === "player_focus" && state.crossTeamMode) {

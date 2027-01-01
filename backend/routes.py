@@ -4906,3 +4906,195 @@ def api_import_live_tags_into_video(video_id: int, payload: dict[str, Any] = Bod
             pass
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# Player Showcase / Scouting-Reel Studio (100 % local, no AI)
+# ---------------------------------------------------------------------------
+
+from . import showcase as _sc  # noqa: E402  (kept local to avoid import cycles at module top)
+
+
+def _sc_lang(request: Request) -> str:
+    try:
+        settings_lang = get_settings().get("defaults", {}).get("language")
+    except Exception:
+        settings_lang = None
+    return resolve_request_lang(request, settings_lang)
+
+
+def _sc_project_or_404(project_id: int) -> dict[str, Any]:
+    proj = _sc.get_project(project_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail="Showcase-Projekt nicht gefunden.")
+    return proj
+
+
+@router.get("/showcase/meta")
+def api_showcase_meta() -> dict[str, Any]:
+    return {"meta": _sc.meta_payload(), "templates": _sc.templates_payload()}
+
+
+@router.get("/showcase/profiles/{player_id}")
+def api_showcase_get_profile(player_id: int, request: Request) -> dict[str, Any]:
+    data = _sc.load_profile(player_id)
+    if not data:
+        raise HTTPException(status_code=404, detail="Spieler nicht gefunden.")
+    data["stats"] = _sc.compute_player_stats(player_id)
+    return data
+
+
+@router.put("/showcase/profiles/{player_id}")
+def api_showcase_put_profile(player_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    try:
+        data = _sc.save_profile(player_id, payload or {})
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Spieler nicht gefunden.")
+    data["stats"] = _sc.compute_player_stats(player_id)
+    return data
+
+
+@router.get("/showcase/players/{player_id}/clips")
+def api_showcase_player_clips(player_id: int, request: Request) -> dict[str, Any]:
+    with get_db() as conn:
+        if not conn.execute("SELECT id FROM players WHERE id = ?", (player_id,)).fetchone():
+            raise HTTPException(status_code=404, detail="Spieler nicht gefunden.")
+    clips = _sc.list_player_clips(player_id, _sc_lang(request))
+    suggested = set(_sc.auto_pick(clips, 12))
+    for c in clips:
+        c["suggested"] = int(c["id"]) in suggested
+    return {"clips": clips, "suggested_ids": [c["id"] for c in clips if c["suggested"]]}
+
+
+@router.get("/showcase/projects")
+def api_showcase_list_projects(player_id: Optional[int] = Query(None)) -> list[dict[str, Any]]:
+    return _sc.list_projects(player_id)
+
+
+@router.post("/showcase/projects")
+def api_showcase_create_project(request: Request, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    pid = _safe_int(payload.get("player_id"), None, "player_id")
+    if not pid:
+        raise HTTPException(status_code=400, detail="Bitte zuerst einen Spieler wählen.")
+    try:
+        return _sc.create_project(pid, str(payload.get("name") or ""), str(payload.get("template_key") or "broadcast"), _sc_lang(request))
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Spieler nicht gefunden.")
+
+
+@router.get("/showcase/projects/{project_id}")
+def api_showcase_get_project(project_id: int, request: Request) -> dict[str, Any]:
+    proj = _sc_project_or_404(project_id)
+    clips = [c for c in _sc.load_render_clips(proj, _sc_lang(request))]
+    proj["planned_seconds"] = _sc.plan_duration(proj, [c for c in clips if not c.get("missing")])
+    proj["missing_clip_ids"] = [int(c["id"]) for c in clips if c.get("missing")]
+    proj["auto_spotlights"] = {str(c["id"]): c["fx"].get("auto_spotlight") for c in clips if c["fx"].get("auto_spotlight")}
+    return proj
+
+
+@router.put("/showcase/projects/{project_id}")
+def api_showcase_update_project(project_id: int, request: Request, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    proj = _sc.update_project(project_id, payload or {}, _sc_lang(request))
+    if not proj:
+        raise HTTPException(status_code=404, detail="Showcase-Projekt nicht gefunden.")
+    clips = [c for c in _sc.load_render_clips(proj, _sc_lang(request)) if not c.get("missing")]
+    proj["planned_seconds"] = _sc.plan_duration(proj, clips)
+    return proj
+
+
+@router.delete("/showcase/projects/{project_id}")
+def api_showcase_delete_project(project_id: int) -> dict[str, Any]:
+    if not _sc.delete_project(project_id):
+        raise HTTPException(status_code=404, detail="Showcase-Projekt nicht gefunden.")
+    return {"ok": True}
+
+
+@router.post("/showcase/projects/{project_id}/auto-pick")
+def api_showcase_auto_pick(project_id: int, request: Request, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    proj = _sc_project_or_404(project_id)
+    count = int(_sc._clamp((payload or {}).get("count"), 3, _sc.MAX_ITEMS, 12))
+    order = str((payload or {}).get("order") or proj["options"].get("order") or "best")
+    clips = _sc.list_player_clips(int(proj["player_id"]), _sc_lang(request))
+    picked = _sc.auto_pick(clips, count, 150.0 if count <= 15 else 300.0, "chrono" if order == "chrono" else "best")
+    old_fx = {int(it["clip_id"]): it["fx"] for it in proj["items"]}
+    items = [{"clip_id": cid, "enabled": True, "fx": old_fx.get(cid, {})} for cid in picked]
+    return api_showcase_update_project(project_id, request, {"items": items})
+
+
+@router.post("/showcase/projects/{project_id}/export")
+def api_showcase_export(project_id: int, request: Request, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    proj = _sc_project_or_404(project_id)
+    if payload:
+        upd = _sc.update_project(project_id, {"options": {**proj["options"], **(payload.get("options") or {})}}, _sc_lang(request))
+        proj = upd or proj
+    existing = find_active_job("export", target_key=f"showcase:{project_id}")
+    if existing:
+        return {"job_id": existing["id"], "already_running": True}
+    if not any(it.get("enabled") for it in proj["items"]):
+        raise HTTPException(status_code=400, detail=i18n_t("backend.showcase.err_no_scenes", _sc_lang(request)))
+    _assert_disk_space(EXPORTS_DIR, min_free_mb=400.0)
+    cfg = get_settings()
+    cpu_profile = str(cfg.get("ai", {}).get("cpu_profile") or "balanced")
+    job_id = _sc.start_showcase_export(proj, _sc_lang(request), cpu_profile)
+    return {"job_id": job_id}
+
+
+@router.get("/showcase/projects/{project_id}/preview/{kind}")
+def api_showcase_preview(project_id: int, kind: str, request: Request, profile: str = Query("scout_16x9")) -> Response:
+    proj = _sc_project_or_404(project_id)
+    if kind not in ("intro", "outro", "scene"):
+        raise HTTPException(status_code=400, detail="Ungültige Vorschau.")
+    prof = profile if profile in _sc.PROFILES else "scout_16x9"
+    try:
+        data = _sc.preview_png(proj, kind, prof, _sc_lang(request))
+    except Exception as exc:  # noqa: BLE001 - preview must never crash the UI
+        raise HTTPException(status_code=500, detail=f"Vorschau fehlgeschlagen: {str(exc)[:200]}")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/showcase/templates/{template_key}/preview")
+def api_showcase_template_preview(template_key: str, request: Request, player_id: int = Query(...), profile: str = Query("scout_16x9")) -> Response:
+    if template_key not in _sc.TEMPLATE_BY_KEY:
+        raise HTTPException(status_code=404, detail="Vorlage nicht gefunden.")
+    prof = profile if profile in _sc.PROFILES else "scout_16x9"
+    try:
+        data = _sc.template_preview_png(template_key, player_id, _sc_lang(request), prof)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"Vorschau fehlgeschlagen: {str(exc)[:200]}")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/showcase/clips/{clip_id}/frame")
+def api_showcase_clip_frame(clip_id: int, offset: float = Query(0.3)) -> Response:
+    data = _sc.clip_frame_jpg(clip_id, offset)
+    if not data:
+        raise HTTPException(status_code=404, detail="Standbild nicht verfügbar (Video offline?).")
+    return Response(content=data, media_type="image/jpeg")
+
+
+@router.post("/showcase/assets")
+async def api_showcase_upload_asset(request: Request, kind: str = Query(...)) -> dict[str, Any]:
+    if kind not in _sc.ASSET_KINDS:
+        raise HTTPException(status_code=400, detail="Ungültiger Bild-Typ.")
+    try:
+        declared = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        declared = 0
+    if declared > _sc.MAX_ASSET_BYTES:
+        raise HTTPException(status_code=413, detail="Bild ist zu groß (max. 15 MB).")
+    body = await request.body()
+    try:
+        name = _sc.save_asset(kind, body)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Das Bild konnte nicht gelesen werden. Bitte JPG oder PNG bis 15 MB verwenden.")
+    except OSError as exc:
+        raise HTTPException(status_code=507, detail=str(exc))
+    return {"asset": name, "url": f"/api/showcase/assets/{name}"}
+
+
+@router.get("/showcase/assets/{name}")
+def api_showcase_get_asset(name: str):
+    p = _sc.asset_path(name)
+    if not p:
+        raise HTTPException(status_code=404, detail="Bild nicht gefunden.")
+    return FileResponse(str(p), media_type="image/png" if p.suffix == ".png" else "image/jpeg")

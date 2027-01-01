@@ -350,6 +350,26 @@ CREATE TABLE IF NOT EXISTS social_templates (
     FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS showcase_profiles (
+    player_id INTEGER PRIMARY KEY,
+    data_json TEXT DEFAULT '{}',
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS showcase_projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    template_key TEXT DEFAULT 'broadcast',
+    design_json TEXT DEFAULT '{}',
+    items_json TEXT DEFAULT '[]',
+    options_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS video_labels (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,

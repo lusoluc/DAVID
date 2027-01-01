@@ -51,6 +51,12 @@
   - [UC-IG2: Create a "Matchday Top Plays" 9:16 Instagram Reel (Center Landscape Footage Perfectly with Focus Crop!)](#uc-ig2-create-a-matchday-top-plays-916-instagram-reel-center-landscape-footage-perfectly-with-focus-crop)
   - [UC-IG3: Individual Player Highlight for Story/Reel with Auto-Spotlight & Slow Motion](#uc-ig3-individual-player-highlight-for-storyreel-with-auto-spotlight-slow-motion)
   - [UC-IG4: Export Multiple Short Clips as a Promo Pack & Save Directly to Your Club Folder](#uc-ig4-export-multiple-short-clips-as-a-promo-pack-save-directly-to-your-club-folder)
+- [Chapter 5B: Player Showcase / Scouting Video (UC-SC1 to UC-SC5)](#chapter-5b-player-showcase-scouting-video-uc-sc1-to-uc-sc5)
+  - [UC-SC1: Application video in 10 minutes (quick start with template)](#uc-sc1-application-video-in-10-minutes-quick-start-with-template)
+  - [UC-SC2: Collect scenes from multiple matches & teams (even different shirt numbers)](#uc-sc2-collect-scenes-from-multiple-matches-teams-even-different-shirt-numbers)
+  - [UC-SC3: 1-click spotlight & scene effects (zoom, spin, fan, slow motion, replay)](#uc-sc3-1-click-spotlight-scene-effects-zoom-spin-fan-slow-motion-replay)
+  - [UC-SC4: Custom design (club colors, logo, frames & background image)](#uc-sc4-custom-design-club-colors-logo-frames-background-image)
+  - [UC-SC5: Intro, outro, QR code & privacy exports (16:9 vs. 9:16)](#uc-sc5-intro-outro-qr-code-privacy-exports-16-9-vs-9-16)
 - [Chapter 6: Statistics Features & Step-by-Step Use Cases (UC-S1 to UC-S5)](#chapter-6-statistics-features-step-by-step-use-cases-uc-s1-to-uc-s5)
   - [UC-S1: Single-Match Report (Goals, Missed Shots, Saves, Set Plays)](#uc-s1-single-match-report-goals-missed-shots-saves-set-plays)
   - [UC-S2: Build Season Stats Across Selected Matches & Labels (e.g. League Matches Only)](#uc-s2-build-season-stats-across-selected-matches-labels-eg-league-matches-only)
@@ -872,6 +878,64 @@ DAVID 1.0 includes a dedicated, distraction-free workspace for club media teams:
 
 ---
 
+## Chapter 5B: Player Showcase / Scouting Video (UC-SC1 to UC-SC5)
+
+**Player Showcase** is a dedicated, full-screen 5-step studio built for one job: creating a polished application and scouting video for **a single player** from scenes across multiple matches and teams — 100% locally on your computer (OpenCV, Pillow, and FFmpeg, zero cloud). All unrelated analysis menus are hidden.
+
+**How to open:** Click **🎬 Player Showcase** on the welcome screen or **👥 Team ▾ → ⭐ Player Showcase** in the top bar. The studio guides you through 5 steps: **1. Player & profile → 2. Scenes → 3. Design → 4. Intro & outro → 5. Create video**.
+
+### UC-SC1: Application video in 10 minutes (quick start with template)
+
+1. Open **🎬 Player Showcase** (welcome screen or **👥 Team ▾ → ⭐ Player Showcase**).
+2. In step **1. Player & profile** choose the player (or **+ New player**) and optionally fill in display name, shirt number, year of birth, height, throwing hand, up to 3 positions, club, league, short bio (max. 240 chars), up to 4 stations/selections, and contact details.
+3. Optionally upload a player photo (otherwise DAVID automatically picks a still frame from the best scene).
+4. In step **2. Scenes** click **⭐ Pick best scenes automatically** (8, 12, 15 or 20 scenes). Negative tags such as missed shots or fouls are excluded automatically.
+5. In step **3. Design** select one of the 6 templates (Broadcast Gold, Club colors, Scout White, Arena Neon, Magazine cover, Minimal Pro) and export in step **5. Create video**.
+
+> 💡 Rendering runs in the background — you can keep using DAVID or close the studio.
+
+### UC-SC2: Collect scenes from multiple matches & teams (even different shirt numbers)
+
+1. Step **1. Player & profile** lists players together with all team memberships (e.g. club `#8` and regional selection `#14`).
+2. In step **2. Scenes**, pick a match video under **Collect more scenes** below, or import one via **📂 New video from PC**.
+3. **Option A — ⚡ Quick manual tagging (recommended):** Play at 1× or 2× speed and press **T** Goal, **A** Assist, **1** 1-on-1, **B** Steal, **P** Save, **S** Great action (**Space** = pause). DAVID cuts automatically before and after.
+4. **Option B — 🔍 Automatically find only this player:** Enter the **number in this match** and click **🔍 Start search** — DAVID analyzes only this player in the background.
+5. Reorder scenes with **Best first**, **Chronological**, or drag & drop.
+
+> 💡 Limits: up to **30 scenes** and **8 minutes** total — short & punchy works best for coaches.
+
+### UC-SC3: 1-click spotlight & scene effects (zoom, spin, fan, slow motion, replay)
+
+1. Click **✨ Effects** on any selected scene in step **2. Scenes**.
+2. **1-click spotlight:** Click directly on the player in the preview frame. The video pauses briefly at the start (**none / 0.5 / 0.8 / 1.2 s**) and draws a ring (pre-placed automatically if tracking data exists).
+3. **Camera & transitions:** Choose **Camera** (Steady, Slow zoom in, Slow zoom out, Zoom onto player), **Scene start** (Fade in, Zoom in, Spin in, Fan in, Slide in), and **Scene end** (Fade out, Zoom out, Spin out, Fan out, Slide out).
+4. **Speed & replay:** Choose **slow motion** (**1× / 0.75× / 0.5× / 0.25×**) and **slow-motion replay** of the last 3 seconds (**none / 1× / 2×** with *REPLAY* badge). Optionally trim start/end by ±1 s.
+5. Click **Apply these effects to all scenes** to copy settings in 1 click (spotlight and caption stay per scene).
+
+> 💡 The lower third automatically shows opponent · date · action, or your custom text.
+
+### UC-SC4: Custom design (club colors, logo, frames & background image)
+
+1. Start in step **3. Design** with one of the 6 starter templates and customize freely.
+2. **Colors:** Change background, gradient, accent, spotlight, and text — or click **🎨 Use club colors**.
+3. **Frame & background:** Choose **Frame** (None, Thin, Thick, Rounded, Corners, Polaroid) and **Background** (Solid, Gradient, Own image, Blurred video).
+4. **Logo & style:** Upload your club logo (PNG/JPG, max. 15 MB), set its position, lower-third style (Bar, Pill, Minimal, None), font (Modern, Sport, Classic), transition, and 9:16 framing (**Whole court** or **Closer to the player**).
+5. Verify both **16:9** and **9:16** instantly in the live preview on the right.
+
+> 💡 **Scout White** offers a bright, clean look ideal for emails to coaches and clubs.
+
+### UC-SC5: Intro, outro, QR code & privacy exports (16:9 vs. 9:16)
+
+1. In step **4. Intro & outro** configure the intro (profile) layout (**Photo + text / Centered / Magazine**) and duration (**3–6 s**).
+2. Set outro duration (**4–8 s**) and toggle which **real DAVID numbers** to show (matches, goals, shooting %, assists, 7m drawn, steals, saves, save %). Unrecorded metrics are disabled automatically.
+3. Enable **Show contact details** and **Show QR code** (links to your URL or `mailto:` e-mail).
+4. In step **5. Create video** pick one or both profiles: **16:9 Coaches, clubs & managers** (with contact & QR code) and **9:16 Instagram, TikTok & status** (private phone & e-mail hidden by default).
+5. Select quality (**720p recommended** or **1080p**) and sound (**Original arena sound** or **No sound**), then click **🎬 Create video now**.
+
+> 💡 **Youth player privacy:** Private phone numbers and e-mails stay hidden in the 9:16 social reel by default.
+
+---
+
 ## Chapter 6: Statistics Features & Step-by-Step Use Cases (UC-S1 to UC-S5)
 
 Gut feeling matters in handball — but real numbers after a match or across an entire half-season are pure gold. Human memory easily plays tricks: two missed shots in the closing minutes stick in your head while 55 minutes of sharp shooting efficiency fade away.
@@ -1056,6 +1120,10 @@ Know roughly what you need, but not sure where the button lives? Here are **all 
 | **Video Quality Traffic Light** | Scans footage automatically for brightness, flicker, camera shake & black bars (`🟢` / `🟡` / `🔴`) and activates compensation automatically. | Welcome Screen under **`🎬 Video Details`** and top bar next to video title (click to re-scan) |
 | **WhatsApp Feedback Clip (`< 12 MB`)** | Exports selected locker-room clips with automatic 2-second coaching title cards, burned-in tactical drawings & slow motion as a compact MP4 under 12 MB — instant sharing on WhatsApp/Signal. | **`📱 Locker Room ▾`** → **`➕ New Locker-Room Session`** → **`📦 Create Offline Export`** → **`⚙ Customize`** → **`💬 WhatsApp Feedback Clip`** |
 | **Wireless Phone Video Upload (QR)** | Transfers recorded match videos from iPhone & Android directly over local Wi-Fi via QR code straight to your DAVID PC — zero USB cables, zero iTunes, and zero cloud uploads. | Welcome Screen → **`📲 Receive Video from Phone (QR)`** (or top bar → **`📱 Locker Room ▾`** → **`📲 Video from Phone (QR)`**) |
+| **Player Showcase (Scouting Video)** | Distraction-free 5-step studio for creating an application & highlight video of one player across multiple matches. | Welcome screen (🎬 Player Showcase) or 👥 Team ▾ → ⭐ Player Showcase |
+| **Showcase: Spotlight & Effects** | 1-click freeze ring, zoom in/out, spin in/out, fan in/out, slow motion & slow-mo replay. | Player Showcase → 2. Scenes → ✨ Effects |
+| **Showcase: 6 Design Templates** | Broadcast Gold, Club colors, Scout White, Arena Neon, Magazine cover & Minimal Pro with live 16:9 / 9:16 previews. | Player Showcase → 3. Design |
+| **Showcase: Intro, Outro & QR Code** | Profile card, real DAVID season stats, contact details & QR code (16:9 Scout / 9:16 Social). | Player Showcase → 4. Intro & Outro |
 
 ---
 
@@ -1278,6 +1346,40 @@ Here are the **18 most common everyday snags** and how to solve each one in seco
   2. **Use 1-click kick-off sync:** Open **`📱 Locker Room → 📥 Import Live Tags (.davidtags)`**, select your tag session, and click **`⏱ Current video time`** next to **`1st half kick-off in video`**. DAVID fills in `01:42` and aligns every 1st-half tag to the exact second!
   3. **Sync the 2nd half separately (if needed):** Scrub to the 2nd-half throw-off whistle in your video and click **`⏱ Current video time`** next to **`2nd half kick-off in video (optional)`** — every 2nd-half clip now lands dead on target too.
   4. **Fine-tune pre-roll / post-roll:** If plays start slightly late, increase **`Pre-roll (s)`** from `5` to e.g. `7` seconds and click **`✅ Import all scenes into video`**.
+
+---
+
+### 19. Showcase: Scene is skipped during export
+
+- **❓** Step **2. Scenes** or export shows **🔌 Video offline — skipped on export**.
+- **🔎** The source match video is on a disconnected drive, offline cloud folder, or was moved.
+- **✅**
+  1. Reconnect the external drive / cloud folder, or relink it in **📦 Archive**.
+  2. Or remove that scene via **✕** from the showcase project.
+  3. Run export again — all available scenes render normally.
+
+---
+
+### 20. Showcase: Too few or no scenes for my player
+
+- **❓** **All scenes of the player** is empty or has only a few clips.
+- **🔎** Few clips have been assigned to or tagged for this player yet.
+- **✅**
+  1. In step **2. Scenes**, select a match video under **Collect more scenes** (or **📂 New video from PC**).
+  2. Use **⚡ Quick manual tagging** (keys **T/A/1/B/P/S**) or enter the match shirt number and click **🔍 Start search**.
+  3. Check the list on the right: new scenes appear automatically.
+
+---
+
+### 21. Showcase: Spotlight ring is on the wrong player
+
+- **❓** The spotlight circle highlights a different player at scene start.
+- **🔎** Automatic player tracking briefly locked onto a nearby or occluded player.
+- **✅**
+  1. Click **✨ Effects** on that scene in step **2. Scenes**.
+  2. Click once directly on the right player in the still frame — the ring moves immediately.
+  3. Use **Remove spotlight** if you prefer no ring.
+
 
 ---
 

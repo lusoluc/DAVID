@@ -155,6 +155,33 @@ window.DavidHelp = (() => {
       { action: "open_teams", target: "#tabPlayers" },
       { action: "open_season", target: "#seasonModalContent" },
     ] },
+    { id: "sc1", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase", steps: [
+      { action: "open_showcase", target: "#scPlayerSelect, .sc-stepper" },
+      { action: "open_showcase_scenes", target: "[data-act='auto-pick'], #scSelList" },
+      { action: "open_showcase_design", target: ".sc-templates" },
+      { action: "open_showcase_export", target: "[data-act='export']" },
+    ] },
+    { id: "sc2", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase_scenes", steps: [
+      { action: "open_showcase", target: "#scPlayerSelect" },
+      { action: "open_showcase_scenes", target: "#scMarkerVideo, [data-act='open-marker']" },
+      { action: "open_showcase_scenes", target: "[data-act='auto-search'], #scMarkerVideo" },
+      { action: "open_showcase_scenes", target: "#scSelList" },
+    ] },
+    { id: "sc3", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase_scenes", steps: [
+      { action: "open_showcase_scenes", target: "[data-act='edit-scene'], #scSelList" },
+      { action: "open_showcase_scenes", target: "[data-act='edit-scene']" },
+      { action: "open_showcase_scenes", target: "#scSelList" },
+    ] },
+    { id: "sc4", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase_design", steps: [
+      { action: "open_showcase_design", target: ".sc-templates" },
+      { action: "open_showcase_design", target: ".sc-colors, [data-act='upload']" },
+      { action: "open_showcase_design", target: "#scPreviewScene, .sc-preview-card" },
+    ] },
+    { id: "sc5", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase_cards", steps: [
+      { action: "open_showcase_cards", target: "#scPreviewIntro, #scPreviewOutro" },
+      { action: "open_showcase_cards", target: "#scPreviewOutro" },
+      { action: "open_showcase_export", target: "[data-act='toggle-profile'], [data-act='export']" },
+    ] },
     { id: "s1", cat: "storage", badgeCls: "slate", image: "01_setup_wizard.png", action: "open_setup_wizard", steps: [
       { action: "open_setup_wizard", target: "#setupWizardBody, #setupWizardStepper" },
       { action: "open_settings_performance", target: "#settingsModalBody, [data-settings-tab='performance']" },
@@ -225,6 +252,10 @@ window.DavidHelp = (() => {
     { id: "az44", action: "open_session_builder", target: "#sessExportFormatSelect, #sessExportDetails", requiresVideo: false },
     { id: "az45", action: "open_live_tag_modal", target: "#liveTagPaneQr, #liveTagUrlInput", requiresVideo: false },
     { id: "az46", action: "open_bug_report", target: "#bugReportModal .modal-card, #btnBugCopyAiPrompt", requiresVideo: false },
+    { id: "az47", action: "open_showcase", target: "#scPlayerSelect, .sc-stepper", requiresVideo: false },
+    { id: "az48", action: "open_showcase_scenes", target: "[data-act='edit-scene'], #scSelList", requiresVideo: false },
+    { id: "az49", action: "open_showcase_design", target: ".sc-templates", requiresVideo: false },
+    { id: "az50", action: "open_showcase_cards", target: "#scPreviewIntro, #scPreviewOutro", requiresVideo: false },
   ];
 
   const BASE_TROUBLE = [
@@ -246,6 +277,9 @@ window.DavidHelp = (() => {
     { id: "tr16", action: "open_bug_report", target: "#bugReportModal .modal-card, #btnBugCopyAiPrompt", requiresVideo: false },
     { id: "tr17", action: "open_mobile_upload", target: "#mobileUploadNetBanner, #mobileUploadModal .modal-card", requiresVideo: false },
     { id: "tr18", action: "open_live_tag_import", target: "#liveTagKickoff1Input, #liveTagPaneImport", requiresVideo: false },
+    { id: "tr19", action: "open_showcase_scenes", target: "#scSelList", requiresVideo: false },
+    { id: "tr20", action: "open_showcase_scenes", target: "#scMarkerVideo, [data-act='open-marker']", requiresVideo: false },
+    { id: "tr21", action: "open_showcase_scenes", target: "[data-act='edit-scene']", requiresVideo: false },
   ];
 
   // ---------------- 4-Language Content Dictionaries ----------------
@@ -298,6 +332,7 @@ window.DavidHelp = (() => {
         instagram: "📱 Instagram ({count})",
         stats: "📊 Statistik ({count})",
         parent: "⭐ Eltern ({count})",
+        showcase: "⭐ Spieler-Showcase ({count})",
         storage: "⚙️ Setup & Speicher ({count})",
         az: "🔤 A–Z ({count})",
         trouble: "🚑 Erste Hilfe ({count})",
@@ -427,6 +462,33 @@ window.DavidHelp = (() => {
           "Öffne <kbd>👥 Team &amp; Kader</kbd> und ordne den Spieler über das Team-Symbol weiteren Mannschaften zu.",
           "Klicke im Eltern-Modus auf <kbd>🌍 Saison über alle Teams</kbd> (oder in der Saison-Statistik auf den Spieler-Namen).",
         ], tip: "Auch wenn der Spieler in der Auswahl eine andere Trikotnummer trägt, bleiben alle Szenen sauber verbunden!", actionLabel: "Cross-Team-Statistik öffnen" },
+        sc1: { badge: "🎬 Spieler-Showcase", title: "1. Bewerbungsvideo in 10 Minuten (Schnellweg mit Vorlage)", time: "ca. 10 Min.", goal: "Ohne Vorkenntnisse ein fertiges Scouting-Video für einen einzelnen Spieler erstellen.", steps: [
+          "Öffne das Studio über den Startbildschirm (<strong>🎬 Spieler-Showcase</strong>) oder <kbd>👥 Team ▾ → ⭐ Spieler-Showcase</kbd>. Alle anderen Menüs werden ausgeblendet.",
+          "Wähle den Spieler (oder <kbd>+ Neuer Spieler</kbd>) und fülle kurz den <strong>Steckbrief</strong> aus (Foto optional – sonst nutzt DAVID ein Standbild).",
+          "Klicke in Schritt <strong>2. Szenen</strong> auf <kbd>⭐ Beste Szenen automatisch wählen</kbd> (8, 12, 15 oder 20 Szenen).",
+          "Wähle in Schritt <strong>3. Design</strong> mit 1 Klick eine der 6 Vorlagen und starte in Schritt <strong>5. Video erstellen</strong> den Export.",
+        ], tip: "Das Rendern läuft im Hintergrund – du kannst DAVID normal weiter nutzen oder das Studio schließen.", actionLabel: "Showcase öffnen" },
+        sc2: { badge: "🎬 Spieler-Showcase", title: "2. Szenen aus mehreren Spielen & Mannschaften sammeln", time: "ca. 5 Min.", goal: "Aktionen aus Verein und Auswahlteam trotz wechselnder Trikotnummern in einem Video bündeln.", steps: [
+          "Wähle im Schritt <strong>1. Spieler &amp; Steckbrief</strong> den gewünschten Spieler (Team-Zuordnungen werden automatisch mitgezählt).",
+          "Wähle in Schritt <strong>2. Szenen</strong> unten ein Spielvideo (oder <kbd>📂 Neues Video vom PC</kbd>) und starte <kbd>▶ Markieren starten</kbd>: mit <kbd>T</kbd> Tor, <kbd>A</kbd> Assist, <kbd>1</kbd> 1-gegen-1, <kbd>B</kbd> Ballgewinn, <kbd>P</kbd> Parade, <kbd>S</kbd> Starke Aktion.",
+          "Alternativ gib die <strong>Nummer in diesem Spiel</strong> ein und klicke <kbd>🔍 Suche starten</kbd> – DAVID sucht im Hintergrund nur nach diesem Spieler.",
+          "Sortiere oben per <strong>Beste zuerst</strong>, <strong>Chronologisch</strong> oder Ziehen (Drag &amp; Drop).",
+        ], tip: "Negativ-Tags (z. B. Fehlwurf, Foul) werden bei der automatischen Bestenauswahl automatisch ignoriert.", actionLabel: "Zu den Szenen" },
+        sc3: { badge: "🎬 Spieler-Showcase", title: "3. 1-Klick-Spotlight & Effekte (Zoom, Drehen, Auffächern, Zeitlupe)", time: "ca. 3 Min.", goal: "Fremde Trainer erkennen den Spieler sofort und jede Top-Aktion wirkt dynamisch.", steps: [
+          "Klicke bei einer Szene auf <kbd>✨ Effekte</kbd>.",
+          "Klicke im Vorschaubild einmal direkt auf den Spieler – das <strong>Spotlight</strong> friert das Bild kurz ein (0 / 0,5 / 0,8 / 1,2 s) und setzt einen Kreis.",
+          "Wähle nach Wunsch Kamera (<strong>Rein-/Rauszoomen, Auf Spieler zoomen</strong>), Anfang/Ende (<strong>Reindrehen, Zurückdrehen, Auffächern, Ausfächern, Schieben</strong>), <strong>Zeitlupe</strong> (0,75× / 0,5× / 0,25×) und <strong>Wiederholung</strong> (1× / 2× der letzten 3 s).",
+        ], tip: "Mit „Diese Effekte für alle Szenen übernehmen“ überträgst du alles in 1 Klick – Spotlight und Text bleiben je Szene erhalten.", actionLabel: "Effekte öffnen" },
+        sc4: { badge: "🎬 Spieler-Showcase", title: "4. Eigenes Design: Vereinsfarben, Logo, Rahmen & Hintergrundbild", time: "ca. 2 Min.", goal: "Wiedererkennbarer Vereins-Look mit Live-Vorschau in 16:9 und 9:16.", steps: [
+          "Starte in Schritt <strong>3. Design</strong> mit einer der 6 Vorlagen (Broadcast Gold, Vereinsfarben, Scout Weiß, Arena Neon, Magazin-Cover, Minimal Pro).",
+          "Passe Farben (<kbd>🎨 Vereinsfarben übernehmen</kbd>), <strong>Rahmen</strong> (ohne, dünn, kräftig, abgerundet, Ecken, Polaroid), <strong>Hintergrund</strong> (eigenes Bild oder unscharfes Video) und <strong>Vereinslogo (PNG)</strong> an.",
+          "Prüfe rechts in der <strong>Live-Vorschau</strong> sowohl <strong>16:9</strong> als auch <strong>9:16</strong>.",
+        ], tip: "„Scout Weiß“ eignet sich besonders seriös für E-Mails an Trainer und Vereine.", actionLabel: "Design öffnen" },
+        sc5: { badge: "🎬 Spieler-Showcase", title: "5. Vorspann, Nachspann, QR-Code & Datenschutz (16:9 vs. 9:16)", time: "ca. 2 Min.", goal: "Steckbrief, echte DAVID-Zahlen und Kontakt sicher für Trainer bzw. Social Media exportieren.", steps: [
+          "In Schritt <strong>4. Vorspann &amp; Nachspann</strong> stellst du Aufbau/Dauer (3–6 s bzw. 4–8 s), die anzuzeigenden <strong>echten DAVID-Zahlen</strong> und den <strong>QR-Code</strong> (Link oder E-Mail) ein.",
+          "Leere oder nicht erfasste Statistiken werden automatisch deaktiviert – es erscheinen nur echte Daten aus DAVID.",
+          "Wähle in Schritt <strong>5. Video erstellen</strong> das Format: <strong>16:9 (Trainer, Vereine &amp; Manager)</strong> enthält Kontaktdaten &amp; QR-Code; <strong>9:16 (Social Media)</strong> blendet Telefon &amp; E-Mail standardmäßig aus.",
+        ], tip: "Wichtig bei Jugendspielern: Lass private Telefonnummern im 9:16-Reel für Instagram/TikTok immer ausgeblendet!", actionLabel: "Vorspann & Nachspann öffnen" },
         s1: { badge: "⚙️ Setup & Speicher", title: "1. 60-Sekunden-Assistent & Auto-PC-Check", time: "ca. 1 Min.", imageAlt: "60-Sekunden-Einrichtungsassistent mit Auto-PC-Check", goal: "DAVID automatisch optimal an Prozessor, Arbeitsspeicher und freien Speicher anpassen.", steps: [
           "Starte den Assistenten jederzeit neu (oder öffne <kbd>⚙ Einstellungen → ⚡ KI &amp; Leistung</kbd>).",
           "Prüfe die 4 Ampel-Kacheln (Prozessor, RAM, Freier Speicher, KI-Status) – DAVID wählt automatisch die passende Stufe.",
@@ -496,6 +558,10 @@ window.DavidHelp = (() => {
         az44: ["WhatsApp-Feedback-Clip (< 12 MB)", "Kompakter MP4-Clip mit Titelkarten, Zeichnungen & Zeitlupe zum Teilen.", "📱 Kabine ▾ → Export-Bereich"],
         az45: ["Offline-PWA (pwa-static/ / Home-Bildschirm)", "Installierbare Web-App für Handy & Tablet – läuft auch im Flugmodus.", "📱 Kabine ▾ → ⏱ Live-Hallen-Tagger"],
         az46: ["Problem melden (AI-Fix-Ready Debug-Paket)", "1-Klick anonymisierter Debug-Bericht (Kopieren, ZIP, E-Mail, GitHub-Issue).", "❓ Hilfe / ⚙ System → 🐞 Problem melden"],
+        az47: ["Spieler-Showcase (Scouting-Video)", "Eigenes, aufgeräumtes 5-Schritte-Studio für Bewerbungsvideos eines Spielers.", "Startbildschirm / 👥 Team ▾ → ⭐ Spieler-Showcase"],
+        az48: ["Spotlight & Szenen-Effekte", "1-Klick-Kreis, Zoom, Drehen, Auffächern, Zeitlupe & Wiederholung je Szene.", "Spieler-Showcase → 2. Szenen → ✨ Effekte"],
+        az49: ["Showcase-Designvorlagen (6 Stile)", "Broadcast Gold, Vereinsfarben, Scout Weiß, Arena Neon, Magazin, Minimal Pro.", "Spieler-Showcase → 3. Design"],
+        az50: ["Vorspann / Nachspann & QR-Kontakt", "Steckbrief-Karte, echte DAVID-Zahlen, Kontakt & QR-Code (16:9 / 9:16).", "Spieler-Showcase → 4. Vorspann & Nachspann"],
       },
       trouble: {
         tr1: ["Buttons, Wurfbild, Spielzüge oder Instagram sind verschwunden", "Ein Fokussier-Modus (z. B. Eltern oder Torwart) blendet gerade nicht benötigte Bereiche aus.", "Klicke oben auf <strong>🔧 Ansicht ▾</strong> und schalte gewünschte Gruppen zu – oder nutze <strong>👁 Alle Optionen</strong>.", "Ansicht-Menü öffnen"],
@@ -516,6 +582,9 @@ window.DavidHelp = (() => {
         tr16: ["Unbekannter Fehler – ich möchte Hilfe anfordern", "Seltener Sonderfall in Video-Format oder Browser.", "Klicke auf <strong>🐞 Problem melden</strong>: DAVID erstellt 100 % anonymisiert ein AI-Fix-Ready Debug-Paket für <strong>Kopieren</strong>, <strong>ZIP</strong>, <strong>E-Mail</strong> oder <strong>GitHub-Issue</strong>.", "Problem melden öffnen"],
         tr17: ["Handy-QR-Upload verbindet nicht oder ist langsam", "Nicht im LAN-Modus gestartet, Firewall blockiert Port 8765, schwaches WLAN oder zu wenig Speicher (507).", "Prüfe das grüne Banner (ggf. <code>start_lan.bat</code> starten), bleibe im selben WLAN (oder Handy-Hotspot) und halte mindestens einige GB freien Speicher bereit.", "QR-Upload öffnen"],
         tr18: ["Live-Tags (.davidtags) sind zeitlich verschoben", "Die Hallen-Stoppuhr wurde früher oder später als das Spielvideo gestartet.", "Öffne den Import, spule im Video exakt zum <strong>Anpfiff 1. HZ</strong> (bzw. 2. HZ), klicke <kbd>⏱ Aktuelle Videozeit</kbd> und importiere neu!", "Live-Tag-Import öffnen"],
+        tr19: ["Showcase: Szene wird beim Export übersprungen", "Das zugehörige Spielvideo liegt auf einem nicht verbundenen Laufwerk oder wurde verschoben.", "Prüfe den Hinweis 🔌 in Schritt <strong>2. Szenen</strong>, verbinde die externe Festplatte / Cloud erneut oder entferne die Szene.", "Szenen prüfen"],
+        tr20: ["Showcase: Zu wenige Szenen für meinen Spieler", "Für diesen Spieler wurden bisher kaum Clips zugeordnet oder markiert.", "Nutze unten in Schritt <strong>2. Szenen</strong> <strong>⚡ Schnell selbst markieren</strong> (Tasten T/A/1/B/P/S) oder starte <strong>🔍 Suche starten</strong> mit der Spiel-Trikotnummer.", "Mehr Szenen sammeln"],
+        tr21: ["Showcase: Spotlight-Kreis sitzt falsch", "Das automatische Tracking hat kurz einen anderen Spieler erfasst.", "Öffne bei der Szene <strong>✨ Effekte</strong> und klicke im Standbild einmal direkt auf den richtigen Spieler – fertig!", "Effekte öffnen"],
       },
     },
 
@@ -567,6 +636,7 @@ window.DavidHelp = (() => {
         instagram: "📱 Instagram ({count})",
         stats: "📊 Statistics ({count})",
         parent: "⭐ Parents ({count})",
+        showcase: "⭐ Player Showcase ({count})",
         storage: "⚙️ Setup & Storage ({count})",
         az: "🔤 A–Z ({count})",
         trouble: "🚑 First Aid ({count})",
@@ -696,6 +766,33 @@ window.DavidHelp = (() => {
           "Open <kbd>👥 Team &amp; Roster</kbd> and link the player to additional teams via the team icon.",
           "Click <kbd>🌍 Season across all teams</kbd> in Parents mode (or click the player name in Season Statistics).",
         ], tip: "Even with a different jersey number in the selection team, all scenes stay linked!", actionLabel: "Open Cross-Team Stats" },
+        sc1: { badge: "🎬 Player Showcase", title: "1. Application video in 10 minutes (quick start with template)", time: "approx. 10 min", goal: "Create a finished scouting video for a single player with zero prior experience.", steps: [
+          "Open the studio from the welcome screen (<strong>🎬 Player Showcase</strong>) or <kbd>👥 Team ▾ → ⭐ Player Showcase</kbd>. All other menus are hidden.",
+          "Choose the player (or <kbd>+ New player</kbd>) and fill in the short <strong>player profile</strong> (photo optional – DAVID uses a still frame otherwise).",
+          "In step <strong>2. Scenes</strong> click <kbd>⭐ Pick best scenes automatically</kbd> (8, 12, 15 or 20 scenes).",
+          "In step <strong>3. Design</strong> pick one of the 6 templates with 1 click, then export in step <strong>5. Create video</strong>.",
+        ], tip: "Rendering runs in the background – you can keep using DAVID or close the studio.", actionLabel: "Open Showcase" },
+        sc2: { badge: "🎬 Player Showcase", title: "2. Collect scenes across matches & teams (even different shirt numbers)", time: "approx. 5 min", goal: "Combine club and selection team actions into one highlight video.", steps: [
+          "Select the player in step <strong>1. Player &amp; profile</strong> (all team memberships are included automatically).",
+          "In step <strong>2. Scenes</strong> pick a match video below (or <kbd>📂 New video from PC</kbd>) and click <kbd>▶ Start tagging</kbd>: press <kbd>T</kbd> Goal, <kbd>A</kbd> Assist, <kbd>1</kbd> 1-on-1, <kbd>B</kbd> Steal, <kbd>P</kbd> Save, <kbd>S</kbd> Great action.",
+          "Or enter the <strong>number in this match</strong> and click <kbd>🔍 Start search</kbd> – DAVID searches only for this player in the background.",
+          "Reorder with <strong>Best first</strong>, <strong>Chronological</strong> or drag &amp; drop.",
+        ], tip: "Negative tags (e.g. missed shot, foul) are excluded from the automatic best-scene selection.", actionLabel: "Go to Scenes" },
+        sc3: { badge: "🎬 Player Showcase", title: "3. 1-click spotlight & effects (zoom, spin, fan, slow motion, replay)", time: "approx. 3 min", goal: "Coaches immediately spot the right player and every top action stands out.", steps: [
+          "Click <kbd>✨ Effects</kbd> on any scene.",
+          "Click once directly on the player in the preview frame – the <strong>spotlight</strong> pauses briefly (0 / 0.5 / 0.8 / 1.2 s) and draws a ring.",
+          "Choose camera (<strong>zoom in/out, zoom onto player</strong>), start/end (<strong>spin in/out, fan in/out, slide</strong>), <strong>slow motion</strong> (0.75× / 0.5× / 0.25×) and <strong>replay</strong> (1× / 2× last 3 s).",
+        ], tip: "Use 'Apply these effects to all scenes' for 1-click consistency – spotlight and caption stay per scene.", actionLabel: "Open Effects" },
+        sc4: { badge: "🎬 Player Showcase", title: "4. Custom design: club colors, logo, frames & background image", time: "approx. 2 min", goal: "Create a consistent club look with live 16:9 and 9:16 previews.", steps: [
+          "Start in step <strong>3. Design</strong> with one of the 6 templates (Broadcast Gold, Club colors, Scout White, Arena Neon, Magazine cover, Minimal Pro).",
+          "Customize colors (<kbd>🎨 Use club colors</kbd>), <strong>frame</strong> (none, thin, thick, rounded, corners, polaroid), <strong>background</strong> (own image or blurred video) and <strong>club logo (PNG)</strong>.",
+          "Check both <strong>16:9</strong> and <strong>9:16</strong> in the live preview panel on the right.",
+        ], tip: "'Scout White' gives a crisp, professional look for emails to coaches and clubs.", actionLabel: "Open Design" },
+        sc5: { badge: "🎬 Player Showcase", title: "5. Intro, outro, QR code & privacy (16:9 vs. 9:16)", time: "approx. 2 min", goal: "Export profile card, real DAVID stats and contact safely for scouts or social media.", steps: [
+          "In step <strong>4. Intro &amp; outro</strong> set layout/duration (3–6 s / 4–8 s), select which <strong>real DAVID numbers</strong> to show and enable the <strong>QR code</strong> (link or e-mail).",
+          "Missing or unrecorded stats are disabled automatically – only real DAVID data is shown.",
+          "In step <strong>5. Create video</strong> choose formats: <strong>16:9 (coaches, clubs &amp; managers)</strong> includes contact &amp; QR code; <strong>9:16 (social media)</strong> hides phone &amp; e-mail by default.",
+        ], tip: "For youth players, keep private phone numbers hidden in the 9:16 social reel!", actionLabel: "Open Intro & Outro" },
         s1: { badge: "⚙️ Setup & Storage", title: "1. 60-second wizard & automatic PC check", time: "approx. 1 min", imageAlt: "60-second setup wizard with auto PC check", goal: "Automatically tune DAVID to your CPU, RAM and free disk space.", steps: [
           "Re-run the wizard anytime (or open <kbd>⚙ Settings → ⚡ AI &amp; Performance</kbd>).",
           "Review the 4 health tiles (CPU, RAM, free disk, AI status) — DAVID selects the best tier automatically.",
@@ -765,6 +862,10 @@ window.DavidHelp = (() => {
         az44: ["WhatsApp Feedback Clip (< 12 MB)", "Compact MP4 with title cards, burned drawings & slow-mo ready to share.", "📱 Locker Room ▾ → Export box"],
         az45: ["Offline PWA (pwa-static/ / Home Screen)", "Installable web app for phones & tablets — works in airplane mode.", "📱 Locker Room ▾ → ⏱ Live Arena Tagger"],
         az46: ["Report Problem (AI-Fix-Ready Debug Bundle)", "1-click anonymized debug report (Copy, ZIP, Email, GitHub Issue).", "❓ Help / ⚙ System → 🐞 Report problem"],
+        az47: ["Player Showcase (Scouting Video)", "Distraction-free 5-step studio for one player's application video.", "Welcome screen / 👥 Team ▾ → ⭐ Player Showcase"],
+        az48: ["Spotlight & Scene Effects", "1-click ring, zoom, spin, fan, slow motion & replay per scene.", "Player Showcase → 2. Scenes → ✨ Effects"],
+        az49: ["Showcase Design Templates (6 Styles)", "Broadcast Gold, Club colors, Scout White, Arena Neon, Magazine, Minimal Pro.", "Player Showcase → 3. Design"],
+        az50: ["Intro / Outro & QR Contact", "Profile card, real DAVID stats, contact details & QR code (16:9 / 9:16).", "Player Showcase → 4. Intro & Outro"],
       },
       trouble: {
         tr1: ["Buttons, shot chart, plays or Instagram disappeared", "A focus mode (e.g. Parents or Goalkeeper) is hiding unused panels.", "Click <strong>🔧 View ▾</strong> in the top bar and toggle the panels back on — or pick <strong>👁 All Options</strong>.", "Open View Menu"],
@@ -785,6 +886,9 @@ window.DavidHelp = (() => {
         tr16: ["Unknown issue — I need support", "Rare video format or browser edge case.", "Click <strong>🐞 Report problem</strong>: DAVID builds a 100% anonymized AI-Fix-Ready debug bundle for <strong>Copy</strong>, <strong>ZIP</strong>, <strong>Email</strong>, or <strong>GitHub Issue</strong>.", "Open Report Problem"],
         tr17: ["Phone QR upload won't connect or is slow", "Not launched in LAN mode, firewall blocks port 8765, weak Wi-Fi, or disk full (507).", "Check the green Wi-Fi banner (start <code>start_lan.bat</code> if needed), stay on the same Wi-Fi (or phone hotspot), and free enough disk space.", "Open QR Upload"],
         tr18: ["Live tags (.davidtags) are out of sync", "The arena stopwatch started earlier or later than the match video.", "Open the import tab, seek to the exact <strong>1st half kick-off</strong> (or 2nd half), click <kbd>⏱ Current video time</kbd>, and re-import!", "Open Live-Tag Import"],
+        tr19: ["Showcase: Scene skipped on export", "Its match video is on a disconnected drive or was moved.", "Check the 🔌 notice in step <strong>2. Scenes</strong>, reconnect the external drive / cloud folder, or remove that scene.", "Check scenes"],
+        tr20: ["Showcase: Too few scenes for my player", "Few clips have been tagged or assigned to this player yet.", "Use <strong>⚡ Quick manual tagging</strong> below step <strong>2. Scenes</strong> (keys T/A/1/B/P/S) or click <strong>🔍 Start search</strong> with the match shirt number.", "Collect more scenes"],
+        tr21: ["Showcase: Spotlight ring is misplaced", "Automatic tracking briefly picked another player.", "Open <strong>✨ Effects</strong> on that scene and click once directly on the right player in the still frame.", "Open Effects"],
       },
     },
 
@@ -836,6 +940,7 @@ window.DavidHelp = (() => {
         instagram: "📱 Instagram ({count})",
         stats: "📊 Estatísticas ({count})",
         parent: "⭐ Pais ({count})",
+        showcase: "⭐ Showcase do jogador ({count})",
         storage: "⚙️ Config. e Disco ({count})",
         az: "🔤 A–Z ({count})",
         trouble: "🚑 Primeiros Socorros ({count})",
@@ -965,6 +1070,33 @@ window.DavidHelp = (() => {
           "Abre <kbd>👥 Equipa e Plantel</kbd> e associa o jogador a outras equipas pelo ícone de equipa.",
           "Clica em <kbd>🌍 Época em todas as equipas</kbd> no modo Pais (ou no nome do jogador nas estatísticas).",
         ], tip: "Mesmo com número de camisola diferente na seleção, todos os lances ficam ligados!", actionLabel: "Abrir Stats Multi-Equipa" },
+        sc1: { badge: "🎬 Showcase do jogador", title: "1. Vídeo de candidatura em 10 minutos (atalho com modelo)", time: "aprox. 10 min", goal: "Criar um vídeo de scouting pronto para um só jogador, sem conhecimentos prévios.", steps: [
+          "Abre o estúdio no ecrã inicial (<strong>🎬 Showcase do jogador</strong>) ou em <kbd>👥 Equipa ▾ → ⭐ Showcase do jogador</kbd>. Os restantes menus ficam ocultos.",
+          "Escolhe o jogador (ou <kbd>+ Novo jogador</kbd>) e preenche brevemente a <strong>ficha do jogador</strong> (fotografia opcional – caso contrário o DAVID usa uma imagem do melhor lance).",
+          "No passo <strong>2. Lances</strong> clica em <kbd>⭐ Escolher os melhores lances automaticamente</kbd> (8, 12, 15 ou 20 lances).",
+          "No passo <strong>3. Design</strong> escolhe um dos 6 modelos em 1 clique e exporta no passo <strong>5. Criar vídeo</strong>.",
+        ], tip: "A renderização corre em segundo plano – podes continuar a usar o DAVID ou fechar o estúdio.", actionLabel: "Abrir Showcase" },
+        sc2: { badge: "🎬 Showcase do jogador", title: "2. Reunir lances de vários jogos e equipas (camisola diferente)", time: "aprox. 5 min", goal: "Juntar ações do clube e da seleção regional num único vídeo de destaques.", steps: [
+          "No passo <strong>1. Jogador e ficha</strong> escolhe o jogador (as associações a outras equipas entram automaticamente).",
+          "No passo <strong>2. Lances</strong> escolhe um vídeo em baixo (ou <kbd>📂 Novo vídeo do computador</kbd>) e clica em <kbd>▶ Começar a marcar</kbd>: teclas <kbd>T</kbd> Golo, <kbd>A</kbd> Assistência, <kbd>1</kbd> 1x1, <kbd>B</kbd> Interceção, <kbd>P</kbd> Defesa, <kbd>S</kbd> Grande ação.",
+          "Em alternativa, indica o <strong>número neste jogo</strong> e clica em <kbd>🔍 Iniciar procura</kbd> – o DAVID procura só este jogador em segundo plano.",
+          "Ordena por <strong>Melhores primeiro</strong>, <strong>Cronológico</strong> ou arrastando.",
+        ], tip: "Etiquetas negativas (ex.: remate falhado, falta) ficam fora da seleção automática.", actionLabel: "Ir para Lances" },
+        sc3: { badge: "🎬 Showcase do jogador", title: "3. Destaque em 1 clique e efeitos (zoom, rodar, leque, câmara lenta)", time: "aprox. 3 min", goal: "Os treinadores identificam logo o jogador e cada lance ganha dinamismo.", steps: [
+          "Num lance, clica em <kbd>✨ Efeitos</kbd>.",
+          "Clica uma vez diretamente no jogador na imagem – o <strong>destaque</strong> congela brevemente o vídeo (0 / 0,5 / 0,8 / 1,2 s) e coloca um círculo.",
+          "Escolhe câmara (<strong>aproximar/afastar, aproximar do jogador</strong>), início/fim (<strong>entrar/sair a rodar, abrir/fechar em leque, deslizar</strong>), <strong>câmara lenta</strong> (0,75× / 0,5× / 0,25×) e <strong>repetição</strong> (1× / 2× dos últimos 3 s).",
+        ], tip: "Usa «Aplicar estes efeitos a todos os lances» para poupar tempo – destaque e legenda mantêm-se por lance.", actionLabel: "Abrir Efeitos" },
+        sc4: { badge: "🎬 Showcase do jogador", title: "4. Design próprio: cores do clube, emblema, moldura e fundo", time: "aprox. 2 min", goal: "Visual consistente do clube com pré-visualização imediata em 16:9 e 9:16.", steps: [
+          "Começa no passo <strong>3. Design</strong> com um dos 6 modelos (Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Capa de revista, Minimal Pro).",
+          "Ajusta cores (<kbd>🎨 Usar cores do clube</kbd>), <strong>moldura</strong> (sem, fina, grossa, arredondada, cantos, polaroid), <strong>fundo</strong> (imagem própria ou vídeo desfocado) e <strong>emblema do clube (PNG)</strong>.",
+          "Confirma à direita na <strong>pré-visualização</strong> em <strong>16:9</strong> e <strong>9:16</strong>.",
+        ], tip: "O modelo «Scout Branco» é ideal e sóbrio para enviar por e-mail a treinadores e clubes.", actionLabel: "Abrir Design" },
+        sc5: { badge: "🎬 Showcase do jogador", title: "5. Abertura, encerramento, código QR e privacidade (16:9 vs. 9:16)", time: "aprox. 2 min", goal: "Exportar ficha, números reais do DAVID e contacto em segurança.", steps: [
+          "No passo <strong>4. Abertura e encerramento</strong> define disposição e duração (3–6 s / 4–8 s), os <strong>números reais do DAVID</strong> e o <strong>código QR</strong> (ligação ou e-mail).",
+          "Estatísticas vazias ficam desativadas automaticamente – só entram dados reais do DAVID.",
+          "No passo <strong>5. Criar vídeo</strong> escolhe o formato: <strong>16:9 (treinadores e clubes)</strong> inclui contacto e código QR; <strong>9:16 (redes sociais)</strong> oculta telefone e e-mail por defeito.",
+        ], tip: "Nos jogadores jovens, mantém o telefone privado oculto no reel 9:16 para Instagram/TikTok!", actionLabel: "Abrir Abertura/Encerramento" },
         s1: { badge: "⚙️ Config. e Disco", title: "1. Assistente de 60 seg. e PC-Check automático", time: "aprox. 1 min", imageAlt: "Assistente de configuração de 60 segundos", goal: "Ajustar automaticamente o DAVID ao processador, RAM e espaço livre.", steps: [
           "Reinicia o assistente quando quiseres (ou abre <kbd>⚙ Definições → ⚡ IA e Desempenho</kbd>).",
           "Verifica os 4 cartões (CPU, RAM, disco livre e estado IA) — o DAVID escolhe logo o melhor nível.",
@@ -1034,6 +1166,10 @@ window.DavidHelp = (() => {
         az44: ["Clipe Feedback WhatsApp (< 12 MB)", "MP4 compacto com cartões de título, desenhos e câmara lenta.", "📱 Balneário ▾ → Área de exportação"],
         az45: ["PWA Offline (pwa-static/ / Ecrã inicial)", "App web instalável para telemóvel e tablet — funciona em modo avião.", "📱 Balneário ▾ → ⏱ Marcação em Direto"],
         az46: ["Reportar Problema (Pacote Debug IA)", "Relatório anonimizado em 1 clique (Copiar, ZIP, E-mail, GitHub Issue).", "❓ Ajuda / ⚙ Sistema → 🐞 Reportar problema"],
+        az47: ["Showcase do jogador (Scouting)", "Estúdio em 5 passos, sem distrações, para vídeo de candidatura.", "Ecrã inicial / 👥 Equipa ▾ → ⭐ Showcase do jogador"],
+        az48: ["Destaque e efeitos do lance", "Círculo em 1 clique, zoom, rodar, leque, câmara lenta e repetição.", "Showcase → 2. Lances → ✨ Efeitos"],
+        az49: ["Modelos de design Showcase (6 estilos)", "Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Revista, Minimal Pro.", "Showcase → 3. Design"],
+        az50: ["Abertura / encerramento e código QR", "Ficha, números reais do DAVID, contacto e código QR (16:9 / 9:16).", "Showcase → 4. Abertura e encerramento"],
       },
       trouble: {
         tr1: ["Botões, mapa de remates, jogadas ou Instagram desapareceram", "Um modo focado (ex.: Pais ou Guarda-redes) está a ocultar áreas.", "Clica em <strong>🔧 Vista ▾</strong> e volta a ativar os painéis — ou escolhe <strong>👁 Todas as Opções</strong>.", "Abrir menu Vista"],
@@ -1054,6 +1190,9 @@ window.DavidHelp = (() => {
         tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou browser.", "Clica em <strong>🐞 Reportar problema</strong>: o DAVID gera um pacote Debug IA anonimizado para <strong>Copiar</strong>, <strong>ZIP</strong>, <strong>E-mail</strong> ou <strong>GitHub Issue</strong>.", "Reportar problema"],
         tr17: ["Envio QR do telemóvel não liga ou está lento", "Sem modo LAN, firewall bloqueia 8765, Wi-Fi fraco ou disco cheio (507).", "Verifica a faixa verde (inicia <code>start_lan.bat</code>), mantém ambos no mesmo Wi-Fi (ou hotspot do telemóvel) e garante espaço livre em disco.", "Abrir Envio QR"],
         tr18: ["Marcações (.davidtags) desfasadas no tempo", "O cronómetro do pavilhão começou antes ou depois do vídeo.", "Abre a importação, vai ao instante exato do <strong>início da 1.ª parte</strong> (ou 2.ª parte), clica <kbd>⏱ Tempo atual do vídeo</kbd> e importa de novo!", "Abrir Importação"],
+        tr19: ["Showcase: lance ignorado na exportação", "O vídeo do jogo está numa unidade desligada ou foi movido.", "Vê o aviso 🔌 no passo <strong>2. Lances</strong>, volta a ligar o disco externo / nuvem ou remove o lance.", "Verificar lances"],
+        tr20: ["Showcase: poucos lances para o meu jogador", "Ainda há poucos clipes marcados ou atribuídos a este jogador.", "Usa <strong>⚡ Marcar rapidamente</strong> no passo <strong>2. Lances</strong> (teclas T/A/1/B/P/S) ou clica em <strong>🔍 Iniciar procura</strong> com o número da camisola.", "Reunir mais lances"],
+        tr21: ["Showcase: círculo de destaque fora do sítio", "O seguimento automático apontou brevemente para outro jogador.", "Abre <strong>✨ Efeitos</strong> nesse lance e clica uma vez diretamente no jogador correto na imagem parada.", "Abrir Efeitos"],
       },
     },
 
@@ -1105,6 +1244,7 @@ window.DavidHelp = (() => {
         instagram: "📱 Instagram ({count})",
         stats: "📊 Estatísticas ({count})",
         parent: "⭐ Pais ({count})",
+        showcase: "⭐ Showcase do jogador ({count})",
         storage: "⚙️ Config. e Disco ({count})",
         az: "🔤 A–Z ({count})",
         trouble: "🚑 Ajuda Rápida ({count})",
@@ -1234,6 +1374,33 @@ window.DavidHelp = (() => {
           "Abra <kbd>👥 Equipe e Elenco</kbd> e vincule o jogador a outras equipes pelo ícone de equipe.",
           "Clique em <kbd>🌍 Temporada em todas as equipes</kbd> no modo Pais (ou no nome do jogador nas estatísticas).",
         ], tip: "Mesmo com número de camisa diferente na seleção, todos os lances ficam conectados!", actionLabel: "Abrir Stats Multi-Equipe" },
+        sc1: { badge: "🎬 Showcase do jogador", title: "1. Vídeo de apresentação em 10 minutos (atalho com modelo)", time: "aprox. 10 min", goal: "Criar um vídeo de scouting pronto para um só jogador, sem precisar de experiência.", steps: [
+          "Abra o estúdio na tela inicial (<strong>🎬 Showcase do jogador</strong>) ou em <kbd>👥 Time ▾ → ⭐ Showcase do jogador</kbd>. Os demais menus ficam ocultos.",
+          "Escolha o jogador (ou <kbd>+ Novo jogador</kbd>) e preencha rapidamente a <strong>ficha do jogador</strong> (foto opcional – senão o DAVID usa uma imagem do melhor lance).",
+          "Na etapa <strong>2. Lances</strong> clique em <kbd>⭐ Escolher os melhores lances automaticamente</kbd> (8, 12, 15 ou 20 lances).",
+          "Na etapa <strong>3. Design</strong> escolha um dos 6 modelos com 1 clique e exporte na etapa <strong>5. Criar vídeo</strong>.",
+        ], tip: "A renderização roda em segundo plano – você pode continuar usando o DAVID ou fechar o estúdio.", actionLabel: "Abrir Showcase" },
+        sc2: { badge: "🎬 Showcase do jogador", title: "2. Reunir lances de vários jogos e times (camisa diferente)", time: "aprox. 5 min", goal: "Juntar jogadas do clube e da seleção estadual em um único vídeo de destaques.", steps: [
+          "Na etapa <strong>1. Jogador e ficha</strong> escolha o jogador (os vínculos com outros times entram automaticamente).",
+          "Na etapa <strong>2. Lances</strong> escolha um vídeo abaixo (ou <kbd>📂 Novo vídeo do computador</kbd>) e clique em <kbd>▶ Começar a marcar</kbd>: teclas <kbd>T</kbd> Gol, <kbd>A</kbd> Assistência, <kbd>1</kbd> 1x1, <kbd>B</kbd> Roubo de bola, <kbd>P</kbd> Defesa, <kbd>S</kbd> Grande jogada.",
+          "Ou informe o <strong>número neste jogo</strong> e clique em <kbd>🔍 Iniciar busca</kbd> – o DAVID busca só esse jogador em segundo plano.",
+          "Ordene por <strong>Melhores primeiro</strong>, <strong>Cronológico</strong> ou arrastando.",
+        ], tip: "Tags negativas (ex.: erro de arremesso, falta) ficam fora da seleção automática.", actionLabel: "Ir para Lances" },
+        sc3: { badge: "🎬 Showcase do jogador", title: "3. Destaque em 1 clique e efeitos (zoom, girar, leque, câmera lenta)", time: "aprox. 3 min", goal: "Técnicos identificam o jogador na hora e cada lance fica mais dinâmico.", steps: [
+          "Em um lance, clique em <kbd>✨ Efeitos</kbd>.",
+          "Clique uma vez diretamente no jogador na imagem – o <strong>destaque</strong> congela rapidamente o vídeo (0 / 0,5 / 0,8 / 1,2 s) e coloca um círculo.",
+          "Escolha câmera (<strong>aproximar/afastar, aproximar do jogador</strong>), início/fim (<strong>entrar/sair girando, abrir/fechar em leque, deslizar</strong>), <strong>câmera lenta</strong> (0,75× / 0,5× / 0,25×) e <strong>replay</strong> (1× / 2× dos últimos 3 s).",
+        ], tip: "Use «Aplicar estes efeitos a todos os lances» para ganhar tempo – destaque e legenda ficam por lance.", actionLabel: "Abrir Efeitos" },
+        sc4: { badge: "🎬 Showcase do jogador", title: "4. Design próprio: cores do clube, escudo, moldura e fundo", time: "aprox. 2 min", goal: "Visual consistente do clube com prévia em tempo real em 16:9 e 9:16.", steps: [
+          "Comece na etapa <strong>3. Design</strong> com um dos 6 modelos (Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Capa de revista, Minimal Pro).",
+          "Ajuste cores (<kbd>🎨 Usar cores do clube</kbd>), <strong>moldura</strong> (sem, fina, grossa, arredondada, cantos, polaroid), <strong>fundo</strong> (imagem própria ou vídeo desfocado) e <strong>escudo do clube (PNG)</strong>.",
+          "Confira à direita na <strong>prévia</strong> em <strong>16:9</strong> e <strong>9:16</strong>.",
+        ], tip: "O modelo «Scout Branco» é limpo e sério para enviar por e-mail a técnicos e clubes.", actionLabel: "Abrir Design" },
+        sc5: { badge: "🎬 Showcase do jogador", title: "5. Abertura, encerramento, QR code e privacidade (16:9 vs. 9:16)", time: "aprox. 2 min", goal: "Exportar ficha, números reais do DAVID e contato com segurança.", steps: [
+          "Na etapa <strong>4. Abertura e encerramento</strong> defina layout e duração (3–6 s / 4–8 s), os <strong>números reais do DAVID</strong> e o <strong>QR code</strong> (link ou e-mail).",
+          "Estatísticas vazias ficam desativadas automaticamente – só entram dados reais do DAVID.",
+          "Na etapa <strong>5. Criar vídeo</strong> escolha o formato: <strong>16:9 (técnicos e clubes)</strong> inclui contato e QR code; <strong>9:16 (redes sociais)</strong> oculta telefone e e-mail por padrão.",
+        ], tip: "Para atletas de base, mantenha o telefone particular oculto no reel 9:16 para Instagram/TikTok!", actionLabel: "Abrir Abertura/Encerramento" },
         s1: { badge: "⚙️ Config. e Disco", title: "1. Assistente de 60 seg. e PC-Check automático", time: "aprox. 1 min", imageAlt: "Assistente de configuração de 60 segundos", goal: "Ajustar automaticamente o DAVID ao processador, RAM e espaço livre.", steps: [
           "Reinicie o assistente quando quiser (ou abra <kbd>⚙ Configurações → ⚡ IA e Desempenho</kbd>).",
           "Confira os 4 cartões (CPU, RAM, disco livre e status IA) — o DAVID escolhe logo o melhor nível.",
@@ -1303,6 +1470,10 @@ window.DavidHelp = (() => {
         az44: ["Clipe Feedback WhatsApp (< 12 MB)", "MP4 compacto com cartões de título, desenhos e câmera lenta.", "📱 Vestiário ▾ → Área de exportação"],
         az45: ["PWA Offline (pwa-static/ / Tela inicial)", "App web instalável para celular e tablet — funciona em modo avião.", "📱 Vestiário ▾ → ⏱ Marcação ao Vivo"],
         az46: ["Reportar Problema (Pacote Debug IA)", "Relatório anonimizado em 1 clique (Copiar, ZIP, E-mail, GitHub Issue).", "❓ Ajuda / ⚙ Sistema → 🐞 Reportar problema"],
+        az47: ["Showcase do jogador (Scouting)", "Estúdio em 5 etapas, sem distrações, para vídeo de apresentação.", "Tela inicial / 👥 Time ▾ → ⭐ Showcase do jogador"],
+        az48: ["Destaque e efeitos do lance", "Círculo em 1 clique, zoom, girar, leque, câmera lenta e replay.", "Showcase → 2. Lances → ✨ Efeitos"],
+        az49: ["Modelos de design Showcase (6 estilos)", "Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Revista, Minimal Pro.", "Showcase → 3. Design"],
+        az50: ["Abertura / encerramento e QR code", "Ficha, números reais do DAVID, contato e QR code (16:9 / 9:16).", "Showcase → 4. Abertura e encerramento"],
       },
       trouble: {
         tr1: ["Botões, mapa de arremessos, jogadas ou Instagram sumiram", "Um modo focado (ex.: Pais ou Goleiro) está ocultando áreas.", "Clique em <strong>🔧 Visualização ▾</strong> e reative os painéis — ou escolha <strong>👁 Todas as Opções</strong>.", "Abrir menu Visualização"],
@@ -1323,6 +1494,9 @@ window.DavidHelp = (() => {
         tr16: ["Erro desconhecido — preciso de ajuda", "Caso raro de formato de vídeo ou navegador.", "Clique em <strong>🐞 Reportar problema</strong>: o DAVID gera um pacote Debug IA anonimizado para <strong>Copiar</strong>, <strong>ZIP</strong>, <strong>E-mail</strong> ou <strong>GitHub Issue</strong>.", "Reportar problema"],
         tr17: ["Envio QR do celular não conecta ou está lento", "Sem modo LAN, firewall bloqueia 8765, Wi-Fi fraco ou disco cheio (507).", "Confira a faixa verde (inicie <code>start_lan.bat</code>), mantenha ambos no mesmo Wi-Fi (ou roteador do celular) e garanta espaço livre.", "Abrir Envio QR"],
         tr18: ["Marcações (.davidtags) fora de sincronia", "O cronômetro do ginásio começou antes ou depois do vídeo.", "Abra a importação, vá ao instante exato do <strong>início do 1º tempo</strong> (ou 2º tempo), clique <kbd>⏱ Tempo atual do vídeo</kbd> e importe novamente!", "Abrir Importação"],
+        tr19: ["Showcase: lance ignorado na exportação", "O vídeo do jogo está em uma unidade desconectada ou foi movido.", "Veja o aviso 🔌 na etapa <strong>2. Lances</strong>, reconecte o HD externo / nuvem ou remova o lance.", "Verificar lances"],
+        tr20: ["Showcase: poucos lances para o meu jogador", "Ainda há poucos clipes marcados ou atribuídos a esse jogador.", "Use <strong>⚡ Marcar rapidamente</strong> na etapa <strong>2. Lances</strong> (teclas T/A/1/B/P/S) ou clique em <strong>🔍 Iniciar busca</strong> com o número da camisa.", "Reunir mais lances"],
+        tr21: ["Showcase: círculo de destaque fora do lugar", "O rastreamento automático apontou rapidamente para outro jogador.", "Abra <strong>✨ Efeitos</strong> nesse lance e clique uma vez diretamente no jogador correto na imagem congelada.", "Abrir Efeitos"],
       },
     },
   };
@@ -1419,6 +1593,7 @@ window.DavidHelp = (() => {
       { id: "instagram", label: fmt(p.cats.instagram, count("instagram")) },
       { id: "stats", label: fmt(p.cats.stats, count("stats")) },
       { id: "parent", label: fmt(p.cats.parent, count("parent")) },
+      { id: "showcase", label: fmt(p.cats.showcase, count("showcase")) },
       { id: "storage", label: fmt(p.cats.storage, count("storage")) },
       { id: "az", label: fmt(p.cats.az, az.length) },
       { id: "trouble", label: fmt(p.cats.trouble, tr.length) },

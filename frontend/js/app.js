@@ -1772,6 +1772,11 @@
     });
 
     document.getElementById("btnOpenLineup")?.addEventListener("click", () => window.DavidModals.openLineupModal());
+    document.getElementById("btnOpenShowcase")?.addEventListener("click", () => {
+      try { closeAllTopbarMenus(); } catch (_e) { /* ignore */ }
+      const pid = state.mode === "player_focus" || state.mode === "goalkeeper" ? state.focusPlayerId : null;
+      window.DavidShowcase?.open?.({ playerId: pid });
+    });
     document.getElementById("btnOnCourtLineup")?.addEventListener("click", () => window.DavidModals.openLineupModal());
     document.getElementById("btnToggleOnCourtBar")?.addEventListener("click", () => {
       setOnCourtDrawerOpen(false);
@@ -3002,6 +3007,7 @@
       onOpenSettings: (tab) => openSettings(tab),
       onOpenMobileUpload: (tid) => openMobileUploadModal(tid),
     });
+    window.DavidShowcase?.init?.({ toast, getState: () => state });
     window.DavidHelp?.init({
       toast,
       getState: () => state,
@@ -3027,6 +3033,16 @@
           if (trigger) trigger.setAttribute("aria-expanded", "true");
         };
         switch (action) {
+          case "open_showcase":
+          case "open_showcase_scenes":
+          case "open_showcase_design":
+          case "open_showcase_cards":
+          case "open_showcase_export": {
+            const stepMap = { open_showcase_scenes: "scenes", open_showcase_design: "design", open_showcase_cards: "cards", open_showcase_export: "export" };
+            window.DavidWelcome?.hide?.();
+            await window.DavidShowcase?.open?.({ playerId: state.focusPlayerId, step: stepMap[action] || null });
+            return { ok: true };
+          }
           case "open_welcome":
           case "open_welcome_add_video":
           case "open_welcome_labels":

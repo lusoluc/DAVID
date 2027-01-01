@@ -454,5 +454,23 @@ window.DavidAPI = (() => {
       request(teamId ? `/api/learning/summary?team_id=${teamId}` : "/api/learning/summary"),
     getSuggestions: (mode) => request(`/api/learning/suggestions?mode=${encodeURIComponent(mode)}&entity_type=tag`),
     resetLearning: (data = {}) => request("/api/learning/reset", { method: "POST", body: JSON.stringify(data) }),
+
+    // Player Showcase / Scouting-Reel Studio
+    showcaseMeta: () => request("/api/showcase/meta"),
+    showcaseGetProfile: (playerId) => request(`/api/showcase/profiles/${encodeURIComponent(playerId)}`),
+    showcaseSaveProfile: (playerId, data) =>
+      request(`/api/showcase/profiles/${encodeURIComponent(playerId)}`, { method: "PUT", body: JSON.stringify(data || {}), allowRepeat: true }),
+    showcasePlayerClips: (playerId) => request(`/api/showcase/players/${encodeURIComponent(playerId)}/clips`, { timeoutMs: 30000 }),
+    showcaseListProjects: (playerId) =>
+      request(playerId ? `/api/showcase/projects?player_id=${encodeURIComponent(playerId)}` : "/api/showcase/projects"),
+    showcaseCreateProject: (data) => request("/api/showcase/projects", { method: "POST", body: JSON.stringify(data || {}) }),
+    showcaseGetProject: (id) => request(`/api/showcase/projects/${encodeURIComponent(id)}`, { timeoutMs: 30000 }),
+    showcaseUpdateProject: (id, data) =>
+      request(`/api/showcase/projects/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data || {}), allowRepeat: true, timeoutMs: 30000 }),
+    showcaseDeleteProject: (id) => request(`/api/showcase/projects/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    showcaseAutoPick: (id, data = {}) =>
+      request(`/api/showcase/projects/${encodeURIComponent(id)}/auto-pick`, { method: "POST", body: JSON.stringify(data || {}), allowRepeat: true, timeoutMs: 30000 }),
+    showcaseExport: (id, data = {}) =>
+      request(`/api/showcase/projects/${encodeURIComponent(id)}/export`, { method: "POST", body: JSON.stringify(data || {}) }),
   };
 })();

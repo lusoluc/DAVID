@@ -51,6 +51,12 @@
   - [UC-IG2: Criar „Melhores Lances da Rodada“ em Instagram Reel 9:16 (centralizar jogos horizontais com Foco-Crop!)](#uc-ig2-criar-melhores-lances-da-rodada-em-instagram-reel-916-centralizar-jogos-horizontais-com-foco-crop)
   - [UC-IG3: Destaque individual de atleta para Story/Reel com Auto-Spotlight e câmera lenta](#uc-ig3-destaque-individual-de-atleta-para-storyreel-com-auto-spotlight-e-camera-lenta)
   - [UC-IG4: Exportar vários clipes curtos como pacote promocional e salvar direto na pasta do clube](#uc-ig4-exportar-varios-clipes-curtos-como-pacote-promocional-e-salvar-direto-na-pasta-do-clube)
+- [Capítulo 5B: Showcase do Jogador / Vídeo de Scouting (UC-SC1 a UC-SC5)](#capitulo-5b-showcase-do-jogador-video-de-scouting-uc-sc1-a-uc-sc5)
+  - [UC-SC1: Vídeo de apresentação em 10 minutos (atalho com modelo)](#uc-sc1-video-de-apresentacao-em-10-minutos-atalho-com-modelo)
+  - [UC-SC2: Reunir lances de vários jogos e times (camisa diferente)](#uc-sc2-reunir-lances-de-varios-jogos-e-times-camisa-diferente)
+  - [UC-SC3: Destaque em 1 clique e efeitos (zoom, girar, leque, câmera lenta, replay)](#uc-sc3-destaque-em-1-clique-e-efeitos-zoom-girar-leque-camera-lenta-replay)
+  - [UC-SC4: Design próprio (cores do clube, escudo, moldura e imagem de fundo)](#uc-sc4-design-proprio-cores-do-clube-escudo-moldura-e-imagem-de-fundo)
+  - [UC-SC5: Abertura, encerramento, QR code e privacidade (16:9 vs. 9:16)](#uc-sc5-abertura-encerramento-qr-code-e-privacidade-16-9-vs-9-16)
 - [Capítulo 6: Funções de Estatística e Casos de Uso Passo a Passo (UC-S1 a UC-S5)](#capitulo-6-funcoes-de-estatistica-e-casos-de-uso-passo-a-passo-uc-s1-a-uc-s5)
   - [UC-S1: Análise de um único jogo (Gols, Arremessos errados, Defesas, Jogadas)](#uc-s1-analise-de-um-unico-jogo-gols-arremessos-errados-defesas-jogadas)
   - [UC-S2: Gerar Estatísticas da Temporada por jogos selecionados e etiquetas (por ex., só jogos oficiais HTN)](#uc-s2-gerar-estatisticas-da-temporada-por-jogos-selecionados-e-etiquetas-por-ex-so-jogos-oficiais-htn)
@@ -872,6 +878,64 @@ O DAVID 1.0 traz um espaço de trabalho próprio e limpo para isso: o modo **`�
 
 ---
 
+## Capítulo 5B: Showcase do Jogador / Vídeo de Scouting (UC-SC1 a UC-SC5)
+
+O **Showcase do jogador** é um estúdio próprio em tela cheia com 5 etapas, feito para um único objetivo: criar um vídeo profissional de apresentação e scouting de **um só jogador** com lances de vários jogos e times – 100 % local no seu computador (OpenCV, Pillow e FFmpeg, sem nuvem). Todos os menus de análise desnecessários ficam ocultos.
+
+**Como abrir:** Na tela inicial em **🎬 Showcase do jogador** ou no menu superior **👥 Time ▾ → ⭐ Showcase do jogador**. As 5 etapas são: **1. Jogador e ficha → 2. Lances → 3. Design → 4. Abertura e encerramento → 5. Criar vídeo**.
+
+### UC-SC1: Vídeo de apresentação em 10 minutos (atalho com modelo)
+
+1. Abra **🎬 Showcase do jogador** (tela inicial ou **👥 Time ▾ → ⭐ Showcase do jogador**).
+2. Na etapa **1. Jogador e ficha** escolha o jogador (ou **+ Novo jogador**) e preencha opcionalmente nome no vídeo, número da camisa, ano de nascimento, altura, mão de arremesso, até 3 posições, clube, divisão, trajetória resumida (máx. 240 caracteres), até 4 clubes/seleções e contato.
+3. Envie opcionalmente uma foto do jogador (sem foto, o DAVID usa automaticamente uma imagem do melhor lance).
+4. Na etapa **2. Lances** clique em **⭐ Escolher os melhores lances automaticamente** (8, 12, 15 ou 20 lances). Tags negativas como erro de arremesso ou falta ficam fora automaticamente.
+5. Na etapa **3. Design** escolha em 1 clique um dos 6 modelos (Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Capa de revista, Minimal Pro) e exporte na etapa **5. Criar vídeo**.
+
+> 💡 A renderização roda em segundo plano – você pode continuar usando o DAVID ou fechar o estúdio.
+
+### UC-SC2: Reunir lances de vários jogos e times (camisa diferente)
+
+1. Na etapa **1. Jogador e ficha** você vê cada jogador com todos os vínculos de time (ex.: clube `#8` e seleção estadual `#14`).
+2. Na etapa **2. Lances**, escolha um vídeo em **Reunir mais lances** ou importe com **📂 Novo vídeo do computador**.
+3. **Opção A – ⚡ Marcar rapidamente (recomendado):** Reproduza a 1× ou 2× e pressione **T** Gol, **A** Assistência, **1** 1x1, **B** Roubo de bola, **P** Defesa, **S** Grande jogada (**Espaço** = pausa). O DAVID corta antes e depois automaticamente.
+4. **Opção B – 🔍 Procurar automaticamente só este jogador:** Informe o **número neste jogo** e clique em **🔍 Iniciar busca** – o DAVID analisa em segundo plano só esse jogador.
+5. Ordene por **Melhores primeiro**, **Cronológico** ou arrastando.
+
+> 💡 Limites: até **30 lances** e **8 minutos** – vídeos curtos e diretos funcionam melhor com técnicos.
+
+### UC-SC3: Destaque em 1 clique e efeitos (zoom, girar, leque, câmera lenta, replay)
+
+1. Clique em **✨ Efeitos** em um lance selecionado na etapa **2. Lances**.
+2. **Destaque em 1 clique:** Clique diretamente no jogador na imagem. O vídeo congela rapidamente no início (**sem / 0,5 / 0,8 / 1,2 s**) e coloca um círculo (pré-posicionado automaticamente se houver rastreamento).
+3. **Câmera e transições:** Escolha **Câmera** (Fixa, Aproximar devagar, Afastar devagar, Aproximar do jogador), **Início do lance** (Aparecer, Aproximar, Entrar girando, Abrir em leque, Deslizar para dentro) e **Fim do lance** (Desaparecer, Afastar, Sair girando, Fechar em leque, Deslizar para fora).
+4. **Velocidade e replay:** Use **câmera lenta** (**1× / 0,75× / 0,5× / 0,25×**) e **replay em câmera lenta** dos últimos 3 segundos (**nenhum / 1× / 2×** com selo *REPLAY*). Você também pode ajustar início/fim em ±1 s.
+5. Clique em **Aplicar estes efeitos a todos os lances** para ganhar tempo (destaque e legenda ficam por lance).
+
+> 💡 A legenda inferior mostra automaticamente adversário · data · jogada, ou o seu texto personalizado.
+
+### UC-SC4: Design próprio (cores do clube, escudo, moldura e imagem de fundo)
+
+1. Comece na etapa **3. Design** com um dos 6 modelos e personalize livremente.
+2. **Cores:** Ajuste fundo, degradê, destaque, realce e texto – ou clique em **🎨 Usar cores do clube**.
+3. **Moldura e fundo:** Escolha **Moldura** (Sem, Fina, Grossa, Arredondada, Cantos, Polaroid) e **Fundo** (Cor única, Degradê, Imagem própria, Vídeo desfocado).
+4. **Escudo e estilo:** Envie o escudo do clube (PNG/JPG, máx. 15 MB), posição, legenda inferior (Barra, Cápsula, Minimal, Nenhuma), fonte (Moderna, Esportiva, Clássica), transição e enquadramento 9:16 (**Quadra inteira** ou **Mais perto do jogador**).
+5. Confira à direita na **prévia** em **16:9** e **9:16**.
+
+> 💡 O modelo **Scout Branco** é claro e profissional – ideal para e-mails enviados a técnicos e clubes.
+
+### UC-SC5: Abertura, encerramento, QR code e privacidade (16:9 vs. 9:16)
+
+1. Na etapa **4. Abertura e encerramento** defina o layout da abertura (**Foto + texto / Centralizado / Revista**) e a duração (**3–6 s**).
+2. Defina a duração do encerramento (**4–8 s**) e escolha os **números reais do DAVID** (jogos, gols, aproveitamento de arremesso, assistências, 7m sofridos, roubos de bola, defesas, porcentagem de defesas). Dados vazios ficam desativados automaticamente.
+3. Ative **Mostrar dados de contato** e **Mostrar QR code** (link URL ou `mailto:`).
+4. Na etapa **5. Criar vídeo** escolha um ou ambos os perfis: **16:9 Técnicos, clubes e dirigentes** (com contatos e QR code) e **9:16 Instagram, TikTok e status** (telefone e e-mail particulares ocultos por padrão).
+5. Escolha a qualidade (**720p recomendado** ou **1080p**) e o som (**Som original do ginásio** ou **Sem som**) e clique em **🎬 Criar vídeo agora**.
+
+> 💡 **Privacidade de atletas de base:** Telefone e e-mail particulares ficam ocultos por padrão no reel 9:16 para redes sociais.
+
+---
+
 ## Capítulo 6: Funções de Estatística e Casos de Uso Passo a Passo (UC-S1 a UC-S5)
 
 Feeling de quadra é importante no handebol – mas números reais depois do jogo ou ao longo de um turno inteiro valem ouro. A memória muitas vezes engana: dois arremessos errados nos minutos finais ficam marcados na cabeça, enquanto um ótimo aproveitamento de arremesso por 55 minutos acaba esquecido.
@@ -1056,6 +1120,10 @@ Você sabe mais ou menos o que procura, mas não lembra onde está o botão? Aqu
 | **Sobre e Licença** | Informações legais, termos de uso gratuito para o handebol amador (alemão, português, inglês) e contato direto para feedback ou patrocínio. | **`❓ Ajuda`** → **`ℹ Sobre`** (ou **`⚙`** → **`🛠 Sistema e Manutenção`** → **`ℹ Sobre e Licença`**) |
 | **Status de Aprendizado (Motor Autoaprendente)** | Mostra com transparência quantas durações de clipe, padrões de jogada, correções adversárias e regras OCR de camisas o DAVID já aprendeu para sua equipe. | Barra superior → **`⚡ Análise ▾`** → **`🧠 Status de Aprendizado`** (resetar em **`⚙`** → **`🛠 Sistema e Manutenção`**) |
 | **Tarefas em Segundo Plano (Indicador de Jobs)** | Mostra no topo direito ao vivo o progresso, tempo restante e botões de download de análises, exportações e compressões – sem travar seu trabalho. | Barra superior (aparece automaticamente com tarefas ativas/concluídas; clicar abre a lista) |
+| **Showcase do jogador (Scouting)** | Estúdio em 5 etapas, sem distrações, para vídeo de apresentação e destaques de um só jogador. | Tela inicial (🎬 Showcase do jogador) ou 👥 Time ▾ → ⭐ Showcase do jogador |
+| **Showcase: Destaque e Efeitos** | Círculo em 1 clique com imagem congelada, zoom, girar, leque, câmera lenta e replay. | Showcase → 2. Lances → ✨ Efeitos |
+| **Showcase: 6 Modelos de Design** | Broadcast Dourado, Cores do clube, Scout Branco, Arena Neon, Capa de revista e Minimal Pro (16:9 / 9:16). | Showcase → 3. Design |
+| **Showcase: Abertura, Encerramento e QR** | Ficha do jogador, estatísticas reais do DAVID, contatos e QR code (16:9 / 9:16). | Showcase → 4. Abertura e encerramento |
 
 ---
 
@@ -1279,6 +1347,40 @@ Veja os **18 imprevistos mais comuns do dia a dia** e como resolver cada um em s
   2. **Alinhar o apito inicial do 1º tempo em 1 clique:** Pause o vídeo exatamente no apito inicial do **1º tempo** e clique em **`⏱ Tempo atual do vídeo`** ao lado de **`Início do 1º tempo no vídeo (seg ou MM:SS)`** (ou digite o tempo exato, por ex. `03:42`).
   3. **Alinhar também o 2º tempo (se precisar):** Se o vídeo único inclui o intervalo inteiro ou se a câmera pausou no intervalo, avance até o apito inicial do **2º tempo** e preencha **`Início do 2º tempo no vídeo (opcional)`** — o DAVID alinha automaticamente cada tempo no segundo exato!
   4. **Ajustar margens e importar:** Defina **`Antes (s)`** e **`Depois (s)`** (por ex., `6` s antes e `4` s depois) e clique em **`✅ Importar todas as cenas para o vídeo`**. *(Se já tiver importado com deslocamento errado, exclua esses clipes na aba **`🎞 Clipes`** e importe de novo com o apito inicial exato em 10 segundos!)*
+
+---
+
+### 19. Showcase: lance ignorado na exportação
+
+- **❓** Na etapa **2. Lances** ou na exportação aparece **🔌 Vídeo offline – será ignorado na exportação**.
+- **🔎** O vídeo do jogo está em um HD externo desconectado, pasta na nuvem desconectada ou foi movido.
+- **✅**
+  1. Reconecte o HD externo / nuvem ou vincule novamente o arquivo em **📦 Arquivo**.
+  2. Ou remova esse lance com **✕** do projeto Showcase.
+  3. Repita a exportação – todos os lances disponíveis serão renderizados.
+
+---
+
+### 20. Showcase: poucos lances para o meu jogador
+
+- **❓** A lista **Todos os lances do jogador** está vazia ou tem poucos clipes.
+- **🔎** Ainda há poucos clipes marcados ou atribuídos a esse jogador.
+- **✅**
+  1. Na etapa **2. Lances**, escolha um vídeo em **Reunir mais lances** (ou **📂 Novo vídeo do computador**).
+  2. Use **⚡ Marcar rapidamente** (teclas **T/A/1/B/P/S**) ou informe o número da camisa e clique em **🔍 Iniciar busca**.
+  3. Os novos lances aparecem automaticamente na lista à direita.
+
+---
+
+### 21. Showcase: círculo de destaque fora do lugar
+
+- **❓** O círculo de destaque marca outro jogador no início do lance.
+- **🔎** O rastreamento automático apontou rapidamente para outro jogador próximo.
+- **✅**
+  1. Clique em **✨ Efeitos** nesse lance na etapa **2. Lances**.
+  2. Clique uma vez diretamente no jogador correto na imagem congelada – o círculo muda na hora.
+  3. Use **Remover destaque** se preferir sem círculo.
+
 
 ---
 

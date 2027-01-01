@@ -51,6 +51,12 @@
   - [UC-IG2: „Top-Szenen des Spieltags“ als 9:16-Instagram-Reel erstellen (Querformat-Spiel mit Fokus-Crop perfekt zentrieren!)](#uc-ig2-top-szenen-des-spieltags-als-916-instagram-reel-erstellen-querformat-spiel-mit-fokus-crop-perfekt-zentrieren)
   - [UC-IG3: Einzelspieler-Highlight für Story/Reel mit Auto-Spotlight & Zeitlupe](#uc-ig3-einzelspieler-highlight-fuer-storyreel-mit-auto-spotlight-zeitlupe)
   - [UC-IG4: Mehrere Kurz-Clips als Promo-Paket exportieren & direkt im Vereins-Ordner sichern](#uc-ig4-mehrere-kurz-clips-als-promo-paket-exportieren-direkt-im-vereins-ordner-sichern)
+- [Kapitel 5B: Spieler-Showcase / Scouting-Video (UC-SC1 bis UC-SC5)](#kapitel-5b-spieler-showcase-scouting-video-uc-sc1-bis-uc-sc5)
+  - [UC-SC1: Bewerbungsvideo in 10 Minuten (Schnellweg mit Designvorlage)](#uc-sc1-bewerbungsvideo-in-10-minuten-schnellweg-mit-designvorlage)
+  - [UC-SC2: Szenen aus mehreren Spielen & Mannschaften sammeln (auch andere Trikotnummer)](#uc-sc2-szenen-aus-mehreren-spielen-mannschaften-sammeln-auch-andere-trikotnummer)
+  - [UC-SC3: 1-Klick-Spotlight & Szenen-Effekte (Zoom, Drehen, Auffächern, Zeitlupe, Wiederholung)](#uc-sc3-1-klick-spotlight-szenen-effekte-zoom-drehen-auffaechern-zeitlupe-wiederholung)
+  - [UC-SC4: Eigenes Design gestalten (Vereinsfarben, Logo, Rahmen & Hintergrundbild)](#uc-sc4-eigenes-design-gestalten-vereinsfarben-logo-rahmen-hintergrundbild)
+  - [UC-SC5: Vorspann, Nachspann, QR-Code & Datenschutz-Exporte (16:9 vs. 9:16)](#uc-sc5-vorspann-nachspann-qr-code-datenschutz-exporte-16-9-vs-9-16)
 - [Kapitel 6: Statistik-Funktionen & Schritt-für-Schritt Use Cases (UC-S1 bis UC-S5)](#kapitel-6-statistik-funktionen-schritt-fuer-schritt-use-cases-uc-s1-bis-uc-s5)
   - [UC-S1: Spiel-Auswertung eines einzelnen Spiels (Tore, Fehlwürfe, Paraden, Spielzüge)](#uc-s1-spiel-auswertung-eines-einzelnen-spiels-tore-fehlwuerfe-paraden-spielzuege)
   - [UC-S2: Saison-Statistik über ausgewählte Spiele & Labels erstellen (z. B. nur HTN Punktspiele)](#uc-s2-saison-statistik-ueber-ausgewaehlte-spiele-labels-erstellen-z-b-nur-htn-punktspiele)
@@ -872,6 +878,64 @@ DAVID 1.0 bringt dafür einen eigenen, aufgeräumten Arbeitsbereich mit: den Mod
 
 ---
 
+## Kapitel 5B: Spieler-Showcase / Scouting-Video (UC-SC1 bis UC-SC5)
+
+Das **Spieler-Showcase** ist ein eigenes, vollflächiges 5-Schritte-Studio speziell für ein Ziel: ein professionelles Bewerbungs- und Scouting-Video für **einen einzelnen Spieler** aus Szenen mehrerer Spiele und Mannschaften zu erstellen – komplett lokal auf deinem PC (OpenCV, Pillow und FFmpeg, ohne KI-Cloud). Alle nicht benötigten Analyse-Menüs werden ausgeblendet.
+
+**Öffnen:** Über die Startbildschirm-Karte **🎬 Spieler-Showcase** oder oben im Menü **👥 Team ▾ → ⭐ Spieler-Showcase**. Das Studio führt dich durch 5 Schritte: **1. Spieler & Steckbrief → 2. Szenen → 3. Design → 4. Vorspann & Nachspann → 5. Video erstellen**.
+
+### UC-SC1: Bewerbungsvideo in 10 Minuten (Schnellweg mit Designvorlage)
+
+1. Öffne **🎬 Spieler-Showcase** (Startbildschirm oder **👥 Team ▾ → ⭐ Spieler-Showcase**).
+2. Wähle in Schritt **1. Spieler & Steckbrief** den Spieler aus (oder **+ Neuer Spieler**) und ergänze optional Name im Video, Trikotnummer, Jahrgang, Größe, Wurfhand, bis zu 3 Positionen, Verein, Liga, kurzen Werdegang (max. 240 Zeichen), bis zu 4 Stationen und Kontakt.
+3. Lade optional ein Spielerfoto hoch (ohne Foto verwendet DAVID automatisch ein Standbild aus der besten Szene).
+4. Klicke in Schritt **2. Szenen** auf **⭐ Beste Szenen automatisch wählen** (8, 12, 15 oder 20 Szenen). Negativ-Tags wie Fehlwurf oder Foul werden automatisch übersprungen.
+5. Wähle in Schritt **3. Design** mit 1 Klick eine der 6 Vorlagen (Broadcast Gold, Vereinsfarben, Scout Weiß, Arena Neon, Magazin-Cover, Minimal Pro) und starte in Schritt **5. Video erstellen** den Export.
+
+> 💡 Das Rendern läuft im Hintergrund – du kannst DAVID normal weiter nutzen oder das Studio schließen.
+
+### UC-SC2: Szenen aus mehreren Spielen & Mannschaften sammeln (auch andere Trikotnummer)
+
+1. In Schritt **1. Spieler & Steckbrief** siehst du alle Spieler inklusive ihrer Team-Zuordnungen (z. B. Verein `#8` und Auswahl `#14`).
+2. Wähle in Schritt **2. Szenen** unten unter **Mehr Szenen sammeln** ein Spielvideo oder lade mit **📂 Neues Video vom PC** ein weiteres Spiel.
+3. **Weg A – ⚡ Schnell selbst markieren (empfohlen):** Video abspielen (1× oder 2×) und bei guten Aktionen einfach Taste drücken: **T** Tor, **A** Assist, **1** 1-gegen-1, **B** Ballgewinn, **P** Parade, **S** Starke Aktion (**Leertaste** = Pause). DAVID schneidet automatisch vor und nach dem Klick.
+4. **Weg B – 🔍 Automatisch nur diesen Spieler suchen:** Gib die **Nummer in diesem Spiel** ein und klicke **🔍 Suche starten** – DAVID analysiert im Hintergrund gezielt nur diesen Spieler.
+5. Sortiere alle gesammelten Szenen nach **Beste zuerst**, **Chronologisch** oder per Ziehen (Drag & Drop).
+
+> 💡 Pro Showcase-Video sind bis zu **30 Szenen** und maximal **8 Minuten** Laufzeit vorgesehen – kurz & knackig wirkt bei Trainern am besten.
+
+### UC-SC3: 1-Klick-Spotlight & Szenen-Effekte (Zoom, Drehen, Auffächern, Zeitlupe, Wiederholung)
+
+1. Klicke bei einer ausgewählten Szene in Schritt **2. Szenen** auf **✨ Effekte**.
+2. **Spotlight in 1 Klick:** Klicke im Vorschaubild direkt auf den Spieler. Das Video friert am Szenen-Anfang kurz ein (**ohne / 0,5 / 0,8 / 1,2 s**) und hebt ihn mit einem Kreis hervor (automatisch vorbelegt, wenn Tracking-Daten vorliegen).
+3. **Kamera & Übergänge:** Wähle **Kamera** (Ruhig, Langsam reinzoomen, Langsam rauszoomen, Auf Spieler zoomen), **Szenen-Anfang** (Einblenden, Reinzoomen, Reindrehen, Auffächern, Reinschieben) und **Szenen-Ende** (Ausblenden, Zurückzoomen, Zurückdrehen, Ausfächern, Rausschieben).
+4. **Tempo & Wiederholung:** Nutze **Tempo / Zeitlupe** (**1× / 0,75× / 0,5× / 0,25×**) und **Wiederholung in Zeitlupe** der letzten 3 Sekunden (**keine / 1× / 2×** mit Einblendung *WIEDERHOLUNG*). Optional kannst du Anfang/Ende um ±1 s kürzen oder verlängern.
+5. Klicke auf **Diese Effekte für alle Szenen übernehmen**, um alles in 1 Klick auf alle anderen Szenen zu übertragen (Spotlight & Text bleiben je Szene erhalten).
+
+> 💡 Die Bauchbinde unten blendet automatisch Gegner · Datum · Aktion ein – oder deinen eigenen Text.
+
+### UC-SC4: Eigenes Design gestalten (Vereinsfarben, Logo, Rahmen & Hintergrundbild)
+
+1. Starte in Schritt **3. Design** mit einer der 6 Vorlagen und passe sie bei Bedarf frei an.
+2. **Farben:** Ändere Hintergrund, Verlauf, Akzent, Spotlight und Schrift – oder klicke **🎨 Vereinsfarben übernehmen**.
+3. **Rahmen & Hintergrund:** Wähle den **Rahmen** (Ohne, Dünn, Kräftig, Abgerundet, Ecken, Polaroid) sowie den **Hintergrund** (Einfarbig, Verlauf, Eigenes Bild, Unscharfes Video).
+4. **Vereinslogo & Stil:** Lade dein Logo als PNG/JPG (max. 15 MB) hoch, wähle Position, Bauchbinden-Stil (Balken, Pille, Minimal, Keine), Schriftart (Modern, Sport, Klassisch), Übergang und 9:16-Ausschnitt (**Ganzes Spielfeld** oder **Näher am Spieler**).
+5. Prüfe das Ergebnis sofort rechts in der **Live-Vorschau** (umschaltbar zwischen **16:9** und **9:16**).
+
+> 💡 Die Vorlage **Scout Weiß** wirkt hell und seriös – ideal für Bewerbungsmails an Trainer und Vereine.
+
+### UC-SC5: Vorspann, Nachspann, QR-Code & Datenschutz-Exporte (16:9 vs. 9:16)
+
+1. Wähle in Schritt **4. Vorspann & Nachspann** für den Vorspann (Steckbrief) Aufbau (**Foto + Text / Zentriert / Magazin**) und Dauer (**3–6 s**).
+2. Stelle für den Nachspann Dauer (**4–8 s**) und die anzuzeigenden **echten DAVID-Zahlen** ein (Spiele, Tore, Wurfquote, Assists, 7m rausgeholt, Ballgewinne, Paraden, Fangquote). Nicht erfasste Werte bleiben automatisch deaktiviert.
+3. Aktiviere bei Bedarf **Kontaktdaten zeigen** und **QR-Code zeigen** (verlinkt auf deine URL oder `mailto:`-E-Mail).
+4. Wähle in Schritt **5. Video erstellen** eines oder beide Profile: **16:9 Trainer, Vereine & Manager** (mit Kontakt & QR-Code) und **9:16 Instagram, TikTok & Status** (private Telefonnummer & E-Mail standardmäßig **ausgeblendet**).
+5. Wähle Qualität (**720p empfohlen** oder **1080p**) sowie Ton (**Hallen-Originalton** oder **Ohne Ton**) und klicke **🎬 Video jetzt erstellen**.
+
+> 💡 **Datenschutz für Jugendspieler:** Im 9:16-Reel für Social Media bleiben Telefon & E-Mail standardmäßig verborgen. Schalte diese Option nur bewusst ein, wenn du ein öffentliches Teilen ausdrücklich wünschst.
+
+---
+
 ## Kapitel 6: Statistik-Funktionen & Schritt-für-Schritt Use Cases (UC-S1 bis UC-S5)
 
 Bauchgefühl ist im Handball wichtig – aber echte Zahlen nach dem Spiel oder über eine ganze Hinrunde sind Gold wert. Oft täuscht die Erinnerung: Zwei Fehlwürfe in den letzten Minuten bleiben hängen, während die starke Wurfquote über 55 Minuten vergessen wird.
@@ -1056,6 +1120,10 @@ Du weißt ungefähr, was du suchst, bist dir aber nicht sicher, wo der Button ve
 | **WhatsApp-Feedback-Clip (`< 12 MB`)** | Exportiert ausgewählte Kabinen-Szenen mit automatischen 2-Sekunden-Coaching-Titelkarten, eingebrannten Zeichnungen & Zeitlupe als kompaktes MP4 unter 12 MB – sofort teilbar in WhatsApp/Signal. | **`📱 Kabine ▾`** → **`➕ Neue Kabinen-Session`** → **`📦 Offline-Export erstellen`** → **`⚙ Anpassen`** → **`💬 WhatsApp-Feedback-Clip`** |
 | **Wurfbild-Matrix (3×3 Tor)** | Interaktives 9-Felder-Handballtor (`OL`–`UR`) mit Wurfpositionen (`LA`–`7m`), Ergebnis (`Parade`/`Gegentor`/`Vorbei/Block`) und farbiger Fangquoten-Heatmap. | Im Torwart-Modus direkt im Tab **`⚡ Markieren`**; sonst über **`🔧 Ansicht ▾`** → **`Wurfbild (3×3 Tor)`** (oder Tab **`🎯 Taktik`**) |
 | **Zeitlupe & Einzelbild-Schritt** | Regelt das Tempo von **`0.25× Zeitlupe`** bis **`2.0× Schnell`** und springt bildgenau vor/zurück (`⏮` / `⏭` bzw. `←` / `→` oder `,` / `.`). | Steuerleiste unter dem Video (in der Kabinen-App: **`0.25×`**, **`0.5×`**, **`1.0×`** und **`◀1f`** / **`1f▶`**) |
+| **Spieler-Showcase (Scouting-Video)** | Eigenes, aufgeräumtes 5-Schritte-Studio für Bewerbungs- und Highlight-Videos eines Spielers aus mehreren Spielen. | Startbildschirm (🎬 Spieler-Showcase) oder 👥 Team ▾ → ⭐ Spieler-Showcase |
+| **Showcase: Spotlight & Effekte** | 1-Klick-Kreis mit Standbild, Rein-/Rauszoomen, Reindrehen/Zurückdrehen, Auffächern/Ausfächern, Zeitlupe & Wiederholung. | Spieler-Showcase → 2. Szenen → ✨ Effekte |
+| **Showcase: 6 Designvorlagen** | Broadcast Gold, Vereinsfarben, Scout Weiß, Arena Neon, Magazin-Cover & Minimal Pro mit Live-Vorschau (16:9 / 9:16). | Spieler-Showcase → 3. Design |
+| **Showcase: Vorspann, Nachspann & QR** | Steckbrief-Karte, echte DAVID-Saisonwerte, Kontaktdaten & QR-Code (16:9 Scout / 9:16 Social). | Spieler-Showcase → 4. Vorspann & Nachspann |
 
 ---
 
@@ -1278,6 +1346,40 @@ Hier sind die **18 häufigsten Alltags-Pannen** und wie du sie in Sekunden selbs
   2. **1-Klick-Anpfiff-Sync nutzen:** Öffne **`📱 Kabine → 📥 Live-Tags importieren (.davidtags)`**, wähle dein Protokoll und klicke bei **`Anpfiff 1. HZ im Video`** einfach auf **`⏱ Aktuelle Videozeit`**. DAVID trägt exakt `01:42` ein und verschiebt alle 1.-Halbzeit-Tags sekundengenau passend!
   3. **2. Halbzeit separat abgleichen (falls nötig):** Spule kurz zum Anpfiff der 2. Halbzeit im Video und klicke bei **`Anpfiff 2. HZ im Video (optional)`** ebenfalls auf **`⏱ Aktuelle Videozeit`** – so sitzen auch alle Szenen nach der Pause auf die Sekunde genau.
   4. **Vor-/Nachlauf anpassen:** Falls Aktionen etwas zu knapp beginnen, erhöhe **`Vorlauf (s)`** z. B. von `5` auf `7` Sekunden und klicke auf **`✅ Alle Szenen ins Video importieren`**.
+
+---
+
+### 19. Showcase: Szene wird beim Export übersprungen
+
+- **❓** Im Schritt **2. Szenen** oder beim Export erscheint ein Hinweis **🔌 Video offline – wird beim Export übersprungen**.
+- **🔎** Das zugehörige Spielvideo liegt auf einer nicht verbundenen externen Festplatte, in einer nicht verbundenen Cloud oder wurde verschoben.
+- **✅**
+  1. Verbinde die externe Festplatte / Google Drive wieder oder prüfe den Speicherort über **📦 Archiv**.
+  2. Alternativ entferne die betroffene Szene per **✕** aus dem Showcase-Projekt.
+  3. Starte den Export erneut – alle verfügbaren Szenen werden regulär gerendert.
+
+---
+
+### 20. Showcase: Zu wenige oder keine Szenen für meinen Spieler
+
+- **❓** Die Liste **Alle Szenen des Spielers** ist leer oder enthält nur wenige Clips.
+- **🔎** Diesem Spieler wurden bisher noch keine oder nur wenige Clips zugeordnet.
+- **✅**
+  1. Wähle in Schritt **2. Szenen** unten unter **Mehr Szenen sammeln** ein Spielvideo (oder **📂 Neues Video vom PC**).
+  2. Nutze **⚡ Schnell selbst markieren** (Tasten **T/A/1/B/P/S**) für sofortige Treffer – oder gib die Trikotnummer ein und klicke **🔍 Suche starten**.
+  3. Prüfe danach die Liste rechts: neue Szenen erscheinen automatisch.
+
+---
+
+### 21. Showcase: Spotlight-Kreis sitzt auf dem falschen Spieler
+
+- **❓** Der rote/goldene Kreis markiert am Szenen-Anfang eine andere Person.
+- **🔎** Die automatische Spielererkennung (falls vorhanden) hat kurz einen verdeckten oder benachbarten Spieler gewählt.
+- **✅**
+  1. Klicke bei der Szene in Schritt **2. Szenen** auf **✨ Effekte**.
+  2. Klicke im Vorschaubild einmal direkt auf den richtigen Spieler – der Kreis springt sofort exakt dorthin.
+  3. Zum Entfernen nutze **Spotlight entfernen**.
+
 
 ---
 
