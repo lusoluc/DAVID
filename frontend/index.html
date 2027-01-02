@@ -396,13 +396,18 @@
             <span id="tlAiToggleLabel">KI-Clips</span>
             <span>(<span id="tlAiCount">0</span>)</span>
           </button>
+          <button id="btnOpenAutoEvents" type="button" class="sm" style="margin-left:6px;white-space:nowrap" data-i18n="auto_events.toolbar_btn" title="Tore per Spielstand, 7-Meter, Gegenstöße, 7-gegen-6 &amp; ähnliche Spielzüge automatisch finden">⚽ Auto-Tore &amp; Taktik</button>
           <div class="spacer"></div>
           <div class="timeline-legend">
             <span><i class="legend-dot" style="background:#f59e0b"></i>Pfiff</span>
             <span><i class="legend-dot" style="background:#22c55e"></i>Jubel</span>
             <span><i class="legend-dot" style="background:#64748b"></i>Pause</span>
-            <span><i class="legend-dot" style="background:#06b6d4"></i>Links</span>
-            <span><i class="legend-dot" style="background:#a855f7"></i>Rechts</span>
+            <span><i class="legend-dot" style="background:#10b981"></i>Tor</span>
+            <span><i class="legend-dot" style="background:#ef4444"></i>Gegentor</span>
+            <span><i class="legend-dot" style="background:#f97316"></i>7m</span>
+            <span><i class="legend-dot" style="background:#38bdf8"></i>Gegenstoß</span>
+            <span><i class="legend-dot" style="background:#ec4899"></i>7v6</span>
+            <span><i class="legend-dot" style="background:#d4a359"></i>Spielzug</span>
           </div>
         </div>
 
@@ -678,6 +683,7 @@
               <button id="btnDetectPlaySetup" type="button" class="sm" style="flex:1" title="Analysiert den Umbau/Start vor der Ausführung – funktioniert auch direkt am Abspielpunkt ohne Clip">🔍 Vorbereitung erkennen</button>
               <button id="btnDetectPlayFull" type="button" class="sm" style="flex:1" title="Analysiert den gesamten Clip inkl. Bewegung, Umbau, Abwehr &amp; Seitenwechsel">🎯 Spielzug erkennen</button>
             </div>
+            <button id="btnScanSimilarPlay" type="button" class="sm" style="width:100%;margin-top:4px" data-i18n="auto_events.scan_similar_btn">🔎 Ähnliche im ganzen Video suchen</button>
             <div class="row play-scope-toggle" style="gap:4px;margin-top:4px;align-items:center">
               <span class="small muted" style="font-size:10.5px">Suche in:</span>
               <button type="button" class="sm play-scope-pill active" data-play-scope="auto">Auto</button>
@@ -2441,13 +2447,25 @@
       <div class="kit-scene-bar">
         <div id="kitSceneButtons" class="row" style="gap:5px;flex-wrap:wrap"></div>
         <button id="btnKitNextScene" type="button" class="sm" data-i18n="kit_picker.next_scene">🔄 Andere Szene</button>
+        <button id="btnKitPipetteToggle" type="button" class="sm kit-pipette-btn" data-i18n="kit_picker.pipette_btn" title="Spieler ohne Box direkt am Trikot antippen">💧 Ohne Box antippen</button>
         <div class="spacer"></div>
         <span id="kitSpectatorChip" class="pillar-status-pill is-gold hidden"></span>
+        <button id="btnKitRestoreDeleted" type="button" class="pillar-status-pill is-red hidden" title="Gelöschte Zuschauer-Boxen wiederherstellen"></button>
         <label class="row small muted" style="gap:6px;white-space:nowrap" title="Optional: Blendet sitzende Zuschauer direkt am unteren Bildrand aus">
           <span data-i18n="kit_picker.bottom_cut">✂ Unterer Rand:</span>
           <input id="kitBottomCutSlider" type="range" min="55" max="100" step="1" value="100" style="width:110px">
           <span id="kitBottomCutVal" class="mono">Aus</span>
         </label>
+      </div>
+
+      <!-- Guided Pipette Mode Banner -->
+      <div id="kitPipetteBanner" class="kit-pipette-banner hidden" role="status" aria-live="polite">
+        <div class="kit-pipette-banner-main">
+          <div id="kitPipetteBannerTitle" class="kit-pipette-banner-title"></div>
+          <div id="kitPipetteBannerHint" class="small"></div>
+          <div id="kitPipetteRolePills" class="kit-pipette-role-pills"></div>
+        </div>
+        <button id="btnKitPipetteCancel" type="button" class="ghost sm" data-i18n="kit_picker.pipette_cancel">✕ Pipette beenden</button>
       </div>
 
       <!-- Large Interactive Hall Image + Live Recolored Boxes -->
@@ -2457,6 +2475,7 @@
           <span data-i18n="kit_picker.cut_mask_label">✂ Zuschauer-Bereich (wird ignoriert)</span>
         </div>
         <div id="kitOverlayLayer" class="kit-overlay-layer"></div>
+        <div id="kitBoxPopover" class="kit-box-popover hidden"></div>
         <div id="kitStageLoading" class="kit-stage-loading hidden">⏳ Suche bestes Spielbild &amp; filtere sitzende Zuschauer…</div>
       </div>
 
@@ -2494,6 +2513,78 @@
     </div>
   </div>
 
+  <div id="autoEventsModal" class="overlay-backdrop hidden" style="z-index:9350">
+    <div class="modal-card ae-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="auto_events.title">⚽ Auto-Tore, Taktik &amp; Spielzüge</h3>
+          <div class="small muted" data-i18n="auto_events.subtitle">100 % lokal auf CPU: Spielstand-OCR, 7-Meter/Gegenstoß/7v6 aus Tracks &amp; Laufweg-Ähnlichkeitssuche.</div>
+        </div>
+        <button data-close="autoEventsModal" type="button" class="ghost sm">✕</button>
+      </div>
+
+      <div class="ae-tabs">
+        <button type="button" class="sm active" data-ae-tab="goals" data-i18n="auto_events.tab_goals">⚽ Tore (Spielstand)</button>
+        <button type="button" class="sm" data-ae-tab="tactics" data-i18n="auto_events.tab_tactics">🎯 Taktik (7m · 7v6 · Tempo)</button>
+        <button type="button" class="sm" data-ae-tab="plays" data-i18n="auto_events.tab_plays">🧠 Ähnliche Spielzüge</button>
+      </div>
+
+      <!-- Tab 1: Scoreboard Goals -->
+      <div class="ae-pane" data-ae-pane="goals">
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <button id="btnAeAutoDetectScoreboard" type="button" class="sm" data-i18n="auto_events.detect_scoreboard_btn">✨ Spielstand automatisch suchen</button>
+          <div class="prep-mode-pills">
+            <button id="btnAeSideOwnLeft" type="button" class="sm active" data-i18n="auto_events.side_own_left">🏠 Mein Team links</button>
+            <button id="btnAeSideOppLeft" type="button" class="sm" data-i18n="auto_events.side_opp_left">🎯 Gegner links</button>
+          </div>
+          <span id="aeOcrSampleBadge" class="pillar-status-pill is-gold hidden"></span>
+        </div>
+        <div id="aeScorePreviewWrap" class="ae-preview-wrap hidden">
+          <img id="aeScorePreviewImg" src="" alt="Spielstand-Vorschau">
+          <div id="aeRoiBox" class="ae-roi-box" title="Ziehen zum Verschieben · Ecke ziehen für Größe">
+            <span class="ae-roi-tag">Spielstand</span>
+            <span class="ae-roi-resize"></span>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <button id="btnAeScanGoals" type="button" class="primary sm" data-i18n="auto_events.scan_goals_btn">⚽ Alle Tore erkennen</button>
+          <button id="btnAeCreateGoalClips" type="button" class="sm hidden" data-i18n="auto_events.create_goal_clips_btn">🎞 Alle Tore als Clips anlegen</button>
+        </div>
+        <div id="aeGoalsProgress" class="col hidden" style="gap:4px">
+          <div id="aeGoalsMsg" class="small muted"></div>
+          <div class="progress-bar" style="height:6px"><div id="aeGoalsFill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div id="aeGoalsResults" class="ae-results-list"></div>
+      </div>
+
+      <!-- Tab 2: Tactics (7m, Fast Break, 7v6) -->
+      <div class="ae-pane hidden" data-ae-pane="tactics">
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <button id="btnAeScanTactics" type="button" class="primary sm" data-i18n="auto_events.scan_tactics_btn">🎯 Taktik-Ereignisse erkennen</button>
+          <span class="small muted" data-i18n="auto_events.tactics_subhint">Instant (~0,3 s) aus deinen Spieler-Tracks &amp; Pfiffen.</span>
+        </div>
+        <div id="aeTacticsResults" class="ae-results-list"></div>
+      </div>
+
+      <!-- Tab 3: Similar Plays -->
+      <div class="ae-pane hidden" data-ae-pane="plays">
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <span id="aeCalibStatusBadge" class="pillar-status-pill is-gold"></span>
+          <button id="btnAeGoCalibrate" type="button" class="ghost sm" data-i18n="auto_events.go_calibrate_btn">📐 Feld kalibrieren</button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="aePlaySourceSelect" style="flex:1;min-width:220px"></select>
+          <button id="btnAeScanPlays" type="button" class="primary sm" data-i18n="auto_events.scan_plays_btn">🔎 Ähnliche Spielzüge suchen</button>
+        </div>
+        <div id="aePlaysProgress" class="col hidden" style="gap:4px">
+          <div id="aePlaysMsg" class="small muted"></div>
+          <div class="progress-bar" style="height:6px"><div id="aePlaysFill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div id="aePlaysResults" class="ae-results-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer"></div>
 
   <script src="/static/js/i18n.js"></script>
@@ -2519,6 +2610,7 @@
   <script src="/static/js/settings.js"></script>
   <script src="/static/js/bug-report.js"></script>
   <script src="/static/js/showcase.js"></script>
+  <script src="/static/js/auto-events.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

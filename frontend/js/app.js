@@ -1998,6 +1998,12 @@
     // Zero-AI Play & Setup Pattern Recognition
     document.getElementById("btnDetectPlaySetup")?.addEventListener("click", () => runPlaySuggestion("setup"));
     document.getElementById("btnDetectPlayFull")?.addEventListener("click", () => runPlaySuggestion("full"));
+    document.getElementById("btnScanSimilarPlay")?.addEventListener("click", () => {
+      window.DavidAutoEvents?.open?.("plays");
+    });
+    document.getElementById("btnOpenAutoEvents")?.addEventListener("click", () => {
+      window.DavidAutoEvents?.open?.("goals");
+    });
     document.querySelectorAll(".play-scope-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         state.playScopeMode = pill.dataset.playScope || "auto";
@@ -2353,6 +2359,7 @@
           "bugReportModal",
           "mobileUploadModal",
           "liveTagImportModal",
+          "autoEventsModal",
         ].forEach((id) => window.DavidModals.closeModal(id));
         stopMobileUploadPoll();
         if (window.DavidSettings?.close) window.DavidSettings.close();
@@ -3399,6 +3406,25 @@
           syncProjectFilterBar();
           renderClipsList();
         },
+      });
+    }
+    if (window.DavidAutoEvents && typeof window.DavidAutoEvents.init === "function") {
+      window.DavidAutoEvents.init({
+        getVideo: () => state.video,
+        getSelectedClip: () => getSelectedClip(),
+        getPlays: () => state.plays || [],
+        getCurrentTime: () => Number(window.DavidPlayer?.getCurrentTime?.() || 0),
+        onSeek: (t) => window.DavidPlayer?.seek?.(Number(t || 0)),
+        onMarkersUpdated: async () => {
+          await refreshVideoData();
+        },
+        onClipsUpdated: async () => {
+          await refreshVideoData();
+        },
+        onStartCalibration: () => {
+          document.getElementById("btnStartCalibration")?.click();
+        },
+        toast,
       });
     }
     if (window.DavidPrepWorkbench && typeof window.DavidPrepWorkbench.init === "function") {

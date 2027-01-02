@@ -639,6 +639,15 @@ class PrepQueueManager:
                         )
                         continue
 
+                    # Automatically derive Stufe 2 tactical markers (7m, fast break, 7v6) from saved tracks
+                    try:
+                        from .auto_events import detect_tactical_events
+
+                        tact_res = detect_tactical_events(vid_id)
+                        combined_summary["tactics_found"] = int(tact_res.get("total", 0))
+                    except Exception as _tact_exc:
+                        _LOGGER.debug("Auto tactics after Stage B skipped for video_id=%s: %s", vid_id, _tact_exc)
+
                     with get_db() as conn:
                         conn.execute(
                             """
@@ -812,7 +821,7 @@ def extract_clips_from_index(video_id: int, payload: dict[str, Any]) -> dict[str
             t_lbl = str(tr["team_label"] or "unknown").lower()
             if team_filter == "own" and t_lbl not in ("own_field", "own_gk"):
                 continue
-            if team_filter == "opponent" and t_lbl != "opponent":
+            if team_filter == "opponent" and t_lbl not in ("opponent", "opp_gk"):
                 continue
 
             matched = False

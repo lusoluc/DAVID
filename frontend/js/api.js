@@ -532,5 +532,19 @@ window.DavidAPI = (() => {
     },
     bulkResolveInboxUnknownPlayers: (data) =>
       request("/api/inbox/unknown-players/bulk-resolve", { method: "POST", body: JSON.stringify(data || {}) }),
+
+    // Auto-Events: Stufe 1 (Scoreboard Goals), Stufe 2 (Tactics), Stufe 3 (Similar Plays)
+    autoDetectScoreboard: (videoId) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/scoreboard/auto-detect`, { method: "POST", timeoutMs: 45000, allowRepeat: true }),
+    saveScoreboardRoi: (videoId, roi) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/scoreboard/roi`, { method: "PUT", body: JSON.stringify({ roi }), allowRepeat: true }),
+    startAutoGoalsScan: (videoId, data = {}) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/auto-events/goals`, { method: "POST", body: JSON.stringify(data || {}) }),
+    runAutoTactics: (videoId) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/auto-events/tactics`, { method: "POST", timeoutMs: 30000, allowRepeat: true }),
+    startSimilarPlaysScan: (videoId, data = {}) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/auto-events/similar-plays`, { method: "POST", body: JSON.stringify(data || {}) }),
+    createAutoEventClips: (videoId, events) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/auto-events/create-clips`, { method: "POST", body: JSON.stringify({ events }) }),
   };
 })();

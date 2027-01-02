@@ -27,6 +27,14 @@ from .analyzer import (
     start_stage_b_install_job,
 )
 from . import projects as _proj
+from .auto_events import (
+    auto_detect_scoreboard_roi,
+    create_clips_from_auto_events,
+    detect_tactical_events,
+    normalize_roi,
+    start_auto_goals_job,
+    start_similar_plays_job,
+)
 from .prep_queue import (
     extract_clips_from_index,
     prep_queue_manager,
@@ -233,6 +241,8 @@ def _hydrate_video(row: Any) -> dict[str, Any]:
     d["is_calibrated"] = bool(calib_obj)
     qual_raw = d.pop("quality_json", "")
     d["quality"] = safe_json_loads(qual_raw, None) if qual_raw else None
+    roi_raw = d.pop("scoreboard_roi_json", "")
+    d["scoreboard_roi"] = normalize_roi(roi_raw) if roi_raw else None
     storage_status = str(d.get("storage_status") or "local").strip().lower()
     if storage_status not in ("local", "archived", "stats_only"):
         storage_status = "local"
@@ -5748,3 +5758,91 @@ def api_inbox_bulk_resolve(payload: dict[str, Any] = Body(...)) -> dict[str, Any
         except HTTPException:
             continue
     return {"ok": True, "resolved_count": resolved_count}
+
+
+# ---------------------------------------------------------------------------
+# Auto-Events: Stufe 1 (Scoreboard Goals), Stufe 2 (Tactics), Stufe 3 (Similar Plays)
+# ---------------------------------------------------------------------------
+
+@router.post("/videos/{video_id}/scoreboard/auto-detect")
+def api_scoreboard_auto_detect(video_id: int) -> dict[str, Any]:
+    video = _get_video_or_404(video_id)
+    if not video.get("file_exists"):
+        raise HTTPException(status_code=400, detail="Videodatei ist lokal nicht verfügbar.")
+    res = auto_detect_scoreboard_roi(str(video["file_path"]), float(video.get("duration") or 0.0))
+    return res
+
+
+@router.put("/videos/{video_id}/scoreboard/roi")
+def api_save_scoreboard_roi(video_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    _get_video_or_404(video_id)
+    roi_raw = payload.get("roi")
+    if roi_raw in (None, {}, ""):
+        roi_json = ""
+    else:
+        norm = normalize_roi(roi_raw)
+        if not norm:
+            raise HTTPException(status_code=400, detail="Ungültiger Spielstand-Bereich (ROI).")
+        roi_json = safe_json_dumps(norm)
+    with get_db() as conn:
+        conn.execute("UPDATE videos SET scoreboard_roi_json = ? WHERE id = ?", (roi_json, video_id))
+    return _get_video_or_404(video_id)
+
+
+@router.post("/videos/{video_id}/auto-events/goals")
+def api_start_auto_goals(video_id: int, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    video = _get_video_or_404(video_id)
+    if not video.get("file_exists"):
+        raise HTTPException(status_code=400, detail="Videodatei ist lokal nicht verfügbar.")
+    roi = normalize_roi(payload.get("roi") or video.get("scoreboard_roi"))
+    if not roi:
+        raise HTTPException(status_code=400, detail="Bitte zuerst den Spielstand-Bereich auswählen oder automatisch suchen.")
+    team_a_is_own = payload.get("team_a_is_own")
+    if team_a_is_own is not None:
+        team_a_is_own = bool(team_a_is_own)
+    step_sec = _safe_float(payload.get("step_sec"), 2.5, "step_sec")
+    create_clips = bool(payload.get("create_clips", False))
+    job_id = start_auto_goals_job(
+        video,
+        roi,
+        team_a_is_own=team_a_is_own,
+        step_sec=step_sec,
+        create_clips=create_clips,
+    )
+    return {"ok": True, "job_id": job_id}
+
+
+@router.post("/videos/{video_id}/auto-events/tactics")
+def api_run_auto_tactics(video_id: int) -> dict[str, Any]:
+    _get_video_or_404(video_id)
+    return detect_tactical_events(video_id)
+
+
+@router.post("/videos/{video_id}/auto-events/similar-plays")
+def api_start_similar_plays(video_id: int, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    video = _get_video_or_404(video_id)
+    if not video.get("file_exists"):
+        raise HTTPException(status_code=400, detail="Videodatei ist lokal nicht verfügbar.")
+    start_t = _safe_float(payload.get("start_time"), 0.0, "start_time") if payload.get("start_time") not in (None, "") else None
+    end_t = _safe_float(payload.get("end_time"), 0.0, "end_time") if payload.get("end_time") not in (None, "") else None
+    play_id = _safe_int(payload.get("play_id"), None, "play_id")
+    min_sim = max(0.35, min(0.95, _safe_float(payload.get("min_similarity"), 0.62, "min_similarity")))
+    top_k = max(1, min(30, _safe_int(payload.get("top_k"), 12, "top_k") or 12))
+    job_id = start_similar_plays_job(
+        video,
+        start_time=start_t,
+        end_time=end_t,
+        play_id=play_id,
+        min_similarity=min_sim,
+        top_k=top_k,
+    )
+    return {"ok": True, "job_id": job_id}
+
+
+@router.post("/videos/{video_id}/auto-events/create-clips")
+def api_create_auto_event_clips(video_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    _get_video_or_404(video_id)
+    events = payload.get("events")
+    if not isinstance(events, list):
+        raise HTTPException(status_code=400, detail="Liste 'events' ist erforderlich.")
+    return create_clips_from_auto_events(video_id, events)

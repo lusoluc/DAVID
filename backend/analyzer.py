@@ -986,21 +986,27 @@ def _classify_kit_multi(
     opponent_hsv: Optional[tuple[float, float, float]] = None,
     referee_hsv: Optional[tuple[float, float, float]] = None,
 ) -> str:
-    """Nearest-prototype CIELAB kit classifier (jersey + shorts). Evaluates GK BEFORE referee!"""
+    """Nearest-prototype CIELAB kit classifier (jersey + shorts). Evaluates GKs BEFORE referee & field!"""
     d_own = _min_role_dist(sample, kit_profiles.get("own"))
     d_opp = _min_role_dist(sample, kit_profiles.get("opponent"))
     d_gk = _min_role_dist(sample, kit_profiles.get("gk"))
+    d_opp_gk = _min_role_dist(sample, kit_profiles.get("opp_gk"))
     d_ref = _min_role_dist(sample, kit_profiles.get("referee"))
+    d_np = _min_role_dist(sample, kit_profiles.get("non_player"))
 
-    has_any = min(d_own, d_opp, d_gk, d_ref) < 900.0
+    has_any = min(d_own, d_opp, d_gk, d_opp_gk, d_ref, d_np) < 900.0
     if not has_any:
         return _classify_team(hsv_mean, primary_hsv, gk_hsv, learned_field, learned_gk, opponent_hsv, referee_hsv)
 
-    # Handball rule protection: check own goalkeeper BEFORE referee so yellow/green GKs aren't hidden!
-    if d_gk < 26.0 and d_gk <= d_own + 2.0 and d_gk <= d_opp + 2.0 and d_gk <= d_ref + 2.0:
+    # Handball rule protection: check own GK and opponent GK BEFORE referee so bright GKs aren't hidden!
+    if d_gk < 26.0 and d_gk <= min(d_own, d_opp, d_opp_gk, d_ref) + 2.0:
         return "own_gk"
-    if d_ref < 24.0 and d_ref < d_own and d_ref < d_opp and d_ref < d_gk:
+    if d_opp_gk < 26.0 and d_opp_gk <= min(d_own, d_opp, d_gk, d_ref) + 2.0:
+        return "opp_gk"
+    if d_ref < 24.0 and d_ref < min(d_own, d_opp, d_gk, d_opp_gk):
         return "referee"
+    if d_np < 20.0 and (d_np + 6.0) < min(d_own, d_opp, d_gk, d_opp_gk, d_ref):
+        return "non_player"
     if d_own < 900.0 or d_opp < 900.0:
         if d_own <= d_opp and d_own < 36.0:
             return "own_field"
@@ -2029,6 +2035,22 @@ def run_stage_b_yolo_ocr(
                             if 0.45 <= b_cut < 0.99 and foot_cy > b_cut:
                                 excluded_non_players += 1
                                 continue
+                            ignored_zones = kit_profiles.get("ignored_zones") or []
+                            if ignored_zones and (foot_cy > 0.70 or foot_cy < 0.28 or foot_cx < 0.14 or foot_cx > 0.86):
+                                hit_ignored = False
+                                for iz in ignored_zones:
+                                    if not isinstance(iz, dict):
+                                        continue
+                                    zx1 = int(float(iz.get("x", 0.0)) * fw)
+                                    zy1 = int(float(iz.get("y", 0.0)) * fh)
+                                    zx2 = int((float(iz.get("x", 0.0)) + float(iz.get("w", 0.0))) * fw)
+                                    zy2 = int((float(iz.get("y", 0.0)) + float(iz.get("h", 0.0))) * fh)
+                                    if _box_iou((x1, y1, x2, y2), (zx1, zy1, zx2, zy2)) >= 0.50:
+                                        hit_ignored = True
+                                        break
+                                if hit_ignored:
+                                    excluded_non_players += 1
+                                    continue
 
                     track_points[tid].append(
                         {
@@ -2086,6 +2108,9 @@ def run_stage_b_yolo_ocr(
 
                     if t_label == "referee":
                         excluded_referees += 1
+                        continue
+                    if t_label == "non_player":
+                        excluded_non_players += 1
                         continue
 
                     # Collect Top-K Gold-Frames per track (OCR runs once after tracking, skipping non-players & refs!)
@@ -2219,7 +2244,7 @@ def run_stage_b_yolo_ocr(
             continue
         team_label = track_team_votes[tid].most_common(1)[0][0] if track_team_votes[tid] else "unknown"
         if exclude_non_players:
-            if team_label == "referee":
+            if team_label in ("referee", "non_player"):
                 static_excluded_tids.add(int(tid))
                 continue
             cxs = [float(p["x"]) + float(p["w"]) * 0.5 for p in pts]
@@ -2633,7 +2658,10 @@ def run_stage_b_yolo_ocr(
                             best_tid,
                             jersey_hex,
                             team_dist,
-                            "opponent" if (opponent_hsv is not None and bool(track_team_votes.get(entry.get("best_track_id"))) and track_team_votes[entry.get("best_track_id")].most_common(1)[0][0] == "opponent") else "",
+                            "opponent" if (
+                                bool(track_team_votes.get(entry.get("best_track_id")))
+                                and track_team_votes[entry.get("best_track_id")].most_common(1)[0][0] in ("opponent", "opp_gk")
+                            ) else "",
                             opp_club,
                             opp_level,
                             now,

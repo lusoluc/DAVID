@@ -21,14 +21,21 @@ window.DavidPrepWorkbench = (() => {
 
   // Active Kit-Picker Studio state
   let kpDraftIdx = -1;
-  let kpActiveRole = "own"; // "own" | "opponent" | "gk" | "referee"
-  let kpPendingMisclick = null; // { player, role }
+  let kpActiveRole = "own"; // "own" | "gk" | "opponent" | "opp_gk" | "referee"
+  let kpPendingMisclick = null; // { player, role, sceneIdx, sampleKey?, source? }
   let kpLoading = false;
+  let kpPopoverPlayerId = null;
+  let kpPipetteMode = false;
+  let kpPipetteCanvas = null;
+  let kpPipetteCanvasUrl = "";
 
+  const PIPETTE_PRIORITY = ["own", "opponent", "gk", "opp_gk", "referee"];
+  const ROLE_KEYS = ["own", "gk", "opponent", "opp_gk", "referee"];
   const ROLE_DEFS = [
     { key: "own", icon: "🏠", labelKey: "kit_picker.role_own", fallback: "Eigenes Team", required: true, color: "#22c55e" },
+    { key: "gk", icon: "🧤", labelKey: "kit_picker.role_gk_own", fallback: "TW (Mein Team)", required: false, color: "#3b82f6" },
     { key: "opponent", icon: "🎯", labelKey: "kit_picker.role_opp", fallback: "Gegner", required: true, color: "#ef4444" },
-    { key: "gk", icon: "🧤", labelKey: "kit_picker.role_gk", fallback: "Torwart", required: false, color: "#3b82f6" },
+    { key: "opp_gk", icon: "🧤", labelKey: "kit_picker.role_gk_opp", fallback: "TW (Gegner)", required: false, color: "#a855f7" },
     { key: "referee", icon: "🦓", labelKey: "kit_picker.role_ref", fallback: "Schiedsrichter", required: false, color: "#eab308" },
   ];
 
@@ -56,18 +63,248 @@ window.DavidPrepWorkbench = (() => {
   }
 
   function emptyKitProfiles() {
-    return { own: [], opponent: [], gk: [], referee: [], bottom_cut_y: 1.0 };
+    return {
+      own: [],
+      gk: [],
+      opponent: [],
+      opp_gk: [],
+      referee: [],
+      non_player: [],
+      ignored_zones: [],
+      excluded_keys: [],
+      bottom_cut_y: 1.0,
+    };
   }
 
   function ensureKitProfiles(d) {
     if (!d.kitProfiles || typeof d.kitProfiles !== "object") {
       d.kitProfiles = emptyKitProfiles();
     }
-    ["own", "opponent", "gk", "referee"].forEach((k) => {
+    [...ROLE_KEYS, "non_player", "ignored_zones", "excluded_keys"].forEach((k) => {
       if (!Array.isArray(d.kitProfiles[k])) d.kitProfiles[k] = [];
     });
     if (typeof d.kitProfiles.bottom_cut_y !== "number") d.kitProfiles.bottom_cut_y = 1.0;
     return d.kitProfiles;
+  }
+
+  function makeSampleKey(sceneIdx, playerId) {
+    return `${Number(sceneIdx || 0)}:${Number(playerId || 0)}`;
+  }
+
+  function findSampleRoleByKey(kp, sampleKey) {
+    if (!kp || !sampleKey) return "";
+    for (const r of ROLE_KEYS) {
+      if ((kp[r] || []).some((s) => s && s.sample_key === sampleKey)) return r;
+    }
+    return "";
+  }
+
+  function closeBoxPopover() {
+    kpPopoverPlayerId = null;
+    document.getElementById("kitBoxPopover")?.classList.add("hidden");
+    document.querySelectorAll(".kit-player-box.is-popover-open").forEach((el) => el.classList.remove("is-popover-open"));
+  }
+
+  function rgbToHex(r, g, b) {
+    const clamp = (v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)));
+    return (
+      "#" +
+      [clamp(r), clamp(g), clamp(b)]
+        .map((c) => c.toString(16).padStart(2, "0"))
+        .join("")
+    );
+  }
+
+  // Standard D65 sRGB -> XYZ -> CIE L*a*b* matching backend/analyzer.py _bgr_to_lab_vec (L*:0..100, a*/b*:-128..127)
+  function rgbToLab(r, g, b) {
+    const toLin = (c) => {
+      const s = Math.max(0, Math.min(255, Number(c) || 0)) / 255.0;
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const rl = toLin(r);
+    const gl = toLin(g);
+    const bl = toLin(b);
+    const x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
+    const y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750) / 1.0;
+    const z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16.0 / 116.0);
+    const fx = f(x);
+    const fy = f(y);
+    const fz = f(z);
+    return [
+      Math.round((116.0 * fy - 16.0) * 100) / 100,
+      Math.round((500.0 * (fx - fy)) * 100) / 100,
+      Math.round((200.0 * (fy - fz)) * 100) / 100,
+    ];
+  }
+
+  function getMissingRoles(kp) {
+    return PIPETTE_PRIORITY.filter((r) => !(kp?.[r]?.length > 0));
+  }
+
+  function areAllRolesFilled(kp) {
+    return getMissingRoles(kp).length === 0;
+  }
+
+  function setPipetteMode(enabled) {
+    const d = draftItems[kpDraftIdx];
+    if (enabled && d) {
+      const kp = ensureKitProfiles(d);
+      if (areAllRolesFilled(kp)) {
+        kpPipetteMode = false;
+        renderKitPicker();
+        return;
+      }
+      if ((kp[kpActiveRole] || []).length > 0) {
+        kpActiveRole = getMissingRoles(kp)[0];
+      }
+      closeBoxPopover();
+      kpPendingMisclick = null;
+      document.getElementById("kitMisclickBanner")?.classList.add("hidden");
+      kpPipetteMode = true;
+    } else {
+      kpPipetteMode = false;
+    }
+    renderKitPicker();
+  }
+
+  function medianNum(arr) {
+    if (!arr.length) return 128;
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function spawnPipettePing(nx, ny, roleColor) {
+    const stage = document.getElementById("kitStageWrap");
+    if (!stage) return;
+    const dot = document.createElement("div");
+    dot.className = "kit-pipette-ping";
+    dot.style.left = `${(nx * 100).toFixed(2)}%`;
+    dot.style.top = `${(ny * 100).toFixed(2)}%`;
+    if (roleColor) dot.style.setProperty("--role-col", roleColor);
+    stage.appendChild(dot);
+    setTimeout(() => dot.remove(), 900);
+  }
+
+  function samplePipetteAtEvent(ev) {
+    const d = draftItems[kpDraftIdx];
+    const imgEl = document.getElementById("kitStageImg");
+    if (!d || !imgEl || !kpPipetteMode) return;
+    if (!imgEl.complete || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+
+    const kp = ensureKitProfiles(d);
+    const rect = imgEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const nx = (ev.clientX - rect.left) / rect.width;
+    const ny = (ev.clientY - rect.top) / rect.height;
+    const cutY = Number(kp.bottom_cut_y ?? 1.0);
+
+    // Guardrail: reject ceiling lights, extreme edges, or spectator cut zone
+    if (ny < 0.08 || ny > cutY || nx < 0.01 || nx > 0.99) {
+      toast(
+        _t(
+          "kit_picker.pipette_edge_warn",
+          "⚠ Zu nah am Bildrand oder Zuschauerbereich – bitte direkt auf die Trikot-Mitte eines Spielers auf dem Feld tippen."
+        ),
+        "error"
+      );
+      return;
+    }
+
+    const srcUrl = imgEl.currentSrc || imgEl.src || "";
+    if (!kpPipetteCanvas || kpPipetteCanvasUrl !== srcUrl || kpPipetteCanvas.width !== imgEl.naturalWidth || kpPipetteCanvas.height !== imgEl.naturalHeight) {
+      kpPipetteCanvas = document.createElement("canvas");
+      kpPipetteCanvas.width = imgEl.naturalWidth;
+      kpPipetteCanvas.height = imgEl.naturalHeight;
+      const ctx = kpPipetteCanvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(imgEl, 0, 0);
+      kpPipetteCanvasUrl = srcUrl;
+    }
+
+    const ctx = kpPipetteCanvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    const px = Math.max(0, Math.min(imgEl.naturalWidth - 1, Math.round(nx * imgEl.naturalWidth)));
+    const py = Math.max(0, Math.min(imgEl.naturalHeight - 1, Math.round(ny * imgEl.naturalHeight)));
+    const radius = 5;
+    const sx = Math.max(0, px - radius);
+    const sy = Math.max(0, py - radius);
+    const sw = Math.min(imgEl.naturalWidth - sx, radius * 2 + 1);
+    const sh = Math.min(imgEl.naturalHeight - sy, radius * 2 + 1);
+
+    let data;
+    try {
+      data = ctx.getImageData(sx, sy, sw, sh).data;
+    } catch (_err) {
+      toast(_t("kit_picker.pipette_edge_warn", "⚠ Pixel konnten nicht gelesen werden – bitte ein anderes Bild wählen."), "error");
+      return;
+    }
+
+    const rs = [];
+    const gs = [];
+    const bs = [];
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      rs.push(data[i]);
+      gs.push(data[i + 1]);
+      bs.push(data[i + 2]);
+    }
+    const mr = Math.round(medianNum(rs));
+    const mg = Math.round(medianNum(gs));
+    const mb = Math.round(medianNum(bs));
+    const jHex = rgbToHex(mr, mg, mb);
+    const jLab = rgbToLab(mr, mg, mb);
+
+    // Build 72x72 zoomed jersey patch thumbnail with subtle crosshair ring
+    let cropB64 = "";
+    try {
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = 72;
+      cropCanvas.height = 72;
+      const cctx = cropCanvas.getContext("2d");
+      if (cctx) {
+        const halfCrop = 26;
+        const cx = Math.max(0, Math.min(imgEl.naturalWidth - halfCrop * 2, px - halfCrop));
+        const cy = Math.max(0, Math.min(imgEl.naturalHeight - halfCrop * 2, py - halfCrop));
+        const cw = Math.min(halfCrop * 2, imgEl.naturalWidth);
+        const ch = Math.min(halfCrop * 2, imgEl.naturalHeight);
+        cctx.drawImage(kpPipetteCanvas, cx, cy, cw, ch, 0, 0, 72, 72);
+        cctx.strokeStyle = "rgba(0,0,0,0.7)";
+        cctx.lineWidth = 3;
+        cctx.beginPath();
+        cctx.arc(36, 36, 9, 0, Math.PI * 2);
+        cctx.stroke();
+        cctx.strokeStyle = "#ffffff";
+        cctx.lineWidth = 1.5;
+        cctx.beginPath();
+        cctx.arc(36, 36, 9, 0, Math.PI * 2);
+        cctx.stroke();
+        cropB64 = cropCanvas.toDataURL("image/jpeg", 0.85);
+      }
+    } catch (_e) {}
+
+    const activeDef = ROLE_DEFS.find((r) => r.key === kpActiveRole);
+    spawnPipettePing(nx, ny, activeDef?.color || "#38bdf8");
+
+    const curScene = Number(d.preview?.scene_index ?? 0);
+    const sampleKey = `pipette:${curScene}:${Math.round(nx * 100)}:${Math.round(ny * 100)}`;
+    const synthPlayer = {
+      id: -1,
+      jersey_hex: jHex,
+      shorts_hex: jHex,
+      jersey_lab: jLab,
+      shorts_lab: jLab,
+      shorts_valid: false,
+      crop_b64: cropB64,
+    };
+    addSampleToRole(synthPlayer, kpActiveRole, {
+      sceneIdx: curScene,
+      sampleKey,
+      source: "pipette",
+    });
   }
 
   // Exact same perceptual CIELAB delta-E formula as backend/analyzer.py for live preview!
@@ -92,20 +329,33 @@ window.DavidPrepWorkbench = (() => {
     return Math.min(...list.map((p) => kitDist(sample, p)));
   }
 
-  function classifyLivePlayer(player, kp) {
-    if (!kp) return "";
+  function classifyLivePlayer(player, kp, sceneIdx = 0) {
+    if (!kp || !player) return "";
+    const sk = player.id !== undefined ? makeSampleKey(sceneIdx, player.id) : "";
+    if (sk && Array.isArray(kp.excluded_keys) && kp.excluded_keys.includes(sk)) {
+      return "deleted";
+    }
     const cutY = Number(kp.bottom_cut_y ?? 1.0);
     if (cutY < 0.99 && (Number(player.y) + Number(player.h)) > cutY) {
       return "cut";
     }
+    // Exact manual pin always wins for this player box!
+    if (sk) {
+      const pinned = findSampleRoleByKey(kp, sk);
+      if (pinned) return pinned;
+    }
     const dOwn = minRoleDist(player, kp.own);
     const dOpp = minRoleDist(player, kp.opponent);
     const dGk = minRoleDist(player, kp.gk);
+    const dOppGk = minRoleDist(player, kp.opp_gk);
     const dRef = minRoleDist(player, kp.referee);
-    if (Math.min(dOwn, dOpp, dGk, dRef) >= 900) return "";
-    // Handball Goalkeeper Rule: check GK BEFORE referee!
-    if (dGk < 26 && dGk <= dOwn + 2 && dGk <= dOpp + 2 && dGk <= dRef + 2) return "gk";
-    if (dRef < 24 && dRef < dOwn && dRef < dOpp && dRef < dGk) return "referee";
+    const dNp = minRoleDist(player, kp.non_player);
+    if (Math.min(dOwn, dOpp, dGk, dOppGk, dRef, dNp) >= 900) return "";
+    // Handball Goalkeeper Rule: check own GK and opponent GK BEFORE referee!
+    if (dGk < 26 && dGk <= Math.min(dOwn, dOpp, dOppGk, dRef) + 2) return "gk";
+    if (dOppGk < 26 && dOppGk <= Math.min(dOwn, dOpp, dGk, dRef) + 2) return "opp_gk";
+    if (dRef < 24 && dRef < Math.min(dOwn, dOpp, dGk, dOppGk)) return "referee";
+    if (dNp < 20 && (dNp + 6) < Math.min(dOwn, dOpp, dGk, dOppGk, dRef)) return "non_player";
     if (dOwn < 900 || dOpp < 900) {
       if (dOwn <= dOpp && dOwn < 36) return "own";
       if (dOpp < dOwn && dOpp < 36) return "opponent";
@@ -117,6 +367,7 @@ window.DavidPrepWorkbench = (() => {
     const hasOwn = (kp?.own?.length || 0) > 0;
     const hasOpp = (kp?.opponent?.length || 0) > 0;
     const hasGk = (kp?.gk?.length || 0) > 0;
+    const hasOppGk = (kp?.opp_gk?.length || 0) > 0;
     const hasRef = (kp?.referee?.length || 0) > 0;
     if (!hasOwn && !hasOpp) {
       return {
@@ -142,22 +393,23 @@ window.DavidPrepWorkbench = (() => {
         text: _t("kit_picker.ready_50_own", "Gut! Jetzt noch 1 Spieler deines eigenen Teams antippen."),
       };
     }
-    if (hasOwn && hasOpp && (hasGk || hasRef)) {
-      const pct = hasGk && hasRef ? 100 : 92;
+    const optCount = (hasGk ? 1 : 0) + (hasOppGk ? 1 : 0) + (hasRef ? 1 : 0);
+    if (optCount >= 1) {
+      const pct = optCount >= 3 ? 100 : optCount === 2 ? 95 : 90;
       return {
         pct,
         cls: "is-green",
         shortLabel: `🟢 ${pct} % ${_t("kit_picker.badge_ready_opt", "Optimal")}`,
-        text: hasGk && hasRef
-          ? _t("kit_picker.ready_100", "Optimal vorbereitet – alle 4 Rollen sitzen!")
-          : _t("kit_picker.ready_92", "Fast perfekt – du kannst optional noch die letzte Rolle ergänzen oder übernehmen."),
+        text: optCount >= 3
+          ? _t("kit_picker.ready_100", "Optimal vorbereitet – alle Rollen sitzen!")
+          : _t("kit_picker.ready_92", "Fast perfekt – du kannst optional noch weitere Rollen ergänzen oder übernehmen."),
       };
     }
     return {
       pct: 85,
       cls: "is-green",
       shortLabel: `🟢 85 % ${_t("kit_picker.badge_ready", "Bereit")}`,
-      text: _t("kit_picker.ready_85", "Super vorbereitet – optional noch Torwart/Schiri antippen oder direkt übernehmen!"),
+      text: _t("kit_picker.ready_85", "Super vorbereitet – optional noch Torhüter/Schiri antippen oder direkt übernehmen!"),
     };
   }
 
@@ -783,6 +1035,7 @@ window.DavidPrepWorkbench = (() => {
     ensureKitProfiles(d);
     kpDraftIdx = draftIdx;
     kpPendingMisclick = null;
+    kpPipetteMode = false;
     // Focus first incomplete required role
     if (!d.kitProfiles.own.length) kpActiveRole = "own";
     else if (!d.kitProfiles.opponent.length) kpActiveRole = "opponent";
@@ -801,30 +1054,83 @@ window.DavidPrepWorkbench = (() => {
     renderKitPicker();
   }
 
-  function addSampleToRole(player, role, bypassGuard = false) {
+  function addSampleToRole(player, role, opts = {}) {
+    const bypassGuard = typeof opts === "boolean" ? opts : Boolean(opts?.bypassGuard);
     const d = draftItems[kpDraftIdx];
     if (!d || !player) return;
     const kp = ensureKitProfiles(d);
-    const list = kp[role] || [];
+    const sceneIdx = Number(opts?.sceneIdx ?? d.preview?.scene_index ?? 0);
+    const source = opts?.source === "pipette" ? "pipette" : "box";
+    const sampleKey = opts?.sampleKey || makeSampleKey(sceneIdx, player.id);
 
+    // 1. Strict duplicate prevention per player box / pipette spot!
+    if ((kp[role] || []).some((s) => s && s.sample_key === sampleKey)) {
+      closeBoxPopover();
+      toast(_t("kit_picker.already_in_role", "Dieser Spieler ist dieser Rolle bereits zugeordnet."));
+      return;
+    }
+
+    // 2. If moving from another role, remove from old role first
+    const oldRole = findSampleRoleByKey(kp, sampleKey);
+    if (oldRole && oldRole !== role) {
+      kp[oldRole] = kp[oldRole].filter((s) => s && s.sample_key !== sampleKey);
+    }
+
+    // 3. Remove from excluded/ignored if previously deleted
+    kp.excluded_keys = kp.excluded_keys.filter((k) => k !== sampleKey);
+    kp.ignored_zones = kp.ignored_zones.filter((z) => z && z.key !== sampleKey);
+    kp.non_player = kp.non_player.filter((z) => z && z.key !== sampleKey);
+
+    const labels = getDraftTeamLabels(d);
+    const roleDef = ROLE_DEFS.find((r) => r.key === role);
+    const activeIcon = role === "own" ? labels.ownIcon : (roleDef?.icon || "");
+    const activeLabel = roleDef ? getRoleDisplayLabel(roleDef, labels) : role;
+
+    // 4. Cross-role collision guard for pipette clicks (prevent accidentally tapping own team/floor for GK)
+    if (!bypassGuard && source === "pipette") {
+      for (const otherRole of ROLE_KEYS) {
+        if (otherRole === role) continue;
+        if (!(kp[otherRole] || []).length) continue;
+        if (minRoleDist(player, kp[otherRole]) < 15) {
+          const otherDef = ROLE_DEFS.find((r) => r.key === otherRole);
+          const otherIcon = otherRole === "own" ? labels.ownIcon : (otherDef?.icon || "");
+          const otherLabel = otherDef ? getRoleDisplayLabel(otherDef, labels) : otherRole;
+          kpPendingMisclick = { player, role, sceneIdx, sampleKey, source: "pipette" };
+          const txtEl = document.getElementById("kitMisclickText");
+          if (txtEl) {
+            txtEl.textContent = `⚠ ${_t("kit_picker.pipette_conflict_warn", "Diese Farbe ähnelt stark")} [${otherIcon} ${otherLabel}] – ${_t("kit_picker.pipette_conflict_ask", "trotzdem für")} [${activeIcon} ${activeLabel}] ${_t("kit_picker.misclick_ask", "übernehmen?")}`;
+          }
+          document.getElementById("kitMisclickBanner")?.classList.remove("hidden");
+          closeBoxPopover();
+          return;
+        }
+      }
+    }
+
+    const list = kp[role] || [];
     if (!bypassGuard && list.length >= 1) {
       const dist = kitDist(player, list[0]);
       if (dist > 36) {
-        kpPendingMisclick = { player, role };
-        const roleDef = ROLE_DEFS.find((r) => r.key === role);
+        kpPendingMisclick = { player, role, sceneIdx, sampleKey, source };
         const txtEl = document.getElementById("kitMisclickText");
         if (txtEl) {
-          txtEl.textContent = `⚠ ${_t("kit_picker.misclick_warn", "Dieses Trikot/Hose sieht ganz anders aus als Klick 1")} (${roleDef ? _t(roleDef.labelKey, roleDef.fallback) : role}) – ${_t("kit_picker.misclick_ask", "wirklich hinzufügen?")}`;
+          txtEl.textContent = `⚠ ${_t("kit_picker.misclick_warn", "Dieses Trikot/Hose sieht ganz anders aus als Klick 1")} (${activeLabel}) – ${_t("kit_picker.misclick_ask", "wirklich hinzufügen?")}`;
         }
         document.getElementById("kitMisclickBanner")?.classList.remove("hidden");
+        closeBoxPopover();
         return;
       }
     }
 
     kpPendingMisclick = null;
     document.getElementById("kitMisclickBanner")?.classList.add("hidden");
+    closeBoxPopover();
 
     const sample = {
+      sample_key: sampleKey,
+      player_id: Number(player.id),
+      scene_index: sceneIdx,
+      source,
       jersey_hex: player.jersey_hex,
       shorts_hex: player.shorts_hex,
       jersey_lab: player.jersey_lab,
@@ -836,15 +1142,145 @@ window.DavidPrepWorkbench = (() => {
     list.push(sample);
     kp[role] = list;
 
-    // Smart gentle step advance after 1st click of Own / Opponent
-    if (list.length === 1) {
-      if (role === "own" && !kp.opponent.length) kpActiveRole = "opponent";
-      else if (role === "opponent" && !kp.gk.length) kpActiveRole = "gk";
-      else if (role === "gk" && !kp.referee.length) kpActiveRole = "referee";
+    const wasPipette = kpPipetteMode || source === "pipette";
+    if (wasPipette) {
+      kpPipetteMode = false;
+      toast(`💧 ${activeIcon} ${activeLabel}: ${_t("kit_picker.pipette_saved_toast", "Trikotfarbe übernommen – Pipette automatisch beendet.")}`, "success");
+    }
+
+    // Smart gentle step advance ONLY after 1st click of Own -> Opponent
+    if (role === "own" && list.length === 1 && !kp.opponent.length) {
+      kpActiveRole = "opponent";
     }
 
     renderKitPicker();
     renderDraftList();
+  }
+
+  function excludePlayerBox(player, sceneIdx = 0) {
+    const d = draftItems[kpDraftIdx];
+    if (!d || !player) return;
+    const kp = ensureKitProfiles(d);
+    const sk = makeSampleKey(sceneIdx, player.id);
+
+    // Remove from all roles if assigned
+    ROLE_KEYS.forEach((r) => {
+      kp[r] = (kp[r] || []).filter((s) => s && s.sample_key !== sk);
+    });
+    if (!kp.excluded_keys.includes(sk)) kp.excluded_keys.push(sk);
+    if (!kp.ignored_zones.some((z) => z && z.key === sk)) {
+      kp.ignored_zones.push({
+        key: sk,
+        x: Number(player.x),
+        y: Number(player.y),
+        w: Number(player.w),
+        h: Number(player.h),
+      });
+    }
+    if (!kp.non_player.some((z) => z && z.key === sk)) {
+      kp.non_player.push({
+        key: sk,
+        jersey_hex: player.jersey_hex,
+        shorts_hex: player.shorts_hex,
+        jersey_lab: player.jersey_lab,
+        shorts_lab: player.shorts_lab,
+        shorts_valid: player.shorts_valid !== false,
+      });
+    }
+    closeBoxPopover();
+    renderKitPicker();
+    renderDraftList();
+    toast(_t("kit_picker.deleted_toast", "🚫 Box gelöscht (wird bei der Analyse ignoriert)."));
+  }
+
+  function unassignPlayerBox(player, sceneIdx = 0) {
+    const d = draftItems[kpDraftIdx];
+    if (!d || !player) return;
+    const kp = ensureKitProfiles(d);
+    const sk = makeSampleKey(sceneIdx, player.id);
+    ROLE_KEYS.forEach((r) => {
+      kp[r] = (kp[r] || []).filter((s) => s && s.sample_key !== sk);
+    });
+    closeBoxPopover();
+    renderKitPicker();
+    renderDraftList();
+  }
+
+  function getRoleDisplayLabel(rd, labels) {
+    if (rd.key === "own") return labels.ownName;
+    if (rd.key === "gk") return `TW ${labels.ownName}`;
+    if (rd.key === "opponent") return labels.oppName;
+    if (rd.key === "opp_gk") return `TW ${labels.oppName}`;
+    return _t(rd.labelKey, rd.fallback);
+  }
+
+  function openBoxPopover(player, sceneIdx) {
+    const d = draftItems[kpDraftIdx];
+    const pop = document.getElementById("kitBoxPopover");
+    const stage = document.getElementById("kitStageWrap");
+    if (!d || !pop || !stage || !player) return;
+    const kp = ensureKitProfiles(d);
+    const labels = getDraftTeamLabels(d);
+    const sk = makeSampleKey(sceneIdx, player.id);
+    const pinnedRole = findSampleRoleByKey(kp, sk);
+    const liveRole = classifyLivePlayer(player, kp, sceneIdx);
+    kpPopoverPlayerId = Number(player.id);
+
+    const roleBtns = ROLE_DEFS.map((rd) => {
+      const icon = rd.key === "own" ? labels.ownIcon : rd.icon;
+      const lbl = getRoleDisplayLabel(rd, labels);
+      const isCur = liveRole === rd.key;
+      return `<button type="button" class="sm ${isCur ? "is-current" : ""}" data-pop-role="${rd.key}" title="${esc(lbl)}">${icon} ${esc(lbl)}${isCur ? " ✓" : ""}</button>`;
+    }).join("");
+
+    pop.innerHTML = `
+      <div class="kit-popover-head">
+        <span>${esc(_t("kit_picker.popover_hint", "Box neu zuordnen"))}</span>
+        <button type="button" class="ghost sm" data-pop-close="1" style="padding:0 5px">✕</button>
+      </div>
+      <div class="kit-popover-grid">${roleBtns}</div>
+      <button type="button" class="danger sm kit-popover-delete" data-pop-delete="1">${esc(_t("kit_picker.delete_box", "🚫 Löschen (Zuschauer / ignorieren)"))}</button>
+      ${pinnedRole ? `<button type="button" class="ghost sm kit-popover-delete" data-pop-unassign="1">${esc(_t("kit_picker.unassign_btn", "↺ Zuordnung lösen"))}</button>` : ""}
+    `;
+
+    // Position clamped inside #kitStageWrap so popover never clips
+    const boxCenterX = (Number(player.x) + Number(player.w) * 0.5) * 100;
+    const boxTopY = Number(player.y) * 100;
+    const boxBotY = (Number(player.y) + Number(player.h)) * 100;
+    const leftPct = Math.max(2, Math.min(64, boxCenterX - 12));
+    const placeBelow = boxTopY < 38;
+    pop.style.left = `${leftPct.toFixed(1)}%`;
+    if (placeBelow) {
+      pop.style.top = `${Math.min(72, boxBotY + 1).toFixed(1)}%`;
+      pop.style.bottom = "auto";
+    } else {
+      pop.style.top = "auto";
+      pop.style.bottom = `${Math.max(2, 100 - boxTopY + 1).toFixed(1)}%`;
+    }
+    pop.classList.remove("hidden");
+
+    document.querySelectorAll(".kit-player-box").forEach((el) => {
+      el.classList.toggle("is-popover-open", Number(el.dataset.kpPlayer) === kpPopoverPlayerId);
+    });
+
+    pop.querySelector("[data-pop-close]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBoxPopover();
+    });
+    pop.querySelectorAll("[data-pop-role]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        addSampleToRole(player, btn.dataset.popRole, { bypassGuard: true, sceneIdx });
+      });
+    });
+    pop.querySelector("[data-pop-delete]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      excludePlayerBox(player, sceneIdx);
+    });
+    pop.querySelector("[data-pop-unassign]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unassignPlayerBox(player, sceneIdx);
+    });
   }
 
   function renderKitPicker() {
@@ -864,8 +1300,9 @@ window.DavidPrepWorkbench = (() => {
     if (txtEl) txtEl.textContent = ready.text;
     if (fillEl) fillEl.style.width = `${ready.pct}%`;
 
-    // 4 Role Cards (with real team names!)
+    // 5 Role Cards (with real team names & Own GK / Opponent GK!)
     const labels = getDraftTeamLabels(d);
+    const curScene = Number(prev?.scene_index || 0);
     const rolesEl = document.getElementById("kitRoleCards");
     if (rolesEl) {
       rolesEl.innerHTML = ROLE_DEFS.map((rd) => {
@@ -873,35 +1310,34 @@ window.DavidPrepWorkbench = (() => {
         const isActive = kpActiveRole === rd.key;
         const done = samples.length > 0;
         const displayIcon = rd.key === "own" ? labels.ownIcon : rd.icon;
-        const displayLabel =
-          rd.key === "own"
-            ? labels.ownName
-            : rd.key === "opponent"
-            ? labels.oppName
-            : _t(rd.labelKey, rd.fallback);
+        const displayLabel = getRoleDisplayLabel(rd, labels);
         const statusTxt = done
           ? `🟢 ${samples.length} gewählt ✓`
           : rd.required
           ? `🟡 ${_t("kit_picker.status_needed", "Noch antippen")}`
-          : `⚪ ${_t("kit_picker.status_optional", "Optional (fehlt noch)")}`;
+          : `⚪ ${_t("kit_picker.status_optional", "Optional")}`;
         const thumbs = samples
           .map(
-            (s, si) => `
-              <div class="kit-sample-chip">
-                ${s.crop_b64 ? `<img src="${s.crop_b64}" alt="">` : ""}
-                <span class="kit-mini-pair"><i style="background:${esc(s.jersey_hex)}"></i><i style="background:${esc(s.shorts_hex)}"></i></span>
-                <button type="button" class="kit-sample-rm" data-rm-role="${rd.key}" data-rm-idx="${si}" title="Entfernen">✕</button>
-              </div>
-            `
+            (s, si) => {
+              const colorHtml =
+                s.shorts_valid === false
+                  ? `<span class="kit-sample-pipette-dot" title="${esc(_t("kit_picker.pipette_chip_tip", "Per Pipette (nur Trikot)"))}"><i style="background:${esc(s.jersey_hex)}"></i>💧</span>`
+                  : `<span class="kit-mini-pair"><i style="background:${esc(s.jersey_hex)}"></i><i style="background:${esc(s.shorts_hex)}"></i></span>`;
+              return `
+                <div class="kit-sample-chip">
+                  ${s.crop_b64 ? `<img src="${s.crop_b64}" alt="">` : ""}
+                  ${colorHtml}
+                  <button type="button" class="kit-sample-rm" data-rm-role="${rd.key}" data-rm-idx="${si}" title="Entfernen">✕</button>
+                </div>
+              `;
+            }
           )
           .join("");
         return `
           <div class="kit-role-card ${isActive ? "is-active" : ""} ${done ? "is-done" : rd.required ? "is-missing" : "is-opt"}" data-sel-role="${rd.key}" style="--role-col:${rd.color}">
-            <div class="row" style="justify-content:space-between;gap:6px">
-              <strong title="${esc(displayLabel)}" style="overflow:hidden;text-overflow:ellipsis">${displayIcon} ${esc(displayLabel)}</strong>
-              <span class="small kit-role-status">${esc(statusTxt)}</span>
-            </div>
-            <div class="kit-samples-row">${thumbs || `<span class="small muted">${isActive ? _t("kit_picker.click_player_now", "Jetzt Spieler im Bild anklicken ↓") : _t("kit_picker.max_three", "1–3 Klicks möglich")}</span>`}</div>
+            <strong title="${esc(displayLabel)}">${displayIcon} ${esc(displayLabel)}</strong>
+            <span class="kit-role-status">${esc(statusTxt)}</span>
+            <div class="kit-samples-row">${thumbs || `<span class="small muted">${isActive ? _t("kit_picker.click_player_now", "Spieler anklicken ↓") : _t("kit_picker.max_three", "1–3 Klicks")}</span>`}</div>
           </div>
         `;
       }).join("");
@@ -926,10 +1362,73 @@ window.DavidPrepWorkbench = (() => {
       });
     }
 
+    // Smart Pipette Mode visibility, guided banner & crosshair stage
+    const missingRoles = getMissingRoles(kp);
+    const allRolesFilled = missingRoles.length === 0;
+    if (allRolesFilled && kpPipetteMode) {
+      kpPipetteMode = false;
+    }
+    const pipBtn = document.getElementById("btnKitPipetteToggle");
+    if (pipBtn) {
+      pipBtn.classList.toggle("hidden", allRolesFilled);
+      pipBtn.classList.toggle("is-active", kpPipetteMode && !allRolesFilled);
+      pipBtn.setAttribute("aria-pressed", kpPipetteMode && !allRolesFilled ? "true" : "false");
+    }
+    const pipBanner = document.getElementById("kitPipetteBanner");
+    const stageWrap = document.getElementById("kitStageWrap");
+    const activeRoleDef = ROLE_DEFS.find((r) => r.key === kpActiveRole) || ROLE_DEFS[0];
+    const activeRoleIcon = activeRoleDef.key === "own" ? labels.ownIcon : activeRoleDef.icon;
+    const activeRoleLabel = getRoleDisplayLabel(activeRoleDef, labels);
+    if (stageWrap) {
+      stageWrap.classList.toggle("is-pipette-active", kpPipetteMode && !allRolesFilled);
+      stageWrap.style.setProperty("--role-col", activeRoleDef.color || "#38bdf8");
+    }
+    if (pipBanner) {
+      const showBanner = kpPipetteMode && !allRolesFilled;
+      pipBanner.classList.toggle("hidden", !showBanner);
+      if (showBanner) {
+        pipBanner.style.setProperty("--role-col", activeRoleDef.color || "#38bdf8");
+        const titleEl = document.getElementById("kitPipetteBannerTitle");
+        const hintEl = document.getElementById("kitPipetteBannerHint");
+        const pillsEl = document.getElementById("kitPipetteRolePills");
+        if (titleEl) {
+          titleEl.textContent = `💧 ${_t("kit_picker.pipette_active_for", "Pipette aktiv für:")} ${activeRoleIcon} ${activeRoleLabel}`;
+        }
+        if (hintEl) {
+          hintEl.textContent = _t(
+            "kit_picker.pipette_instruction",
+            "Tippe jetzt 1× genau auf die Mitte des Trikots dieses Spielers im Bild – nicht auf Boden, Wand oder Zuschauer. Danach schaltet sich die Pipette automatisch wieder ab."
+          );
+        }
+        if (pillsEl) {
+          const pillRoles = missingRoles.includes(kpActiveRole)
+            ? missingRoles
+            : [kpActiveRole, ...missingRoles];
+          const switchPrefix = `<span class="small muted" style="align-self:center;margin-right:2px">${esc(_t("kit_picker.pipette_switch_role", "Rolle:"))}</span>`;
+          pillsEl.innerHTML =
+            switchPrefix +
+            pillRoles
+              .map((rk) => {
+                const rd = ROLE_DEFS.find((r) => r.key === rk);
+                if (!rd) return "";
+                const rIcon = rd.key === "own" ? labels.ownIcon : rd.icon;
+                const rLbl = getRoleDisplayLabel(rd, labels);
+                return `<button type="button" class="kit-pipette-role-pill ${rk === kpActiveRole ? "is-active" : ""}" data-pip-role="${rk}" style="--pill-col:${rd.color}">${rIcon} ${esc(rLbl)}</button>`;
+              })
+              .join("");
+          pillsEl.querySelectorAll("[data-pip-role]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              kpActiveRole = btn.dataset.pipRole;
+              renderKitPicker();
+            });
+          });
+        }
+      }
+    }
+
     // Scene buttons (1..4)
     const scEl = document.getElementById("kitSceneButtons");
     const scTimes = Array.isArray(prev?.scene_times) ? prev.scene_times : [];
-    const curScene = Number(prev?.scene_index || 0);
     if (scEl) {
       scEl.innerHTML = scTimes
         .map(
@@ -939,17 +1438,24 @@ window.DavidPrepWorkbench = (() => {
         .join("");
       scEl.querySelectorAll("[data-kp-scene]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          closeBoxPopover();
           loadPreviewForDraft(d, Number(btn.dataset.kpScene));
         });
       });
     }
 
-    // Spectator filtered chip
+    // Spectator filtered chip & Restore deleted chip
     const specEl = document.getElementById("kitSpectatorChip");
     const specCnt = Number(prev?.spectators_filtered || 0);
     if (specEl) {
       specEl.classList.toggle("hidden", specCnt <= 0);
       specEl.textContent = `🚫 ${specCnt} ${_t("kit_picker.spectators_hidden", "sitzende Zuschauer ausgeblendet")}`;
+    }
+    const restoreBtn = document.getElementById("btnKitRestoreDeleted");
+    const delCount = (kp.excluded_keys || []).length;
+    if (restoreBtn) {
+      restoreBtn.classList.toggle("hidden", delCount <= 0);
+      restoreBtn.textContent = `🗑 ${delCount} ${_t("kit_picker.deleted_chip", "gelöscht")} · ↺`;
     }
 
     // Bottom Cut Slider
@@ -974,47 +1480,86 @@ window.DavidPrepWorkbench = (() => {
       }
     }
     if (overlayEl) {
-      const players = Array.isArray(prev?.players) ? prev.players : [];
+      const players = (Array.isArray(prev?.players) ? prev.players : []).filter(
+        (p) => !kp.excluded_keys.includes(makeSampleKey(curScene, p.id))
+      );
       overlayEl.innerHTML = players
         .map((p) => {
-          const liveRole = classifyLivePlayer(p, kp);
+          const sk = makeSampleKey(curScene, p.id);
+          const liveRole = classifyLivePlayer(p, kp, curScene);
+          const isPinned = Boolean(findSampleRoleByKey(kp, sk));
           const badgeTxt =
-            liveRole === "own" ? "🏠" :
+            liveRole === "own" ? labels.ownIcon :
             liveRole === "opponent" ? "🎯" :
             liveRole === "gk" ? "🧤" :
-            liveRole === "referee" ? "✕" :
+            liveRole === "opp_gk" ? "🧤" :
+            liveRole === "referee" ? "🦓" :
             liveRole === "cut" ? "✂" : "";
+          const cls = [
+            "kit-player-box",
+            liveRole ? `is-${liveRole}` : "",
+            isPinned ? "is-pinned" : "",
+            kpPopoverPlayerId === Number(p.id) ? "is-popover-open" : "",
+          ].filter(Boolean).join(" ");
           return `
-            <button type="button"
-              class="kit-player-box ${liveRole ? `is-${liveRole}` : ""}"
+            <div role="button" tabindex="0"
+              class="${cls}"
               data-kp-player="${p.id}"
               style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%;width:${(p.w * 100).toFixed(2)}%;height:${(p.h * 100).toFixed(2)}%"
-              title="Trikot ${esc(p.jersey_hex)} / Hose ${esc(p.shorts_hex)} – anklicken für ${esc(kpActiveRole)}">
+              title="Trikot ${esc(p.jersey_hex)} / Hose ${esc(p.shorts_hex)}${liveRole ? " – klicken zum Neu-Zuordnen/Löschen" : " – klicken zum Zuordnen"}">
               ${badgeTxt ? `<span class="kit-box-badge">${badgeTxt}</span>` : ""}
-            </button>
+              <button type="button" class="kit-box-del" data-kp-del-player="${p.id}" title="${esc(_t("kit_picker.delete_box", "Box löschen (Zuschauer / ignorieren)"))}">✕</button>
+            </div>
           `;
         })
         .join("");
 
-      overlayEl.querySelectorAll("[data-kp-player]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const pid = Number(btn.dataset.kpPlayer);
+      overlayEl.querySelectorAll("[data-kp-del-player]").forEach((delBtn) => {
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const pid = Number(delBtn.dataset.kpDelPlayer);
           const p = (prev?.players || []).find((x) => Number(x.id) === pid);
-          if (p) addSampleToRole(p, kpActiveRole);
+          if (p) excludePlayerBox(p, curScene);
+        });
+      });
+
+      overlayEl.querySelectorAll("[data-kp-player]").forEach((boxEl) => {
+        boxEl.addEventListener("click", (ev) => {
+          if (ev.target.closest("[data-kp-del-player]")) return;
+          ev.stopPropagation();
+          const pid = Number(boxEl.dataset.kpPlayer);
+          const p = (prev?.players || []).find((x) => Number(x.id) === pid);
+          if (!p) return;
+          const liveRole = classifyLivePlayer(p, kp, curScene);
+          if (liveRole && liveRole !== "deleted") {
+            openBoxPopover(p, curScene);
+          } else {
+            addSampleToRole(p, kpActiveRole, { sceneIdx: curScene });
+          }
+        });
+        boxEl.addEventListener("contextmenu", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const pid = Number(boxEl.dataset.kpPlayer);
+          const p = (prev?.players || []).find((x) => Number(x.id) === pid);
+          if (p) openBoxPopover(p, curScene);
         });
       });
     }
 
-    // Quick Cutouts Strip (real enlarged player photos!)
+    // Quick Cutouts Strip (real enlarged player photos, hides deleted boxes!)
     const stripEl = document.getElementById("kitCutoutsStrip");
     if (stripEl) {
-      const clusters = Array.isArray(prev?.clusters) ? prev.clusters : [];
+      const clusters = (Array.isArray(prev?.clusters) ? prev.clusters : []).filter((cl) => {
+        const repId = Number(cl.sample_player_id);
+        return !kp.excluded_keys.includes(makeSampleKey(curScene, repId));
+      });
       if (!clusters.length) {
         stripEl.innerHTML = `<span class="small muted">${esc(_t("kit_picker.no_players_scene", "Keine bewegten Spieler erkannt – klicke oben „🔄 Andere Szene“."))}</span>`;
       } else {
         stripEl.innerHTML = clusters
           .map((cl) => {
-            const liveRole = classifyLivePlayer(cl, kp);
+            const liveRole = classifyLivePlayer({ ...cl, id: cl.sample_player_id }, kp, curScene);
             return `
               <button type="button" class="kit-cutout-card ${liveRole ? `is-${liveRole}` : ""}" data-kp-cluster="${cl.sample_player_id}">
                 ${cl.sample_crop_b64 ? `<img src="${cl.sample_crop_b64}" alt="">` : ""}
@@ -1030,7 +1575,10 @@ window.DavidPrepWorkbench = (() => {
           btn.addEventListener("click", () => {
             const pid = Number(btn.dataset.kpCluster);
             const p = (prev?.players || []).find((x) => Number(x.id) === pid);
-            if (p) addSampleToRole(p, kpActiveRole);
+            if (!p) return;
+            const liveRole = classifyLivePlayer(p, kp, curScene);
+            if (liveRole && liveRole !== "deleted") openBoxPopover(p, curScene);
+            else addSampleToRole(p, kpActiveRole, { sceneIdx: curScene });
           });
         });
       }
@@ -1192,9 +1740,17 @@ window.DavidPrepWorkbench = (() => {
       }));
     return {
       own: cleanList(kp?.own),
-      opponent: cleanList(kp?.opponent),
       gk: cleanList(kp?.gk),
+      opponent: cleanList(kp?.opponent),
+      opp_gk: cleanList(kp?.opp_gk),
       referee: cleanList(kp?.referee),
+      non_player: cleanList(kp?.non_player),
+      ignored_zones: (kp?.ignored_zones || []).map((z) => ({
+        x: Number(z.x),
+        y: Number(z.y),
+        w: Number(z.w),
+        h: Number(z.h),
+      })),
       bottom_cut_y: Number(kp?.bottom_cut_y ?? 1.0),
     };
   }
@@ -1288,6 +1844,30 @@ window.DavidPrepWorkbench = (() => {
     });
 
     // Kit-Picker Studio bindings
+    document.getElementById("btnKitPipetteToggle")?.addEventListener("click", () => {
+      setPipetteMode(!kpPipetteMode);
+    });
+    document.getElementById("btnKitPipetteCancel")?.addEventListener("click", () => {
+      setPipetteMode(false);
+    });
+    document.getElementById("kitStageImg")?.addEventListener("click", (ev) => {
+      if (kpPipetteMode) {
+        ev.stopPropagation();
+        samplePipetteAtEvent(ev);
+      }
+    });
+    document.querySelectorAll('[data-close="kitPickerModal"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        kpPipetteMode = false;
+        closeBoxPopover();
+      });
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && isKitPickerOpen() && kpPipetteMode) {
+        ev.stopPropagation();
+        setPipetteMode(false);
+      }
+    });
     document.getElementById("btnKitNextScene")?.addEventListener("click", () => {
       const d = draftItems[kpDraftIdx];
       if (!d || kpLoading) return;
@@ -1307,10 +1887,32 @@ window.DavidPrepWorkbench = (() => {
       if (!d) return;
       d.kitProfiles = emptyKitProfiles();
       kpActiveRole = "own";
+      kpPipetteMode = false;
+      closeBoxPopover();
       renderKitPicker();
       renderDraftList();
     });
+    document.getElementById("btnKitRestoreDeleted")?.addEventListener("click", () => {
+      const d = draftItems[kpDraftIdx];
+      if (!d) return;
+      const kp = ensureKitProfiles(d);
+      kp.excluded_keys = [];
+      kp.ignored_zones = [];
+      kp.non_player = [];
+      closeBoxPopover();
+      renderKitPicker();
+      renderDraftList();
+      toast(_t("kit_picker.restored_toast", "↺ Gelöschte Boxen wiederhergestellt."));
+    });
+    document.getElementById("kitStageWrap")?.addEventListener("click", (ev) => {
+      if (kpPipetteMode) return;
+      if (!ev.target.closest("#kitBoxPopover") && !ev.target.closest(".kit-player-box")) {
+        closeBoxPopover();
+      }
+    });
     document.getElementById("btnKitApply")?.addEventListener("click", () => {
+      kpPipetteMode = false;
+      closeBoxPopover();
       document.getElementById("kitPickerModal")?.classList.add("hidden");
       renderDraftList();
       const d = draftItems[kpDraftIdx];
@@ -1321,7 +1923,12 @@ window.DavidPrepWorkbench = (() => {
     });
     document.getElementById("btnKitMisclickYes")?.addEventListener("click", () => {
       if (kpPendingMisclick) {
-        addSampleToRole(kpPendingMisclick.player, kpPendingMisclick.role, true);
+        addSampleToRole(kpPendingMisclick.player, kpPendingMisclick.role, {
+          bypassGuard: true,
+          sceneIdx: kpPendingMisclick.sceneIdx,
+          sampleKey: kpPendingMisclick.sampleKey,
+          source: kpPendingMisclick.source,
+        });
       }
     });
     document.getElementById("btnKitMisclickNo")?.addEventListener("click", () => {

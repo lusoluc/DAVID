@@ -1072,6 +1072,7 @@ def init_db() -> None:
         _ensure_column(conn, "videos", "home_club", "TEXT DEFAULT ''")
         _ensure_column(conn, "videos", "home_team_level", "TEXT DEFAULT ''")
         _ensure_column(conn, "videos", "is_neutral_scouting", "INTEGER DEFAULT 0")
+        _ensure_column(conn, "videos", "scoreboard_roi_json", "TEXT DEFAULT ''")
         _ensure_column(conn, "projects", "home_club", "TEXT DEFAULT ''")
         _ensure_column(conn, "projects", "home_team_level", "TEXT DEFAULT ''")
         _ensure_column(conn, "projects", "is_neutral_scouting", "INTEGER DEFAULT 0")

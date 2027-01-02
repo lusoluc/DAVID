@@ -642,6 +642,13 @@ textarea { resize: vertical; min-height: 54px; }
 .tl-marker.pause { background: #64748b; opacity: 0.55; }
 .tl-marker.attack_left { background: #06b6d4; }
 .tl-marker.attack_right { background: #a855f7; }
+.tl-marker.goal_own { background: #10b981; }
+.tl-marker.goal_opp { background: #ef4444; }
+.tl-marker.seven_meter { background: #f97316; }
+.tl-marker.fast_break { background: #38bdf8; }
+.tl-marker.powerplay_7v6 { background: #ec4899; }
+.tl-marker.play_match { background: #d4a359; }
+.tl-marker.halftime { background: #f8fafc; opacity: 0.9; }
 
 .tl-clips-layer {
   position: absolute;
@@ -5049,10 +5056,13 @@ button.is-busy { opacity: 0.6; cursor: progress; }
 
 .kit-role-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
-@media (max-width: 780px) {
+@media (max-width: 960px) {
+  .kit-role-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
   .kit-role-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kit-role-card {
@@ -5139,7 +5149,7 @@ button.is-busy { opacity: 0.6; cursor: progress; }
 .kit-role-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding: 8px 10px;
   border-radius: 10px;
   background: #12151c;
@@ -5147,10 +5157,24 @@ button.is-busy { opacity: 0.6; cursor: progress; }
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
+  min-width: 0;
 }
-.kit-role-card .row { flex-wrap: nowrap; }
-.kit-role-card strong { font-size: 12px; white-space: nowrap; }
-.kit-role-status { font-weight: 700; white-space: nowrap; font-size: 10px; }
+.kit-role-card .row { flex-wrap: nowrap; min-width: 0; }
+.kit-role-card strong {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.kit-role-status {
+  display: block;
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
 .kit-overlay-layer {
   position: absolute;
   inset: 0;
@@ -5172,8 +5196,96 @@ button.is-busy { opacity: 0.6; cursor: progress; }
 .kit-player-box.is-own { border: 3px solid #22c55e; background: rgba(34, 197, 94, 0.16); }
 .kit-player-box.is-opponent { border: 3px solid #ef4444; background: rgba(239, 68, 68, 0.16); }
 .kit-player-box.is-gk { border: 3px solid #3b82f6; background: rgba(59, 130, 246, 0.18); }
+.kit-player-box.is-opp_gk { border: 3px solid #a855f7; background: rgba(168, 85, 247, 0.18); }
 .kit-player-box.is-referee { border: 3px dashed #eab308; background: rgba(234, 179, 8, 0.14); }
 .kit-player-box.is-cut { border: 2px dashed rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.18); opacity: 0.65; }
+.kit-player-box.is-pinned::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f6d38b;
+  box-shadow: 0 0 0 1px #0a0b0e;
+}
+.kit-box-del {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 8;
+}
+.kit-player-box:hover .kit-box-del,
+.kit-player-box:focus-within .kit-box-del,
+.kit-player-box.is-popover-open .kit-box-del {
+  opacity: 1;
+}
+.kit-box-del:hover { transform: scale(1.12); background: #b91c1c; }
+
+.kit-box-popover {
+  position: absolute;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 10px;
+  background: rgba(14, 17, 24, 0.97);
+  border: 1px solid rgba(212, 163, 89, 0.65);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+  min-width: 225px;
+  max-width: 310px;
+}
+.kit-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f6d38b;
+}
+.kit-popover-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.kit-popover-grid button {
+  font-size: 11px;
+  padding: 5px 7px;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.kit-popover-grid button.is-current {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.2);
+  color: #dcfce7;
+  font-weight: 700;
+}
+.kit-popover-delete {
+  width: 100%;
+  font-size: 11px;
+  padding: 5px 8px;
+}
 .kit-box-badge {
   position: absolute;
   top: -12px;
@@ -5237,7 +5349,246 @@ button.is-busy { opacity: 0.6; cursor: progress; }
 .kit-cutout-card.is-own { border-color: #22c55e; }
 .kit-cutout-card.is-opponent { border-color: #ef4444; }
 .kit-cutout-card.is-gk { border-color: #3b82f6; }
+.kit-cutout-card.is-opp_gk { border-color: #a855f7; }
 .kit-cutout-card.is-referee { border-style: dashed; border-color: #eab308; }
+
+/* Smart Guided Pipette Mode */
+.kit-pipette-btn {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.12);
+  color: #bae6fd;
+  white-space: nowrap;
+}
+.kit-pipette-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.22);
+}
+.kit-pipette-btn.is-active {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+}
+.kit-pipette-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1.5px solid var(--role-col, #38bdf8);
+  color: #f0f9ff;
+  flex-shrink: 0;
+}
+.kit-pipette-banner-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 220px;
+}
+.kit-pipette-banner-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.kit-pipette-role-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+.kit-pipette-role-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 11, 14, 0.65);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.kit-pipette-role-pill:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.kit-pipette-role-pill.is-active {
+  border-color: var(--pill-col, #38bdf8);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--pill-col, #38bdf8);
+}
+#kitStageWrap.is-pipette-active {
+  cursor: crosshair;
+  border-color: var(--role-col, #38bdf8);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+}
+#kitStageWrap.is-pipette-active .kit-stage-img {
+  cursor: crosshair;
+}
+#kitStageWrap.is-pipette-active .kit-overlay-layer {
+  pointer-events: none;
+  opacity: 0.36;
+}
+@keyframes kitPipettePulse {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+.kit-pipette-ping {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 999px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 3px var(--role-col, #38bdf8);
+  pointer-events: none;
+  z-index: 18;
+  animation: kitPipettePulse 0.85s ease-out forwards;
+}
+.kit-sample-pipette-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 9.5px;
+  line-height: 1;
+}
+.kit-sample-pipette-dot i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+/* Auto-Events Modal (Scoreboard Goals, Tactics, Similar Plays) */
+.ae-modal-card {
+  width: min(880px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.ae-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #0a0b0e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ae-tabs button {
+  flex: 1;
+  min-width: 140px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.ae-tabs button.active {
+  background: rgba(212, 163, 89, 0.22);
+  color: #f6d38b;
+  font-weight: 700;
+}
+.ae-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ae-preview-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0a0b0e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  user-select: none;
+}
+.ae-preview-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ae-roi-box {
+  position: absolute;
+  border: 2.5px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  border-radius: 5px;
+  cursor: move;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+.ae-roi-tag {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f59e0b;
+  color: #0a0b0e;
+  white-space: nowrap;
+}
+.ae-roi-resize {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #f59e0b;
+  border: 1.5px solid #0a0b0e;
+  cursor: nwse-resize;
+}
+.ae-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.ae-result-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(212, 163, 89, 0.12);
+  border: 1px solid rgba(212, 163, 89, 0.35);
+  color: #f6d38b;
+}
+.ae-event-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #12151c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left-width: 3px;
+}
+.ae-event-row.is-own { border-left-color: #10b981; }
+.ae-event-row.is-opp { border-left-color: #ef4444; }
+.ae-event-row.is-seven_meter { border-left-color: #f97316; }
+.ae-event-row.is-fast_break { border-left-color: #38bdf8; }
+.ae-event-row.is-powerplay_7v6 { border-left-color: #ec4899; }
+.ae-event-row.is-play_match { border-left-color: #d4a359; }
+.ae-time {
+  min-width: 44px;
+  color: #f6d38b;
+  font-weight: 700;
+}
 
 /* Multi-Club 2-Team Match Box, Fremdspiel & Regionalliga Nord Archiv Drawer */
 .prep-match-box {
