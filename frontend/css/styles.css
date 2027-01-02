@@ -4941,3 +4941,389 @@ button.is-busy { opacity: 0.6; cursor: progress; }
   border-color: rgba(212, 163, 89, 0.55);
   background: rgba(212, 163, 89, 0.10);
 }
+
+/* Interactive „Wer-ist-wer?“ Kit-Picker Studio */
+.prep-preview-card-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.prep-thumb-wrap {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  background: #0a0b0e;
+}
+.prep-thumb-wrap:hover { border-color: rgba(212, 163, 89, 0.7); }
+.prep-preview-img-lg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.prep-thumb-cta {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(10, 11, 14, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f7f7f5;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.prep-role-summary-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.prep-role-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+.prep-role-summary.is-done { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.14); color: #bbf7d0; }
+.prep-role-summary.is-missing { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.12); color: #fef08a; }
+
+.kit-mini-pair {
+  display: inline-flex;
+  flex-direction: column;
+  width: 12px;
+  height: 16px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+.kit-mini-pair i { display: block; flex: 1; }
+
+.kit-picker-card {
+  width: min(1080px, 97vw);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.kit-readiness-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.kit-readiness-bar.is-red { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
+.kit-readiness-bar.is-gold { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.12); }
+.kit-readiness-bar.is-green { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.12); }
+.kit-readiness-pct {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f7f7f5;
+  min-width: 48px;
+}
+.kit-readiness-text { font-size: 13px; font-weight: 600; color: #f1f5f9; flex: 1; min-width: 180px; }
+.kit-readiness-track {
+  width: 140px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(10, 11, 14, 0.65);
+  overflow: hidden;
+}
+.kit-readiness-fill { height: 100%; background: #22c55e; transition: width 0.2s ease; }
+
+.kit-role-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 780px) {
+  .kit-role-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kit-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #12151c;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.kit-role-card.is-missing { border-color: rgba(234, 179, 8, 0.55); }
+.kit-role-card.is-opt { border-style: solid; border-color: rgba(255, 255, 255, 0.12); }
+.kit-role-card.is-done { border-style: solid; border-color: #22c55e; background: rgba(34, 197, 94, 0.08); }
+.kit-role-card.is-active {
+  border-style: solid;
+  border-color: var(--role-col, #22c55e);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.kit-role-status { font-weight: 700; white-space: nowrap; }
+.kit-samples-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 36px; }
+.kit-sample-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 7px;
+  background: rgba(10, 11, 14, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.kit-sample-chip img { width: 24px; height: 34px; object-fit: cover; border-radius: 4px; }
+.kit-sample-rm {
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.kit-misclick-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(234, 179, 8, 0.16);
+  border: 1px solid rgba(234, 179, 8, 0.65);
+  color: #fef08a;
+}
+
+.kit-scene-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kit-stage-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0b0e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  user-select: none;
+}
+.kit-stage-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.kit-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #12151c;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  flex-shrink: 0;
+}
+.kit-role-card .row { flex-wrap: nowrap; }
+.kit-role-card strong { font-size: 12px; white-space: nowrap; }
+.kit-role-status { font-weight: 700; white-space: nowrap; font-size: 10px; }
+.kit-overlay-layer {
+  position: absolute;
+  inset: 0;
+}
+.kit-player-box {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 5px;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.kit-player-box:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.20);
+  z-index: 5;
+}
+.kit-player-box.is-own { border: 3px solid #22c55e; background: rgba(34, 197, 94, 0.16); }
+.kit-player-box.is-opponent { border: 3px solid #ef4444; background: rgba(239, 68, 68, 0.16); }
+.kit-player-box.is-gk { border: 3px solid #3b82f6; background: rgba(59, 130, 246, 0.18); }
+.kit-player-box.is-referee { border: 3px dashed #eab308; background: rgba(234, 179, 8, 0.14); }
+.kit-player-box.is-cut { border: 2px dashed rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.18); opacity: 0.65; }
+.kit-box-badge {
+  position: absolute;
+  top: -12px;
+  left: -2px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  background: rgba(10, 11, 14, 0.88);
+  color: #fff;
+}
+.kit-bottom-cut-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(220, 38, 38, 0.34);
+  border-top: 2px dashed #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #fee2e2;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  z-index: 4;
+}
+.kit-stage-loading {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 11, 14, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #f6d38b;
+  z-index: 10;
+}
+
+.kit-cutouts-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.kit-cutout-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #12151c;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  color: #f7f7f5;
+  cursor: pointer;
+}
+.kit-cutout-card img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; }
+.kit-cutout-card:hover { border-color: #ffffff; }
+.kit-cutout-card.is-own { border-color: #22c55e; }
+.kit-cutout-card.is-opponent { border-color: #ef4444; }
+.kit-cutout-card.is-gk { border-color: #3b82f6; }
+.kit-cutout-card.is-referee { border-style: dashed; border-color: #eab308; }
+
+/* Multi-Club 2-Team Match Box, Fremdspiel & Regionalliga Nord Archiv Drawer */
+.prep-match-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(18, 21, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.prep-match-box.is-neutral {
+  border-color: rgba(212, 163, 89, 0.45);
+  background: rgba(212, 163, 89, 0.06);
+}
+.prep-mode-pills {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(10, 11, 14, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-wrap: wrap;
+}
+.prep-mode-pills button {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.prep-mode-pills button.active {
+  background: rgba(212, 163, 89, 0.22);
+  color: #f6d38b;
+  font-weight: 700;
+}
+.prep-inline-new-team {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+.prep-inline-new-team input {
+  flex: 1;
+  min-width: 130px;
+}
+.prep-league-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #12151c;
+  border: 1px solid rgba(212, 163, 89, 0.45);
+  margin-bottom: 6px;
+}
+.prep-league-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+  max-height: 205px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.prep-league-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #161a23;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f7f7f5;
+  text-align: left;
+  cursor: pointer;
+}
+.prep-league-chip:hover {
+  border-color: rgba(212, 163, 89, 0.75);
+  background: rgba(212, 163, 89, 0.12);
+}
+.prep-league-chip strong {
+  font-size: 12px;
+  line-height: 1.25;
+}

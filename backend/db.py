@@ -518,6 +518,7 @@ CREATE TABLE IF NOT EXISTS analysis_queue (
     own_color_hex TEXT DEFAULT '',
     opponent_color_hex TEXT DEFAULT '',
     referee_color_hex TEXT DEFAULT '',
+    kit_profiles_json TEXT DEFAULT '{}',
     skip_pauses INTEGER DEFAULT 1,
     exclude_non_players INTEGER DEFAULT 1,
     cpu_profile TEXT DEFAULT 'balanced',
@@ -531,7 +532,23 @@ CREATE TABLE IF NOT EXISTS analysis_queue (
     FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS club_directory (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    club_name TEXT NOT NULL,
+    team_label TEXT DEFAULT '',
+    league TEXT DEFAULT '',
+    age_group TEXT DEFAULT '',
+    region TEXT DEFAULT 'Region Nord (HH/SH)',
+    season TEXT DEFAULT '2026/2027',
+    country TEXT DEFAULT 'DE',
+    is_builtin INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL,
+    UNIQUE(club_name, team_label, league, season)
+);
+
 CREATE INDEX IF NOT EXISTS idx_clips_video ON clips(video_id);
+CREATE INDEX IF NOT EXISTS idx_club_directory_league ON club_directory(league, age_group, club_name);
+CREATE INDEX IF NOT EXISTS idx_club_directory_country ON club_directory(country, league, club_name);
 CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status, updated_at);
 CREATE INDEX IF NOT EXISTS idx_project_videos_video ON project_videos(video_id);
 CREATE INDEX IF NOT EXISTS idx_project_clips_clip ON project_clips(clip_id);
@@ -563,6 +580,229 @@ CREATE INDEX IF NOT EXISTS idx_trainer_session_items_clip ON trainer_session_ite
 CREATE INDEX IF NOT EXISTS idx_prepared_clip_cache_clip ON prepared_clip_cache(clip_id, profile, burn_drawings);
 """
 
+
+BUILTIN_CLUB_DIRECTORY: list[tuple[str, str, str, str, str, str]] = [
+    # Regionalliga Nord mA (HRN: Hamburg / Schleswig-Holstein), Saison 2026/2027
+    ("HSG Eider Harde", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Herzhorn/Kollmar/Neuendorf", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSV Kronshagen", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("VfL Lübeck-Schwartau", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Mönkeberg-Schönkirchen", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSV Bargteheide", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Walddörfer SV", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HT Norderstedt", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Rellinger TV", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Tarp/Wanderup", "mA", "Regionalliga Nord mA", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    # Regionalliga Nord mB (HRN: Hamburg / Schleswig-Holstein), Saison 2026/2027
+    ("Walddörfer SV", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSV Kronshagen", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG Hamburg-Nord 1", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG Flensburg-Handewitt II", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("THW Kiel II", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Herzhorn/Kollmar/Neuendorf", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HTS/BW96 Handball", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HC Treia/Jübek", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("MTV Lübeck II", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("VfL Bad Schwartau II", "mB", "Regionalliga Nord mB", "mB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    # Regionalliga Nord wA (HRN: Hamburg / Schleswig-Holstein), Saison 2026/2027
+    ("SC Alstertal-Langenhorn", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Eider Harde", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Ahrensburger TSV", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SV Henstedt-Ulzburg", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("MTV Lübeck", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSV Ellerau", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Holstein Kiel/Kronshagen", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSV Nord Harrislee", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TV Laboe", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HC Treia/Jübek", "wA", "Regionalliga Nord wA", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    # Regionalliga Nord wB (HRN: Hamburg / Schleswig-Holstein), Saison 2026/2027
+    ("HSG Wagrien", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG Hamburg-Nord II", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("VfL Bad Schwartau II", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Handewitter SV II", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SV Henstedt-Ulzburg", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG HHD/AMTV Hamburg", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HT Norderstedt", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Herzhorn/Kollmar/Neuendorf", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Niendorfer TSV", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("TSC Wellingsbüttel", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HG Owschlag/Kropp/Tetenhusen (HG OKT)", "wB", "Regionalliga Nord wB", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    # JBLH / HRN Nord (Nachbarn & Quali), Saison 2026/2027
+    ("THW Kiel", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG Flensburg-Handewitt", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSV Hamburg", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("MTV Lübeck", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HSG Nordau", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Bramstedter TS", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Elmshorner HT", "mA", "JBLH / HRN Nord (Nachbarn & Quali)", "mA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("SG Hamburg-Nord", "wA", "JBLH / HRN Nord (Nachbarn & Quali)", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("VfL Bad Schwartau", "wA", "JBLH / HRN Nord (Nachbarn & Quali)", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Handewitter SV", "wA", "JBLH / HRN Nord (Nachbarn & Quali)", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("Buxtehuder SV", "wA", "JBLH / HRN Nord (Nachbarn & Quali)", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("HL Buchholz 08-Rosengarten", "wA", "JBLH / HRN Nord (Nachbarn & Quali)", "wA-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("AMTV Hamburg", "wB", "JBLH / HRN Nord (Nachbarn & Quali)", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+    ("ATSV Stockelsdorf", "wB", "JBLH / HRN Nord (Nachbarn & Quali)", "wB-Jugend", "Region Nord (HH/SH)", "2026/2027"),
+]
+
+BUILTIN_PT_CLUB_DIRECTORY: list[tuple[str, str, str, str, str, str, str]] = [
+    # 1. FAP Sub-20 Masc. (PO.04 / NXT 20)
+    ("Sporting CP", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("FC Porto", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("SL Benfica", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ABC de Braga", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA Águas Santas", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("FC Gaia", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CF Os Belenenses / Esfera Andebol", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Feirense", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Mafra", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("GC Santo Tirso", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Póvoa AC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Arsenal da Devesa", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ADA Maia", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA Avanca", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Vitória SC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CF Sassoeiros", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Estarreja AC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("1.º de Dezembro", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Atlético Clube do Cacém", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Boa-Hora FC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("NA Samora Correia", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Almada AC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Vitória FC", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("UJ Alverca", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CDE Camões", "Sub-20 M", "FAP Sub-20 Masc. (PO.04 / NXT 20)", "Sub-20 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    # 2. FAP Sub-18 Masc. 1.ª Div. (PO.06) – Official 32-team Zona 1–4 roster 2026/2027
+    ("ABC de Braga", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("AC Fafe", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("B.E.C.A.", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("AA São Mamede", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("AA Águas Santas", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("Póvoa AC", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("CA Leça (CALE)", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("CD Xico Andebol", "Zona 1", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 1 (Norte)", "2026/2027", "PT"),
+    ("Académico FC", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("FC Gaia", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("IE Cister / Academia Claret", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("EFE Os Tigres", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("FC Porto", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("AC Lamego", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("EA Moimenta da Beira", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("NA Penedono", "Zona 2", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 2 (Porto/Beiras)", "2026/2027", "PT"),
+    ("Alavarium", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("CD Feirense", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("NA Samora Correia", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("Sporting CP", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("CD São Bernardo", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("AA Avanca", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("Cister Sport de Alcobaça", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("Juve Lis (Juventude Lis)", "Zona 3", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 3 (Centro/Lisboa)", "2026/2027", "PT"),
+    ("SL Benfica", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("Almada AC", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("Lagoa AC", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("AC Costa d'Oiro", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("CF Os Belenenses / Esfera Andebol", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("CCR Alto do Moinho", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("Clube Naval Setubalense", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    ("CSS Pinhal Frades", "Zona 4", "FAP Sub-18 Masc. 1.ª Div. (PO.06)", "Sub-18 Masc.", "Portugal – Zona 4 (Sul/Lisboa)", "2026/2027", "PT"),
+    # 3. FAP Sub-18 Fem. (PO.12)
+    ("SL Benfica", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Sporting CP", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Colégio de Gaia", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Almeida Garrett", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ABC de Braga", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Académico FC", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CDES Gil Eanes", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("União da Serra", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA São Pedro do Sul", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Lusitano de Vildemoinhos", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Maiastars", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Feirense", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Alavarium", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CA Baltar", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ACD Monte", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ARC Alpendorada", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CSS Pinhal Frades", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Lagoa AC", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AC Vermoim", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("B.E.C.A.", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Xico Andebol", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Colégio de Lamego (CALE)", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Madeira Andebol SAD", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Bartolomeu Perestrelo", "Sub-18 F", "FAP Sub-18 Fem. (PO.12)", "Sub-18 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    # 4. FAP Sub-16 Masc. (PO.08)
+    ("FC Porto", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Sporting CP", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("SL Benfica", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ABC de Braga", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA Águas Santas", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Xico Andebol", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CF Os Belenenses / Esfera Andebol", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ADA Maia", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Póvoa AC", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CA Leça (CALE)", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AC Fafe", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Vitória SC", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AD Sanjoanense", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA Avanca", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CCR Alto do Moinho", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Arsenal da Devesa", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Passos Manuel", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Vitória FC", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Académica de Coimbra", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Juve Lis (Juventude Lis)", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("SC Espinho", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CS Marítimo", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("ACD Funchal", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("Clube União Micaelense", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Açores)", "2026/2027", "PT"),
+    ("CA Rabo de Peixe", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Açores)", "2026/2027", "PT"),
+    ("Clube de Vela de Tavira", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Algarve)", "2026/2027", "PT"),
+    ("Andebol Clube Olhão", "Sub-16 M", "FAP Sub-16 Masc. (PO.08)", "Sub-16 Masc.", "Portugal (FAP / Algarve)", "2026/2027", "PT"),
+    # 5. FAP Sub-16 Fem. (PO.13)
+    ("SL Benfica", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Sporting CP", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Colégio de Gaia", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Almeida Garrett", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CDES Gil Eanes", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Alavarium", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ARC Alpendorada", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CA Baltar", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AC Fafe", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Feirense", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Rebordosa Andebol", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("SC Nun'Álvares", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Xico Andebol", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Juve Lis (Juventude Lis)", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Juventude Mar", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ADA Maia", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CA Leça (CALE)", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ABC de Braga", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AD Sanjoanense", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("São Paio de Oleiros", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Colégio dos Carvalhos", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("SIR 1.º de Maio", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA Didaxis", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CD Bartolomeu Perestrelo", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("ACD Funchal", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("Madeira Andebol SAD", "Sub-16 F", "FAP Sub-16 Fem. (PO.13)", "Sub-16 Fem.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    # 6. FAP Sub-20 Fem. & Sub-14 / Ilhas
+    ("SL Benfica", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Sporting CP", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("FC Porto", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Madeira Andebol SAD", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("Colégio de Gaia", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("ABC de Braga", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("AA São Pedro do Sul", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("Alavarium", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CDES Gil Eanes", "Sub-20 F", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-20 Fem.", "Portugal (FAP)", "2026/2027", "PT"),
+    ("CS Marítimo", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("CD Nacional", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("CD Bartolomeu Perestrelo", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("ACD Funchal", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Madeira)", "2026/2027", "PT"),
+    ("Clube União Micaelense", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Açores)", "2026/2027", "PT"),
+    ("CA Rabo de Peixe", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Açores)", "2026/2027", "PT"),
+    ("Andebol Clube Olhão", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Algarve)", "2026/2027", "PT"),
+    ("Clube de Vela de Tavira", "Sub-14", "FAP Sub-20 Fem. & Sub-14 / Ilhas", "Sub-14 (PO.14/PO.15)", "Portugal (FAP / Algarve)", "2026/2027", "PT"),
+]
 
 DEFAULT_TIMINGS = [
     ("tor", 5.0, 2.5),
@@ -828,6 +1068,34 @@ def init_db() -> None:
         _ensure_column(conn, "player_tracks", "jersey_color_hex", "TEXT DEFAULT ''")
         _ensure_column(conn, "player_tracks", "opponent_club", "TEXT DEFAULT ''")
         _ensure_column(conn, "player_tracks", "opponent_team_level", "TEXT DEFAULT ''")
+        _ensure_column(conn, "analysis_queue", "kit_profiles_json", "TEXT DEFAULT '{}'")
+        _ensure_column(conn, "videos", "home_club", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "home_team_level", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "is_neutral_scouting", "INTEGER DEFAULT 0")
+        _ensure_column(conn, "projects", "home_club", "TEXT DEFAULT ''")
+        _ensure_column(conn, "projects", "home_team_level", "TEXT DEFAULT ''")
+        _ensure_column(conn, "projects", "is_neutral_scouting", "INTEGER DEFAULT 0")
+        _ensure_column(conn, "club_directory", "country", "TEXT DEFAULT 'DE'")
+        conn.execute("UPDATE club_directory SET country = 'DE' WHERE TRIM(COALESCE(country, '')) = '' AND is_builtin = 1")
+
+        for club_name, team_label, league, age_group, region, season in BUILTIN_CLUB_DIRECTORY:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO club_directory
+                    (club_name, team_label, league, age_group, region, season, country, is_builtin, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'DE', 1, ?)
+                """,
+                (club_name, team_label, league, age_group, region, season, now),
+            )
+        for club_name, team_label, league, age_group, region, season, country in BUILTIN_PT_CLUB_DIRECTORY:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO club_directory
+                    (club_name, team_label, league, age_group, region, season, country, is_builtin, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                """,
+                (club_name, team_label, league, age_group, region, season, country, now),
+            )
 
         for tag_key, pre_roll, post_roll in DEFAULT_TIMINGS:
             conn.execute(

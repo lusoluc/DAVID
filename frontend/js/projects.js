@@ -231,11 +231,34 @@ window.DavidProjects = (() => {
     const levelEl = document.getElementById("npLevelInput");
     const noteEl = document.getElementById("npNoteInput");
     const clubListEl = document.getElementById("npClubDatalist");
+    const teamSel = document.getElementById("npTeamSelect");
+    const homeRow = document.getElementById("npHomeRow");
+    const homeClubEl = document.getElementById("npHomeClubInput");
+    const homeLevelEl = document.getElementById("npHomeLevelInput");
 
     if (nameEl) nameEl.value = "";
     if (clubEl) clubEl.value = "";
     if (levelEl) levelEl.value = "";
     if (noteEl) noteEl.value = "";
+    if (homeClubEl) homeClubEl.value = "";
+    if (homeLevelEl) homeLevelEl.value = "";
+
+    const curState = getState?.() || {};
+    if (teamSel) {
+      try {
+        const teams = await window.DavidAPI.listTeams();
+        const opts = (teams || [])
+          .map((t) => {
+            const lbl = t.club && t.name && t.club.toLowerCase() !== t.name.toLowerCase() ? `${t.club} – ${t.name}` : (t.name || t.club);
+            return `<option value="${t.id}" ${Number(t.id) === Number(curState.teamId) ? "selected" : ""}>🏠 ${esc(lbl)}</option>`;
+          })
+          .join("");
+        teamSel.innerHTML = `${opts}<option value="neutral">${esc(_t("projects.opt_neutral", "🔍 Fremdspiel (2 fremde Teams)"))}</option>`;
+      } catch (_e) {
+        teamSel.innerHTML = `<option value="neutral">${esc(_t("projects.opt_neutral", "🔍 Fremdspiel (2 fremde Teams)"))}</option>`;
+      }
+      homeRow?.classList.toggle("hidden", teamSel.value !== "neutral");
+    }
 
     document.querySelectorAll("#npKindChips .np-kind-chip").forEach((btn) => {
       btn.classList.toggle("selected", btn.dataset.kind === presetKind);
@@ -245,10 +268,15 @@ window.DavidProjects = (() => {
 
     if (clubListEl) {
       try {
-        const hist = await window.DavidAPI.getClubHistory("");
-        clubListEl.innerHTML = (hist || [])
-          .map((c) => `<option value="${esc(c.club)}"></option>`)
-          .join("");
+        const [hist, dir] = await Promise.all([
+          window.DavidAPI.getClubHistory("").catch(() => []),
+          window.DavidAPI.listClubDirectory().catch(() => ({ unique_clubs: [] })),
+        ]);
+        const uniq = Array.from(new Set([
+          ...(dir?.unique_clubs || []),
+          ...(hist || []).map((c) => c.club),
+        ].filter(Boolean))).sort((a, b) => a.localeCompare(b, "de"));
+        clubListEl.innerHTML = uniq.map((c) => `<option value="${esc(c)}"></option>`).join("");
       } catch (_e) {}
     }
 
@@ -325,6 +353,27 @@ window.DavidProjects = (() => {
     document.getElementById("peClubInput").value = activeProject.opponent_club || "";
     document.getElementById("peLevelInput").value = activeProject.opponent_team_level || "";
     document.getElementById("peNoteInput").value = activeProject.next_step_note || "";
+    const peHomeClubEl = document.getElementById("peHomeClubInput");
+    const peHomeLevelEl = document.getElementById("peHomeLevelInput");
+    if (peHomeClubEl) peHomeClubEl.value = activeProject.home_club || "";
+    if (peHomeLevelEl) peHomeLevelEl.value = activeProject.home_team_level || "";
+    const peTeamSel = document.getElementById("peTeamSelect");
+    const peHomeRow = document.getElementById("peHomeRow");
+    if (peTeamSel) {
+      try {
+        const teams = await window.DavidAPI.listTeams();
+        const opts = (teams || [])
+          .map((t) => {
+            const lbl = t.club && t.name && t.club.toLowerCase() !== t.name.toLowerCase() ? `${t.club} – ${t.name}` : (t.name || t.club);
+            const sel = !activeProject.is_neutral_scouting && Number(t.id) === Number(activeProject.team_id) ? "selected" : "";
+            return `<option value="${t.id}" ${sel}>🏠 ${esc(lbl)}</option>`;
+          })
+          .join("");
+        const neutSel = activeProject.is_neutral_scouting ? "selected" : "";
+        peTeamSel.innerHTML = `${opts}<option value="neutral" ${neutSel}>${esc(_t("projects.opt_neutral", "🔍 Fremdspiel (2 fremde Teams)"))}</option>`;
+      } catch (_e) {}
+      peHomeRow?.classList.toggle("hidden", peTeamSel.value !== "neutral");
+    }
     document.getElementById("peArchivePicker")?.classList.add("hidden");
     renderEditProjectVideos();
     modal.classList.remove("hidden");
@@ -345,13 +394,21 @@ window.DavidProjects = (() => {
       Number(el.value)
     );
     const curState = getState?.() || {};
+    const teamSelVal = document.getElementById("npTeamSelect")?.value || "";
+    const isNeutral = teamSelVal === "neutral";
+    const chosenTeamId = isNeutral ? null : (teamSelVal ? Number(teamSelVal) : (curState.teamId || null));
+    const homeClub = isNeutral ? (document.getElementById("npHomeClubInput")?.value.trim() || "") : "";
+    const homeLevel = isNeutral ? (document.getElementById("npHomeLevelInput")?.value.trim() || "") : "";
 
     try {
       const created = await window.DavidAPI.createProject({
         name,
         kind,
         status: "in_progress",
-        team_id: curState.teamId || null,
+        team_id: chosenTeamId,
+        is_neutral_scouting: isNeutral,
+        home_club: homeClub,
+        home_team_level: homeLevel,
         opponent_club: club,
         opponent_team_level: level,
         next_step_note: note,
@@ -379,11 +436,20 @@ window.DavidProjects = (() => {
     const opp_club = document.getElementById("peClubInput")?.value.trim() || "";
     const opp_level = document.getElementById("peLevelInput")?.value.trim() || "";
     const next_step_note = document.getElementById("peNoteInput")?.value.trim() || "";
+    const peTeamVal = document.getElementById("peTeamSelect")?.value || "";
+    const is_neutral_scouting = peTeamVal === "neutral";
+    const team_id = is_neutral_scouting ? null : (peTeamVal ? Number(peTeamVal) : activeProject.team_id);
+    const home_club = is_neutral_scouting ? (document.getElementById("peHomeClubInput")?.value.trim() || "") : "";
+    const home_team_level = is_neutral_scouting ? (document.getElementById("peHomeLevelInput")?.value.trim() || "") : "";
 
     try {
       activeProject = await window.DavidAPI.updateProject(activeProject.id, {
         name,
         status,
+        team_id,
+        is_neutral_scouting,
+        home_club,
+        home_team_level,
         opponent_club: opp_club,
         opponent_team_level: opp_level,
         next_step_note,
@@ -476,6 +542,13 @@ window.DavidProjects = (() => {
         const k = btn.dataset.kind || "custom";
         document.getElementById("npOpponentRow")?.classList.toggle("hidden", k !== "opponent" && k !== "custom");
       });
+    });
+
+    document.getElementById("npTeamSelect")?.addEventListener("change", (ev) => {
+      document.getElementById("npHomeRow")?.classList.toggle("hidden", ev.target.value !== "neutral");
+    });
+    document.getElementById("peTeamSelect")?.addEventListener("change", (ev) => {
+      document.getElementById("peHomeRow")?.classList.toggle("hidden", ev.target.value !== "neutral");
     });
 
     document.getElementById("btnSaveNewProject")?.addEventListener("click", submitNewProject);

@@ -216,6 +216,9 @@ def _hydrate_video(row: Any) -> dict[str, Any]:
     d["opponent_notes"] = str(d.get("opponent_notes") or "")
     d["opponent_club"] = str(d.get("opponent_club") or "")
     d["opponent_team_level"] = str(d.get("opponent_team_level") or "")
+    d["home_club"] = str(d.get("home_club") or "")
+    d["home_team_level"] = str(d.get("home_team_level") or "")
+    d["is_neutral_scouting"] = bool(int(d.get("is_neutral_scouting") or 0))
     d["season_label"] = str(d.get("season_label") or "")
     d["analysis_status"] = str(d.get("analysis_status") or "none")
     d["analysis_progress_sec"] = float(d.get("analysis_progress_sec") or 0.0)
@@ -2110,6 +2113,11 @@ def api_update_video(video_id: int, payload: dict[str, Any] = Body(...)) -> dict
 
         n_club = str(payload.get("opponent_club", existing["opponent_club"] if "opponent_club" in existing.keys() else "") or "").strip()
         n_level = str(payload.get("opponent_team_level", existing["opponent_team_level"] if "opponent_team_level" in existing.keys() else "") or "").strip()
+        n_home_club = str(payload.get("home_club", existing["home_club"] if "home_club" in existing.keys() else "") or "").strip()
+        n_home_level = str(payload.get("home_team_level", existing["home_team_level"] if "home_team_level" in existing.keys() else "") or "").strip()
+        n_neutral = (
+            1 if payload.get("is_neutral_scouting") else 0
+        ) if "is_neutral_scouting" in payload else int(existing["is_neutral_scouting"] if "is_neutral_scouting" in existing.keys() else 0)
         n_season = str(payload.get("season_label", existing["season_label"] if "season_label" in existing.keys() else "") or "").strip()
         n_opp = str(payload.get("opponent", existing["opponent"]) or "").strip()
         if ("opponent_club" in payload or "opponent_team_level" in payload) and "opponent" not in payload and n_club:
@@ -2120,6 +2128,7 @@ def api_update_video(video_id: int, payload: dict[str, Any] = Body(...)) -> dict
             UPDATE videos
             SET team_id = ?, title = ?, file_path = ?, duration = ?, width = ?, height = ?, fps = ?, has_audio = ?,
                 kickoff_h1 = ?, kickoff_h2 = ?, opponent = ?, opponent_notes = ?, opponent_club = ?, opponent_team_level = ?,
+                home_club = ?, home_team_level = ?, is_neutral_scouting = ?,
                 season_label = ?, match_date = ?, last_mode = ?, last_config_json = ?, labels_json = ?,
                 camera_angle = ?, court_calibration_json = ?
             WHERE id = ?
@@ -2139,6 +2148,9 @@ def api_update_video(video_id: int, payload: dict[str, Any] = Body(...)) -> dict
                 str(payload.get("opponent_notes", existing["opponent_notes"] or "")),
                 n_club,
                 n_level,
+                n_home_club,
+                n_home_level,
+                n_neutral,
                 n_season,
                 str(payload.get("match_date", existing["match_date"])),
                 str(payload.get("last_mode", existing["last_mode"])),
@@ -5309,9 +5321,193 @@ def api_detach_project_clip(project_id: int, clip_id: int) -> dict[str, Any]:
     return {"ok": True}
 
 
+def _upsert_club_directory_entry(
+    conn: Any,
+    club_name: str,
+    age_group: str = "",
+    league: str = "Eigene Einträge",
+    team_label: str = "",
+    region: str = "",
+    season: str = "2026/2027",
+    country: str = "CUSTOM",
+    is_builtin: int = 0,
+) -> Optional[dict[str, Any]]:
+    cname = str(club_name or "").strip()[:120]
+    if not cname:
+        return None
+    ag = str(age_group or "").strip()[:80]
+    lg = str(league or "Eigene Einträge").strip()[:100] or "Eigene Einträge"
+    tl = str(team_label or "").strip()[:40]
+    rg = str(region or "").strip()[:80]
+    sn = str(season or "2026/2027").strip()[:30]
+    ctry = str(country or "CUSTOM").strip().upper()[:12] or "CUSTOM"
+    existing = conn.execute(
+        """
+        SELECT * FROM club_directory
+        WHERE LOWER(TRIM(club_name)) = LOWER(TRIM(?))
+          AND LOWER(TRIM(COALESCE(age_group, ''))) = LOWER(TRIM(?))
+        LIMIT 1
+        """,
+        (cname, ag),
+    ).fetchone()
+    if existing:
+        d = dict(existing)
+        d["is_builtin"] = bool(d.get("is_builtin", 0))
+        d["country"] = str(d.get("country") or "DE")
+        return d
+    now = utc_now_iso()
+    cur = conn.execute(
+        """
+        INSERT OR IGNORE INTO club_directory
+            (club_name, team_label, league, age_group, region, season, country, is_builtin, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (cname, tl, lg, ag, rg, sn, ctry, int(bool(is_builtin)), now),
+    )
+    row = conn.execute("SELECT * FROM club_directory WHERE id = ?", (cur.lastrowid,)).fetchone()
+    if not row:
+        row = conn.execute(
+            "SELECT * FROM club_directory WHERE LOWER(TRIM(club_name)) = LOWER(TRIM(?)) LIMIT 1",
+            (cname,),
+        ).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["is_builtin"] = bool(d.get("is_builtin", 0))
+    d["country"] = str(d.get("country") or ctry)
+    return d
+
+
 @router.get("/clubs/history")
 def api_club_history(club: str = Query("")) -> list[dict[str, Any]]:
     return _proj.get_club_history(club)
+
+
+@router.get("/clubs/directory")
+def api_club_directory(
+    league: str = Query(""),
+    age_group: str = Query(""),
+    country: str = Query(""),
+    q: str = Query(""),
+) -> dict[str, Any]:
+    lg_f = str(league or "").strip()
+    ag_f = str(age_group or "").strip().lower()
+    ctry_f = str(country or "").strip().upper()
+    q_f = str(q or "").strip().lower()
+    with get_db() as conn:
+        all_rows = conn.execute(
+            "SELECT * FROM club_directory ORDER BY is_builtin DESC, country ASC, league ASC, club_name ASC"
+        ).fetchall()
+        league_order: list[str] = []
+        seen_lg: set[str] = set()
+        country_counts: dict[str, int] = {}
+        items: list[dict[str, Any]] = []
+        unique_map: dict[str, str] = {}
+
+        def _add_unique(name: Any) -> None:
+            s = str(name or "").strip()
+            if not s:
+                return
+            k = s.lower()
+            if k not in unique_map:
+                unique_map[k] = s
+
+        for r in all_rows:
+            ctry = str(r["country"] if "country" in r.keys() and r["country"] else ("DE" if r["is_builtin"] else "CUSTOM")).strip().upper()
+            country_counts[ctry] = country_counts.get(ctry, 0) + 1
+            lg = str(r["league"] or "").strip()
+            if lg and lg not in seen_lg:
+                seen_lg.add(lg)
+                league_order.append(lg)
+            _add_unique(r["club_name"])
+
+            if ctry_f and ctry_f != "ALL" and ctry != ctry_f:
+                continue
+            if lg_f and lg_f.lower() != "all" and lg.lower() != lg_f.lower():
+                continue
+            ag = str(r["age_group"] or "").strip()
+            if ag_f and ag_f not in ag.lower():
+                continue
+            if q_f:
+                hay = f"{r['club_name']} {r['team_label']} {lg} {ag} {r['region']} {ctry}".lower()
+                if q_f not in hay:
+                    continue
+            d = dict(r)
+            d["is_builtin"] = bool(d.get("is_builtin", 0))
+            d["country"] = ctry
+            items.append(d)
+
+        for trow in conn.execute("SELECT club FROM teams WHERE TRIM(COALESCE(club, '')) != ''").fetchall():
+            _add_unique(trow["club"])
+        for vrow in conn.execute("SELECT home_club, opponent_club, opponent FROM videos").fetchall():
+            _add_unique(vrow["home_club"])
+            _add_unique(vrow["opponent_club"] or vrow["opponent"])
+
+    preferred_leagues = [
+        "Regionalliga Nord mA",
+        "Regionalliga Nord mB",
+        "Regionalliga Nord wA",
+        "Regionalliga Nord wB",
+        "JBLH / HRN Nord (Nachbarn & Quali)",
+        "FAP Sub-20 Masc. (PO.04 / NXT 20)",
+        "FAP Sub-18 Masc. 1.ª Div. (PO.06)",
+        "FAP Sub-18 Fem. (PO.12)",
+        "FAP Sub-16 Masc. (PO.08)",
+        "FAP Sub-16 Fem. (PO.13)",
+        "FAP Sub-20 Fem. & Sub-14 / Ilhas",
+    ]
+    ordered_leagues = [lg for lg in preferred_leagues if lg in seen_lg]
+    for lg in league_order:
+        if lg not in ordered_leagues:
+            ordered_leagues.append(lg)
+
+    country_order = ["DE", "PT", "CUSTOM"]
+    countries = [
+        {"code": c, "count": country_counts[c]}
+        for c in country_order
+        if country_counts.get(c, 0) > 0
+    ]
+    for c, cnt in sorted(country_counts.items()):
+        if c not in country_order:
+            countries.append({"code": c, "count": cnt})
+
+    return {
+        "countries": countries,
+        "leagues": ordered_leagues,
+        "items": items,
+        "unique_clubs": sorted(unique_map.values(), key=lambda x: x.lower()),
+    }
+
+
+@router.post("/clubs/directory")
+def api_create_club_directory_entry(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    cname = str(payload.get("club_name") or "").strip()[:120]
+    if not cname:
+        raise HTTPException(status_code=400, detail="Vereinsname ist erforderlich.")
+    with get_db() as conn:
+        entry = _upsert_club_directory_entry(
+            conn,
+            club_name=cname,
+            age_group=str(payload.get("age_group") or ""),
+            league=str(payload.get("league") or "Eigene Einträge"),
+            team_label=str(payload.get("team_label") or ""),
+            region=str(payload.get("region") or ""),
+            season=str(payload.get("season") or "2026/2027"),
+            country=str(payload.get("country") or "CUSTOM"),
+            is_builtin=0,
+        )
+    if not entry:
+        raise HTTPException(status_code=400, detail="Eintrag konnte nicht angelegt werden.")
+    return entry
+
+
+@router.delete("/clubs/directory/{entry_id}")
+def api_delete_club_directory_entry(entry_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        cur = conn.execute("DELETE FROM club_directory WHERE id = ?", (int(entry_id),))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Vereinseintrag nicht gefunden.")
+    return {"ok": True}
 
 
 @router.get("/players/{player_id}/history")
@@ -5323,10 +5519,14 @@ def api_player_history(player_id: int) -> dict[str, Any]:
 
 
 @router.get("/videos/{video_id}/prep-preview")
-def api_video_prep_preview(video_id: int) -> dict[str, Any]:
+def api_video_prep_preview(
+    video_id: int,
+    scene: int = Query(0),
+    t: Optional[float] = Query(None),
+) -> dict[str, Any]:
     video = _get_video_or_404(video_id)
     try:
-        return generate_prep_preview(video)
+        return generate_prep_preview(video, scene_index=scene, override_time=t)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
@@ -5334,14 +5534,19 @@ def api_video_prep_preview(video_id: int) -> dict[str, Any]:
 
 
 @router.get("/videos/{video_id}/prep-preview-image")
-def api_video_prep_preview_image(video_id: int):
-    img_path = THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"
+def api_video_prep_preview_image(video_id: int, scene: int = Query(0)):
+    s_idx = max(0, min(3, int(scene or 0)))
+    img_path = THUMBNAILS_DIR / f"prep_preview_v{video_id}_s{s_idx}.jpg"
     if not img_path.exists():
-        video = _get_video_or_404(video_id)
-        try:
-            generate_prep_preview(video)
-        except Exception as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+        legacy = THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"
+        if legacy.exists():
+            img_path = legacy
+        else:
+            video = _get_video_or_404(video_id)
+            try:
+                generate_prep_preview(video, scene_index=s_idx)
+            except Exception as exc:
+                raise HTTPException(status_code=404, detail=str(exc))
     return FileResponse(str(img_path), media_type="image/jpeg")
 
 

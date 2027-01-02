@@ -167,6 +167,14 @@ class PrepQueueManager:
                 own_hex = str(item.get("own_color_hex") or "").strip()
                 opp_hex = str(item.get("opponent_color_hex") or "").strip()
                 ref_hex = str(item.get("referee_color_hex") or "").strip()
+                kit_profiles = item.get("kit_profiles") if isinstance(item.get("kit_profiles"), dict) else {}
+                kit_profiles_json = safe_json_dumps(kit_profiles)
+                if not own_hex and isinstance(kit_profiles.get("own"), list) and kit_profiles["own"]:
+                    own_hex = str(kit_profiles["own"][0].get("jersey_hex") or "").strip()
+                if not opp_hex and isinstance(kit_profiles.get("opponent"), list) and kit_profiles["opponent"]:
+                    opp_hex = str(kit_profiles["opponent"][0].get("jersey_hex") or "").strip()
+                if not ref_hex and isinstance(kit_profiles.get("referee"), list) and kit_profiles["referee"]:
+                    ref_hex = str(kit_profiles["referee"][0].get("jersey_hex") or "").strip()
                 skip_pauses = 1 if item.get("skip_pauses", True) else 0
                 exclude_np = 1 if item.get("exclude_non_players", True) else 0
                 cpu_profile = normalize_cpu_profile(item.get("cpu_profile", "balanced"))
@@ -192,7 +200,7 @@ class PrepQueueManager:
                         """
                         UPDATE analysis_queue
                         SET scope = ?, target_player_ids_json = ?, target_jerseys_json = ?,
-                            own_color_hex = ?, opponent_color_hex = ?, referee_color_hex = ?,
+                            own_color_hex = ?, opponent_color_hex = ?, referee_color_hex = ?, kit_profiles_json = ?,
                             skip_pauses = ?, exclude_non_players = ?, cpu_profile = ?,
                             status = 'queued', checkpoint_sec = ?, error = '', updated_at = ?
                         WHERE id = ?
@@ -204,6 +212,7 @@ class PrepQueueManager:
                             own_hex,
                             opp_hex,
                             ref_hex,
+                            kit_profiles_json,
                             skip_pauses,
                             exclude_np,
                             cpu_profile,
@@ -218,10 +227,10 @@ class PrepQueueManager:
                         """
                         INSERT INTO analysis_queue
                             (video_id, scope, target_player_ids_json, target_jerseys_json,
-                             own_color_hex, opponent_color_hex, referee_color_hex,
+                             own_color_hex, opponent_color_hex, referee_color_hex, kit_profiles_json,
                              skip_pauses, exclude_non_players, cpu_profile,
                              status, progress_pct, checkpoint_sec, summary_json, error, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued', 0.0, ?, '{}', '', ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued', 0.0, ?, '{}', '', ?, ?)
                         """,
                         (
                             video_id,
@@ -231,6 +240,7 @@ class PrepQueueManager:
                             own_hex,
                             opp_hex,
                             ref_hex,
+                            kit_profiles_json,
                             skip_pauses,
                             exclude_np,
                             cpu_profile,
@@ -242,27 +252,108 @@ class PrepQueueManager:
                     added_ids.append(int(cur.lastrowid))
 
                 # Optional structured match metadata save right alongside enqueue
-                if any(k in item for k in ("opponent_club", "opponent_team_level", "match_date", "season_label")):
+                if any(
+                    k in item
+                    for k in (
+                        "team_id",
+                        "home_club",
+                        "home_team_level",
+                        "is_neutral_scouting",
+                        "opponent_club",
+                        "opponent_team_level",
+                        "match_date",
+                        "season_label",
+                    )
+                ):
                     v_full = conn.execute(
-                        "SELECT opponent, opponent_club, opponent_team_level, match_date, season_label FROM videos WHERE id = ?",
+                        """
+                        SELECT team_id, opponent, opponent_club, opponent_team_level,
+                               home_club, home_team_level, is_neutral_scouting, match_date, season_label
+                        FROM videos WHERE id = ?
+                        """,
                         (video_id,),
                     ).fetchone()
                     if v_full:
-                        n_club = str(item.get("opponent_club", v_full["opponent_club"] or "")).strip()
-                        n_lvl = str(item.get("opponent_team_level", v_full["opponent_team_level"] or "")).strip()
-                        n_date = str(item.get("match_date", v_full["match_date"] or "")).strip()
-                        n_season = str(item.get("season_label", v_full["season_label"] or "")).strip()
+                        n_neutral = (
+                            1 if item.get("is_neutral_scouting") else 0
+                        ) if "is_neutral_scouting" in item else int(v_full["is_neutral_scouting"] or 0)
+                        n_team_id = v_full["team_id"]
+                        n_home_club = str(item.get("home_club", v_full["home_club"] or "") or "").strip()
+                        n_home_lvl = str(item.get("home_team_level", v_full["home_team_level"] or "") or "").strip()
+
+                        if n_neutral:
+                            if "team_id" in item and item.get("team_id") in (None, "", 0, "0"):
+                                n_team_id = None
+                        elif "team_id" in item and item.get("team_id") not in (None, "", 0, "0"):
+                            try:
+                                cand_tid = int(item["team_id"])
+                            except (TypeError, ValueError):
+                                cand_tid = 0
+                            if cand_tid > 0:
+                                trow = conn.execute(
+                                    "SELECT id, name, club FROM teams WHERE id = ?",
+                                    (cand_tid,),
+                                ).fetchone()
+                                if trow:
+                                    n_team_id = int(trow["id"])
+                                    if not n_home_club:
+                                        n_home_club = str(trow["club"] or trow["name"] or "").strip()
+                                    if not n_home_lvl and trow["club"] and trow["name"]:
+                                        n_home_lvl = str(trow["name"]).strip()
+
+                        n_club = str(item.get("opponent_club", v_full["opponent_club"] or "") or "").strip()
+                        n_lvl = str(item.get("opponent_team_level", v_full["opponent_team_level"] or "") or "").strip()
+                        n_date = str(item.get("match_date", v_full["match_date"] or "") or "").strip()
+                        n_season = str(item.get("season_label", v_full["season_label"] or "") or "").strip()
                         n_opp = str(v_full["opponent"] or "").strip()
                         if n_club and not n_opp:
                             n_opp = f"{n_club} ({n_lvl})" if n_lvl else n_club
                         conn.execute(
                             """
                             UPDATE videos
-                            SET opponent = ?, opponent_club = ?, opponent_team_level = ?, match_date = ?, season_label = ?
+                            SET team_id = ?, opponent = ?, opponent_club = ?, opponent_team_level = ?,
+                                home_club = ?, home_team_level = ?, is_neutral_scouting = ?,
+                                match_date = ?, season_label = ?
                             WHERE id = ?
                             """,
-                            (n_opp, n_club, n_lvl, n_date, n_season, video_id),
+                            (
+                                n_team_id,
+                                n_opp,
+                                n_club,
+                                n_lvl,
+                                n_home_club,
+                                n_home_lvl,
+                                n_neutral,
+                                n_date,
+                                n_season,
+                                video_id,
+                            ),
                         )
+
+                        # Auto-register custom clubs into club_directory so future dropdowns find them
+                        for cname, ag in ((n_home_club, n_home_lvl), (n_club, n_lvl)):
+                            cname_s = str(cname or "").strip()[:120]
+                            if not cname_s:
+                                continue
+                            ag_s = str(ag or "").strip()[:80]
+                            exists_dir = conn.execute(
+                                """
+                                SELECT 1 FROM club_directory
+                                WHERE LOWER(TRIM(club_name)) = LOWER(TRIM(?))
+                                  AND LOWER(TRIM(COALESCE(age_group, ''))) = LOWER(TRIM(?))
+                                LIMIT 1
+                                """,
+                                (cname_s, ag_s),
+                            ).fetchone()
+                            if not exists_dir:
+                                conn.execute(
+                                    """
+                                    INSERT OR IGNORE INTO club_directory
+                                        (club_name, team_label, league, age_group, region, season, is_builtin, created_at)
+                                    VALUES (?, '', 'Eigene Einträge', ?, '', ?, 0, ?)
+                                    """,
+                                    (cname_s, ag_s, n_season or "2026/2027", now),
+                                )
 
         with self._lock:
             for qid in added_ids:
@@ -507,6 +598,7 @@ class PrepQueueManager:
                         own_color_hex=(item.get("own_color_hex") or None),
                         opponent_color_hex=(item.get("opponent_color_hex") or None),
                         referee_color_hex=(item.get("referee_color_hex") or None),
+                        kit_profiles=(safe_json_loads(item.get("kit_profiles_json"), {}) or None),
                         exclude_non_players=bool(item.get("exclude_non_players", 1)),
                         skip_pause_intervals=pause_intervals,
                         resume_from_sec=ckpt_sec,
@@ -588,10 +680,13 @@ class PrepQueueManager:
             rows = conn.execute(
                 """
                 SELECT q.*, v.title AS video_title, v.duration, v.opponent, v.opponent_club,
-                       v.opponent_team_level, v.match_date, v.analysis_status, v.analysis_progress_sec,
+                       v.opponent_team_level, v.home_club, v.home_team_level, v.is_neutral_scouting,
+                       v.team_id, t.name AS team_name, t.club AS team_club,
+                       v.match_date, v.analysis_status, v.analysis_progress_sec,
                        v.analysis_scope, v.storage_status
                 FROM analysis_queue q
                 JOIN videos v ON v.id = q.video_id
+                LEFT JOIN teams t ON t.id = v.team_id
                 ORDER BY
                     CASE q.status
                         WHEN 'running' THEN 0
@@ -621,9 +716,15 @@ class PrepQueueManager:
             counts[d["status"]] += 1
             d["target_player_ids"] = safe_json_loads(d.pop("target_player_ids_json", "[]"), [])
             d["target_jerseys"] = safe_json_loads(d.pop("target_jerseys_json", "[]"), [])
+            d["kit_profiles"] = safe_json_loads(d.pop("kit_profiles_json", "{}"), {})
             d["summary"] = safe_json_loads(d.pop("summary_json", "{}"), {})
             d["skip_pauses"] = bool(d.get("skip_pauses", 1))
             d["exclude_non_players"] = bool(d.get("exclude_non_players", 1))
+            d["is_neutral_scouting"] = bool(int(d.get("is_neutral_scouting") or 0))
+            d["home_club"] = str(d.get("home_club") or "")
+            d["home_team_level"] = str(d.get("home_team_level") or "")
+            d["team_name"] = str(d.get("team_name") or "")
+            d["team_club"] = str(d.get("team_club") or "")
             items.append(d)
 
         return {

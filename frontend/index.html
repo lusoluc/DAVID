@@ -1055,11 +1055,13 @@
         <button id="tabTeams" class="active sm">Teams</button>
         <button id="tabPlayers" class="sm">Spieler / Kader</button>
         <button id="tabPlays" class="sm">Spielzüge</button>
+        <button id="tabClubArchive" class="sm" data-i18n="teams.tab_club_archive">🏆 Vereins-Archiv (DE / PT)</button>
       </div>
 
       <div id="paneTeams" class="col">
-        <div class="row">
-          <input id="newTeamName" type="text" placeholder="Neuer Teamname (z. B. Herren 1 / C-Jugend)">
+        <div class="row" style="flex-wrap:wrap;gap:6px">
+          <input id="newTeamClub" type="text" list="npClubDatalist" placeholder="Verein (z. B. Walddörfer SV)" style="flex:1;min-width:160px">
+          <input id="newTeamName" type="text" list="prepLevelDatalist" placeholder="Mannschaft (z. B. mB-Jugend / Herren 1)" style="flex:1;min-width:170px">
           <input id="newTeamColor" type="color" value="#1d4ed8" title="Trikotfarbe Feld" style="width:42px;height:32px;padding:2px">
           <input id="newTeamGkColor" type="color" value="#eab308" title="Torwartfarbe" style="width:42px;height:32px;padding:2px">
           <button id="btnAddTeam" class="primary sm">+ Team</button>
@@ -1069,6 +1071,8 @@
           <tbody id="teamsTableBody"></tbody>
         </table>
       </div>
+
+      <div id="paneClubArchive" class="col hidden" style="gap:10px"></div>
 
       <div id="panePlayers" class="col hidden">
         <div class="row small muted">
@@ -2217,13 +2221,28 @@
   <!-- ================= 3-SÄULEN MODALS ================= -->
   <datalist id="npClubDatalist"></datalist>
   <datalist id="prepLevelDatalist">
-    <option value="1. Herren"></option>
-    <option value="2. Herren"></option>
-    <option value="1. Damen"></option>
+    <option value="mA-Jugend"></option>
+    <option value="mB-Jugend"></option>
+    <option value="wA-Jugend"></option>
+    <option value="wB-Jugend"></option>
+    <option value="mC-Jugend"></option>
+    <option value="wC-Jugend"></option>
     <option value="A-Jugend"></option>
     <option value="B-Jugend"></option>
     <option value="C-Jugend"></option>
     <option value="D-Jugend"></option>
+    <option value="1. Herren"></option>
+    <option value="2. Herren"></option>
+    <option value="1. Damen"></option>
+    <option value="2. Damen"></option>
+    <option value="Sub-20 Masc."></option>
+    <option value="Sub-20 Fem."></option>
+    <option value="Sub-18 Masc."></option>
+    <option value="Sub-18 Fem."></option>
+    <option value="Sub-16 Masc."></option>
+    <option value="Sub-16 Fem."></option>
+    <option value="Sub-14 Masc."></option>
+    <option value="Sub-14 Fem."></option>
   </datalist>
 
   <div id="newProjectModal" class="overlay-backdrop hidden" style="z-index:9200">
@@ -2247,9 +2266,17 @@
             <button type="button" class="topic-chip np-kind-chip" data-kind="custom">📂 Frei</button>
           </div>
         </div>
+        <div>
+          <div class="small muted" data-i18n="projects.team_label">🏠 Mein Team / Spielmodus</div>
+          <select id="npTeamSelect" style="margin-top:4px"></select>
+        </div>
+        <div id="npHomeRow" class="prep-meta-grid hidden">
+          <input id="npHomeClubInput" type="text" list="npClubDatalist" placeholder="Team A – Verein (z. B. TSV Kronshagen)">
+          <input id="npHomeLevelInput" type="text" list="prepLevelDatalist" placeholder="Team A – Altersklasse (z. B. mB-Jugend)">
+        </div>
         <div id="npOpponentRow" class="prep-meta-grid">
-          <input id="npClubInput" type="text" list="npClubDatalist" placeholder="Vereinsname (z. B. TV Musterstadt)">
-          <input id="npLevelInput" type="text" list="prepLevelDatalist" placeholder="Mannschaft (z. B. C-Jugend)">
+          <input id="npClubInput" type="text" list="npClubDatalist" placeholder="Vereinsname (z. B. SG Hamburg-Nord 1)">
+          <input id="npLevelInput" type="text" list="prepLevelDatalist" placeholder="Mannschaft (z. B. mB-Jugend)">
         </div>
         <div>
           <div class="small muted" data-i18n="projects.note_label">Kurze Notiz / Nächster Schritt (optional)</div>
@@ -2285,6 +2312,14 @@
             <option value="ready">Fertig</option>
             <option value="done">Erledigt</option>
           </select>
+        </div>
+        <div>
+          <div class="small muted" data-i18n="projects.team_label">🏠 Mein Team / Spielmodus</div>
+          <select id="peTeamSelect" style="margin-top:4px"></select>
+        </div>
+        <div id="peHomeRow" class="prep-meta-grid hidden">
+          <input id="peHomeClubInput" type="text" list="npClubDatalist" placeholder="Team A – Verein">
+          <input id="peHomeLevelInput" type="text" list="prepLevelDatalist" placeholder="Team A – Altersklasse">
         </div>
         <div class="prep-meta-grid">
           <input id="peClubInput" type="text" list="npClubDatalist" placeholder="Vereinsname">
@@ -2328,6 +2363,7 @@
       <div class="prep-toolbar">
         <button id="btnPrepPickFiles" type="button" class="primary sm" data-i18n="prep.pick_files">⚡ Mehrere Videos vom PC</button>
         <button id="btnPrepPickArchive" type="button" class="sm" data-i18n="prep.pick_archive">📦 Aus Archiv</button>
+        <button id="btnPrepToggleLeagueArchive" type="button" class="sm" data-i18n="prep.league_archive_btn">🏆 Vereins- &amp; Liga-Archiv</button>
         <div class="spacer"></div>
         <select id="prepDefaultScope" style="width:auto" title="Standard-Umfang für neu hinzugefügte Videos">
           <option value="full_index">🧠 Voll-Index (Alle + Gegner)</option>
@@ -2342,6 +2378,7 @@
         </select>
       </div>
       <div id="prepArchivePicker" class="prep-archive-picker hidden"></div>
+      <div id="prepLeagueArchiveDrawer" class="prep-league-drawer hidden"></div>
       <div class="prep-options-row">
         <label class="row small"><input id="prepExcludeNpChk" type="checkbox" checked> <span data-i18n="prep.exclude_np">Schiris, Trainer &amp; Zuschauer automatisch ausblenden</span></label>
         <label class="row small"><input id="prepSkipPausesChk" type="checkbox" checked> <span data-i18n="prep.skip_pauses">Spielpausen überspringen</span></label>
@@ -2367,6 +2404,71 @@
           </div>
           <div id="prepQueueList" class="prep-queue-list"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kitPickerModal" class="overlay-backdrop hidden" style="z-index:9400">
+    <div class="modal-card kit-picker-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="kitPickerTitle" data-i18n="kit_picker.title">Wer ist wer? – Spieler direkt anklicken</h3>
+          <div id="kitPickerSub" class="small muted" data-i18n="kit_picker.subtitle">Tippe einfach auf 1–3 Spieler je Rolle. Trikot &amp; Hose werden automatisch erkannt – keine Farbcodes nötig.</div>
+        </div>
+        <button data-close="kitPickerModal" type="button" class="ghost sm">✕</button>
+      </div>
+
+      <!-- Readiness Traffic Light -->
+      <div id="kitReadinessBar" class="kit-readiness-bar is-red">
+        <span id="kitReadinessPct" class="kit-readiness-pct">0 %</span>
+        <span id="kitReadinessText" class="kit-readiness-text">Bitte tippe zuerst 1 Spieler deines Teams an.</span>
+        <div class="kit-readiness-track"><div id="kitReadinessFill" class="kit-readiness-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- 4 Role Cards -->
+      <div id="kitRoleCards" class="kit-role-cards"></div>
+
+      <!-- Misclick Warning Banner (inline, non-blocking) -->
+      <div id="kitMisclickBanner" class="kit-misclick-banner hidden">
+        <span id="kitMisclickText" class="small">Sieht ganz anders aus als Klick 1 – wirklich dasselbe Team?</span>
+        <div class="row" style="gap:6px">
+          <button id="btnKitMisclickYes" type="button" class="primary sm">Ja, hinzufügen</button>
+          <button id="btnKitMisclickNo" type="button" class="ghost sm">Abbrechen</button>
+        </div>
+      </div>
+
+      <!-- Scene Switcher & Spectator Filter Info -->
+      <div class="kit-scene-bar">
+        <div id="kitSceneButtons" class="row" style="gap:5px;flex-wrap:wrap"></div>
+        <button id="btnKitNextScene" type="button" class="sm" data-i18n="kit_picker.next_scene">🔄 Andere Szene</button>
+        <div class="spacer"></div>
+        <span id="kitSpectatorChip" class="pillar-status-pill is-gold hidden"></span>
+        <label class="row small muted" style="gap:6px;white-space:nowrap" title="Optional: Blendet sitzende Zuschauer direkt am unteren Bildrand aus">
+          <span data-i18n="kit_picker.bottom_cut">✂ Unterer Rand:</span>
+          <input id="kitBottomCutSlider" type="range" min="55" max="100" step="1" value="100" style="width:110px">
+          <span id="kitBottomCutVal" class="mono">Aus</span>
+        </label>
+      </div>
+
+      <!-- Large Interactive Hall Image + Live Recolored Boxes -->
+      <div id="kitStageWrap" class="kit-stage-wrap">
+        <img id="kitStageImg" class="kit-stage-img" src="" alt="Spielszene">
+        <div id="kitBottomCutMask" class="kit-bottom-cut-mask hidden">
+          <span data-i18n="kit_picker.cut_mask_label">✂ Zuschauer-Bereich (wird ignoriert)</span>
+        </div>
+        <div id="kitOverlayLayer" class="kit-overlay-layer"></div>
+        <div id="kitStageLoading" class="kit-stage-loading hidden">⏳ Suche bestes Spielbild &amp; filtere sitzende Zuschauer…</div>
+      </div>
+
+      <!-- Quick Cutouts Strip (real enlarged player photos, zero abstract letters!) -->
+      <div class="col" style="gap:5px">
+        <div class="small muted" data-i18n="kit_picker.cutouts_hint">Oder schnell einen erkannten Spielertyp antippen (Trikot + Hose):</div>
+        <div id="kitCutoutsStrip" class="kit-cutouts-strip"></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button id="btnKitResetAll" type="button" class="ghost sm" data-i18n="kit_picker.reset">↺ Zurücksetzen</button>
+        <button id="btnKitApply" type="button" class="primary lg" data-i18n="kit_picker.apply">✓ Auswahl übernehmen</button>
       </div>
     </div>
   </div>

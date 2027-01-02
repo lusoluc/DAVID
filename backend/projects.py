@@ -19,7 +19,8 @@ def _hydrate_project_row(conn: Any, row: Any) -> dict[str, Any]:
     vrows = conn.execute(
         """
         SELECT v.id, v.title, v.duration, v.match_date, v.opponent, v.opponent_club,
-               v.opponent_team_level, v.analysis_status, v.analysis_progress_sec, v.analysis_scope
+               v.opponent_team_level, v.home_club, v.home_team_level, v.is_neutral_scouting,
+               v.team_id, v.analysis_status, v.analysis_progress_sec, v.analysis_scope
         FROM project_videos pv
         JOIN videos v ON v.id = pv.video_id
         WHERE pv.project_id = ?
@@ -28,6 +29,8 @@ def _hydrate_project_row(conn: Any, row: Any) -> dict[str, Any]:
         (pid,),
     ).fetchall()
     vids = [dict(v) for v in vrows]
+    for vv in vids:
+        vv["is_neutral_scouting"] = bool(int(vv.get("is_neutral_scouting") or 0))
     vid_ids = [int(v["id"]) for v in vids]
 
     clip_count = int(
@@ -56,6 +59,19 @@ def _hydrate_project_row(conn: Any, row: Any) -> dict[str, Any]:
             if lrow:
                 last_video_title = str(lrow["title"] or "")
 
+    team_name = ""
+    team_club = ""
+    if d.get("team_id"):
+        trow = conn.execute("SELECT name, club FROM teams WHERE id = ?", (int(d["team_id"]),)).fetchone()
+        if trow:
+            team_name = str(trow["name"] or "")
+            team_club = str(trow["club"] or "")
+
+    d["home_club"] = str(d.get("home_club") or "")
+    d["home_team_level"] = str(d.get("home_team_level") or "")
+    d["is_neutral_scouting"] = bool(int(d.get("is_neutral_scouting") or 0))
+    d["team_name"] = team_name
+    d["team_club"] = team_club
     d["video_ids"] = vid_ids
     d["videos"] = vids
     d["video_count"] = len(vids)
@@ -110,6 +126,9 @@ def create_project(payload: dict[str, Any]) -> dict[str, Any]:
     topic = str(payload.get("topic") or ("gegner" if kind == "opponent" else ("abwehr" if kind == "team_weakness" else "spielzuege"))).strip()
     opp_club = str(payload.get("opponent_club") or "").strip()[:120]
     opp_level = str(payload.get("opponent_team_level") or "").strip()[:80]
+    home_club = str(payload.get("home_club") or "").strip()[:120]
+    home_level = str(payload.get("home_team_level") or "").strip()[:80]
+    is_neutral = 1 if payload.get("is_neutral_scouting") else 0
     note = str(payload.get("next_step_note") or "").strip()[:400]
     raw_vids = payload.get("video_ids") or []
     vid_ids: list[int] = []
@@ -130,9 +149,10 @@ def create_project(payload: dict[str, Any]) -> dict[str, Any]:
             """
             INSERT INTO projects
                 (name, kind, status, team_id, opponent_club, opponent_team_level,
+                 home_club, home_team_level, is_neutral_scouting,
                  focus_player_id, mode, topic, last_video_id, last_timestamp,
                  next_step_note, ui_state_json, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 name,
@@ -141,6 +161,9 @@ def create_project(payload: dict[str, Any]) -> dict[str, Any]:
                 team_id,
                 opp_club,
                 opp_level,
+                home_club,
+                home_level,
+                is_neutral,
                 focus_player_id,
                 mode,
                 topic,
@@ -194,6 +217,11 @@ def update_project(project_id: int, payload: dict[str, Any]) -> Optional[dict[st
         last_ts = max(0.0, float(payload.get("last_timestamp", existing["last_timestamp"] or 0.0)))
         opp_club = str(payload.get("opponent_club", existing["opponent_club"] or "")).strip()[:120]
         opp_level = str(payload.get("opponent_team_level", existing["opponent_team_level"] or "")).strip()[:80]
+        home_club = str(payload.get("home_club", existing["home_club"] if "home_club" in existing.keys() else "") or "").strip()[:120]
+        home_level = str(payload.get("home_team_level", existing["home_team_level"] if "home_team_level" in existing.keys() else "") or "").strip()[:80]
+        is_neutral = (
+            1 if payload.get("is_neutral_scouting") else 0
+        ) if "is_neutral_scouting" in payload else int(existing["is_neutral_scouting"] if "is_neutral_scouting" in existing.keys() else 0)
         mode = str(payload.get("mode", existing["mode"] or "full")).strip()
         topic = str(payload.get("topic", existing["topic"] or "spielzuege")).strip()
         note = str(payload.get("next_step_note", existing["next_step_note"] or "")).strip()[:400]
@@ -205,6 +233,7 @@ def update_project(project_id: int, payload: dict[str, Any]) -> Optional[dict[st
             """
             UPDATE projects
             SET name = ?, kind = ?, status = ?, team_id = ?, opponent_club = ?, opponent_team_level = ?,
+                home_club = ?, home_team_level = ?, is_neutral_scouting = ?,
                 focus_player_id = ?, mode = ?, topic = ?, last_video_id = ?, last_timestamp = ?,
                 next_step_note = ?, ui_state_json = ?, updated_at = ?
             WHERE id = ?
@@ -216,6 +245,9 @@ def update_project(project_id: int, payload: dict[str, Any]) -> Optional[dict[st
                 team_id,
                 opp_club,
                 opp_level,
+                home_club,
+                home_level,
+                is_neutral,
                 focus_player_id,
                 mode,
                 topic,
@@ -292,53 +324,77 @@ def get_club_history(club_query: str = "") -> list[dict[str, Any]]:
     with get_db() as conn:
         vrows = conn.execute(
             """
-            SELECT id, title, opponent, opponent_club, opponent_team_level, match_date, season_label,
+            SELECT id, title, opponent, opponent_club, opponent_team_level,
+                   home_club, home_team_level, is_neutral_scouting, match_date, season_label,
                    analysis_status, duration
             FROM videos
-            WHERE TRIM(COALESCE(opponent_club, '')) != '' OR TRIM(COALESCE(opponent, '')) != ''
+            WHERE TRIM(COALESCE(opponent_club, '')) != ''
+               OR TRIM(COALESCE(opponent, '')) != ''
+               OR TRIM(COALESCE(home_club, '')) != ''
             ORDER BY match_date DESC, id DESC
             """
         ).fetchall()
         prows = conn.execute(
-            "SELECT id, name, kind, status, opponent_club, opponent_team_level, updated_at FROM projects WHERE TRIM(COALESCE(opponent_club, '')) != ''"
+            "SELECT id, name, kind, status, opponent_club, opponent_team_level, home_club, home_team_level, updated_at FROM projects WHERE TRIM(COALESCE(opponent_club, '')) != '' OR TRIM(COALESCE(home_club, '')) != ''"
         ).fetchall()
 
     clubs: dict[str, dict[str, Any]] = {}
-    for vr in vrows:
-        club = str(vr["opponent_club"] or vr["opponent"] or "").strip()
+    seen_club_video: set[tuple[str, int]] = set()
+
+    def _add_video_club(vr: Any, club_raw: str, level_raw: str, role: str) -> None:
+        club = str(club_raw or "").strip()
         if not club:
-            continue
+            return
         if q and q not in club.lower():
-            continue
+            return
         key = club.lower()
-        lvl = str(vr["opponent_team_level"] or "Unbekannt").strip() or "Unbekannt"
+        vid_id = int(vr["id"])
+        if (key, vid_id) in seen_club_video:
+            return
+        seen_club_video.add((key, vid_id))
+        lvl = str(level_raw or "Unbekannt").strip() or "Unbekannt"
         bucket = clubs.setdefault(key, {"club": club, "levels": defaultdict(list), "projects": [], "total_videos": 0})
         bucket["levels"][lvl].append({
-            "video_id": int(vr["id"]),
+            "video_id": vid_id,
             "title": vr["title"],
             "match_date": vr["match_date"] or "",
             "season_label": vr["season_label"] or "",
             "analysis_status": vr["analysis_status"] or "none",
             "duration": float(vr["duration"] or 0.0),
+            "role": role,
         })
         bucket["total_videos"] += 1
 
+    for vr in vrows:
+        _add_video_club(vr, vr["opponent_club"] or vr["opponent"] or "", vr["opponent_team_level"] or "", "opponent")
+        if vr["home_club"]:
+            _add_video_club(vr, vr["home_club"], vr["home_team_level"] or "", "home")
+
+    seen_club_proj: set[tuple[str, int]] = set()
     for pr in prows:
-        club = str(pr["opponent_club"] or "").strip()
-        if not club:
-            continue
-        if q and q not in club.lower():
-            continue
-        key = club.lower()
-        bucket = clubs.setdefault(key, {"club": club, "levels": defaultdict(list), "projects": [], "total_videos": 0})
-        bucket["projects"].append({
-            "project_id": int(pr["id"]),
-            "name": pr["name"],
-            "kind": pr["kind"],
-            "status": pr["status"],
-            "opponent_team_level": pr["opponent_team_level"] or "",
-            "updated_at": pr["updated_at"],
-        })
+        for club_raw, lvl_raw in (
+            (pr["opponent_club"] or "", pr["opponent_team_level"] or ""),
+            (pr["home_club"] or "", pr["home_team_level"] or ""),
+        ):
+            club = str(club_raw).strip()
+            if not club:
+                continue
+            if q and q not in club.lower():
+                continue
+            key = club.lower()
+            pid = int(pr["id"])
+            if (key, pid) in seen_club_proj:
+                continue
+            seen_club_proj.add((key, pid))
+            bucket = clubs.setdefault(key, {"club": club, "levels": defaultdict(list), "projects": [], "total_videos": 0})
+            bucket["projects"].append({
+                "project_id": pid,
+                "name": pr["name"],
+                "kind": pr["kind"],
+                "status": pr["status"],
+                "opponent_team_level": lvl_raw,
+                "updated_at": pr["updated_at"],
+            })
 
     out: list[dict[str, Any]] = []
     for data in clubs.values():

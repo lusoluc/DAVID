@@ -1,11 +1,36 @@
-/* Säule 2: Multi-Video Overnight Preparation Workbench */
+/* Säule 2: Multi-Video Overnight Preparation Workbench + Interactive „Wer-ist-wer?“ Kit-Picker Studio */
 window.DavidPrepWorkbench = (() => {
-  let draftItems = []; // [{ video, scope, targetJerseys, ownHex, oppHex, refHex, club, level, matchDate, preview, previewLoading }]
+  // draft: { video, scope, targetJerseys, teamId, isNeutralScouting, homeClub, homeLevel, club, level, matchDate, inlineNewTeamOpen, preview, previewLoading, kitProfiles }
+  // kitProfiles: { own: [...], opponent: [...], gk: [...], referee: [...], bottom_cut_y: 1.0 }
+  let draftItems = [];
   let queueStatus = null;
   let pollTimer = null;
   let onQueueUpdated = () => {};
+  let onTeamsChanged = async () => {};
   let toast = () => {};
   let getState = () => ({});
+
+  // Multi-club & international league archive state (DE RL Nord + PT FAP Youth)
+  let teamsCache = [];
+  let clubDirectory = { countries: [], leagues: [], items: [], unique_clubs: [] };
+  let activeCountryFilter = null; // null -> auto from UI lang ("DE" | "PT" | "all")
+  let activeLeagueFilter = "all";
+  let leagueSearchQuery = "";
+  let leagueAssignTarget = "opponent"; // "opponent" | "home" | "new_team"
+  let activeDraftForArchive = 0;
+
+  // Active Kit-Picker Studio state
+  let kpDraftIdx = -1;
+  let kpActiveRole = "own"; // "own" | "opponent" | "gk" | "referee"
+  let kpPendingMisclick = null; // { player, role }
+  let kpLoading = false;
+
+  const ROLE_DEFS = [
+    { key: "own", icon: "🏠", labelKey: "kit_picker.role_own", fallback: "Eigenes Team", required: true, color: "#22c55e" },
+    { key: "opponent", icon: "🎯", labelKey: "kit_picker.role_opp", fallback: "Gegner", required: true, color: "#ef4444" },
+    { key: "gk", icon: "🧤", labelKey: "kit_picker.role_gk", fallback: "Torwart", required: false, color: "#3b82f6" },
+    { key: "referee", icon: "🦓", labelKey: "kit_picker.role_ref", fallback: "Schiedsrichter", required: false, color: "#eab308" },
+  ];
 
   function _t(key, fallback) {
     const fn = window.DavidI18n?.t;
@@ -30,6 +55,112 @@ window.DavidPrepWorkbench = (() => {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
 
+  function emptyKitProfiles() {
+    return { own: [], opponent: [], gk: [], referee: [], bottom_cut_y: 1.0 };
+  }
+
+  function ensureKitProfiles(d) {
+    if (!d.kitProfiles || typeof d.kitProfiles !== "object") {
+      d.kitProfiles = emptyKitProfiles();
+    }
+    ["own", "opponent", "gk", "referee"].forEach((k) => {
+      if (!Array.isArray(d.kitProfiles[k])) d.kitProfiles[k] = [];
+    });
+    if (typeof d.kitProfiles.bottom_cut_y !== "number") d.kitProfiles.bottom_cut_y = 1.0;
+    return d.kitProfiles;
+  }
+
+  // Exact same perceptual CIELAB delta-E formula as backend/analyzer.py for live preview!
+  function labDist(l1, l2) {
+    if (!Array.isArray(l1) || !Array.isArray(l2) || l1.length < 3 || l2.length < 3) return 999;
+    const dl = Number(l1[0]) - Number(l2[0]);
+    const da = Number(l1[1]) - Number(l2[1]);
+    const db = Number(l1[2]) - Number(l2[2]);
+    return Math.sqrt(dl * dl + da * da + db * db);
+  }
+
+  function kitDist(sample, proto) {
+    const dj = labDist(sample?.jersey_lab, proto?.jersey_lab);
+    if (sample?.shorts_valid !== false && proto?.shorts_valid !== false && proto?.shorts_lab && sample?.shorts_lab) {
+      return 0.70 * dj + 0.30 * labDist(sample.shorts_lab, proto.shorts_lab);
+    }
+    return dj;
+  }
+
+  function minRoleDist(sample, list) {
+    if (!Array.isArray(list) || !list.length) return 999;
+    return Math.min(...list.map((p) => kitDist(sample, p)));
+  }
+
+  function classifyLivePlayer(player, kp) {
+    if (!kp) return "";
+    const cutY = Number(kp.bottom_cut_y ?? 1.0);
+    if (cutY < 0.99 && (Number(player.y) + Number(player.h)) > cutY) {
+      return "cut";
+    }
+    const dOwn = minRoleDist(player, kp.own);
+    const dOpp = minRoleDist(player, kp.opponent);
+    const dGk = minRoleDist(player, kp.gk);
+    const dRef = minRoleDist(player, kp.referee);
+    if (Math.min(dOwn, dOpp, dGk, dRef) >= 900) return "";
+    // Handball Goalkeeper Rule: check GK BEFORE referee!
+    if (dGk < 26 && dGk <= dOwn + 2 && dGk <= dOpp + 2 && dGk <= dRef + 2) return "gk";
+    if (dRef < 24 && dRef < dOwn && dRef < dOpp && dRef < dGk) return "referee";
+    if (dOwn < 900 || dOpp < 900) {
+      if (dOwn <= dOpp && dOwn < 36) return "own";
+      if (dOpp < dOwn && dOpp < 36) return "opponent";
+    }
+    return "";
+  }
+
+  function computeReadiness(kp) {
+    const hasOwn = (kp?.own?.length || 0) > 0;
+    const hasOpp = (kp?.opponent?.length || 0) > 0;
+    const hasGk = (kp?.gk?.length || 0) > 0;
+    const hasRef = (kp?.referee?.length || 0) > 0;
+    if (!hasOwn && !hasOpp) {
+      return {
+        pct: 0,
+        cls: "is-red",
+        shortLabel: _t("kit_picker.badge_open", "🔴 Noch kurz zuordnen"),
+        text: _t("kit_picker.ready_0", "Bitte tippe zuerst 1 Spieler deines Teams im Bild an."),
+      };
+    }
+    if (hasOwn && !hasOpp) {
+      return {
+        pct: 50,
+        cls: "is-gold",
+        shortLabel: _t("kit_picker.badge_half", "🟡 Noch Gegner antippen"),
+        text: _t("kit_picker.ready_50", "Gut! Noch 1 Gegner antippen, damit beide Teams sauber getrennt werden."),
+      };
+    }
+    if (!hasOwn && hasOpp) {
+      return {
+        pct: 50,
+        cls: "is-gold",
+        shortLabel: _t("kit_picker.badge_need_own", "🟡 Eigenes Team fehlt"),
+        text: _t("kit_picker.ready_50_own", "Gut! Jetzt noch 1 Spieler deines eigenen Teams antippen."),
+      };
+    }
+    if (hasOwn && hasOpp && (hasGk || hasRef)) {
+      const pct = hasGk && hasRef ? 100 : 92;
+      return {
+        pct,
+        cls: "is-green",
+        shortLabel: `🟢 ${pct} % ${_t("kit_picker.badge_ready_opt", "Optimal")}`,
+        text: hasGk && hasRef
+          ? _t("kit_picker.ready_100", "Optimal vorbereitet – alle 4 Rollen sitzen!")
+          : _t("kit_picker.ready_92", "Fast perfekt – du kannst optional noch die letzte Rolle ergänzen oder übernehmen."),
+      };
+    }
+    return {
+      pct: 85,
+      cls: "is-green",
+      shortLabel: `🟢 85 % ${_t("kit_picker.badge_ready", "Bereit")}`,
+      text: _t("kit_picker.ready_85", "Super vorbereitet – optional noch Torwart/Schiri antippen oder direkt übernehmen!"),
+    };
+  }
+
   function scopeLabel(scope) {
     if (scope === "quick") return _t("prep.scope_quick", "⚡ Blitz (~30 s)");
     if (scope === "own_team") return _t("prep.scope_own", "🏠 Nur eigenes Team");
@@ -39,6 +170,11 @@ window.DavidPrepWorkbench = (() => {
 
   function isOpen() {
     const m = document.getElementById("prepWorkbenchModal");
+    return Boolean(m && !m.classList.contains("hidden"));
+  }
+
+  function isKitPickerOpen() {
+    const m = document.getElementById("kitPickerModal");
     return Boolean(m && !m.classList.contains("hidden"));
   }
 
@@ -63,47 +199,324 @@ window.DavidPrepWorkbench = (() => {
     }, 1800);
   }
 
-  async function loadPreviewForDraft(draft) {
-    if (!draft || draft.previewLoading || draft.preview) return;
+  async function loadPreviewForDraft(draft, sceneIndex = 0) {
+    if (!draft) return;
     draft.previewLoading = true;
     renderDraftList();
+    if (isKitPickerOpen() && draftItems[kpDraftIdx] === draft) {
+      kpLoading = true;
+      document.getElementById("kitStageLoading")?.classList.remove("hidden");
+    }
     try {
-      const res = await window.DavidAPI.getPrepPreview(draft.video.id);
+      const res = await window.DavidAPI.getPrepPreview(draft.video.id, { scene: sceneIndex });
       draft.preview = res;
-      if (Array.isArray(res.groups)) {
-        res.groups.forEach((g) => {
-          if (g.suggested_role === "own" && !draft.ownHex) draft.ownHex = g.hex;
-          else if (g.suggested_role === "opponent" && !draft.oppHex) draft.oppHex = g.hex;
-          else if (g.suggested_role === "referee" && !draft.refHex) draft.refHex = g.hex;
-        });
-      }
     } catch (_e) {
-      draft.preview = { error: true, groups: [] };
+      if (!draft.preview) draft.preview = { error: true, players: [], clusters: [], scene_times: [] };
     } finally {
       draft.previewLoading = false;
+      kpLoading = false;
+      document.getElementById("kitStageLoading")?.classList.add("hidden");
       renderDraftList();
+      if (isKitPickerOpen() && draftItems[kpDraftIdx] === draft) {
+        renderKitPicker();
+      }
     }
+  }
+
+  function formatTeamOptionLabel(t) {
+    if (!t) return "";
+    const club = String(t.club || "").trim();
+    const name = String(t.name || "").trim();
+    if (club && name && club.toLowerCase() !== name.toLowerCase()) {
+      return `${club} – ${name}`;
+    }
+    return name || club;
+  }
+
+  function getDraftTeamLabels(d) {
+    if (!d) {
+      return {
+        ownName: _t("kit_picker.role_own", "Eigenes Team"),
+        oppName: _t("kit_picker.role_opp", "Gegner"),
+        ownIcon: "🏠",
+      };
+    }
+    if (d.isNeutralScouting) {
+      const h = String(d.homeClub || "").trim();
+      const hl = String(d.homeLevel || "").trim();
+      const o = String(d.club || "").trim();
+      const ol = String(d.level || "").trim();
+      return {
+        ownName: h ? (hl ? `${h} (${hl})` : h) : _t("kit_picker.team_a", "Team A"),
+        oppName: o ? (ol ? `${o} (${ol})` : o) : _t("kit_picker.team_b", "Team B"),
+        ownIcon: "🔵",
+      };
+    }
+    const tObj = teamsCache.find((x) => Number(x.id) === Number(d.teamId));
+    const ownLabel = tObj
+      ? (tObj.club && tObj.name && tObj.club.toLowerCase() !== tObj.name.toLowerCase()
+          ? `${tObj.club} (${tObj.name})`
+          : tObj.name || tObj.club)
+      : _t("kit_picker.role_own", "Eigenes Team");
+    const o = String(d.club || "").trim();
+    const ol = String(d.level || "").trim();
+    return {
+      ownName: ownLabel,
+      oppName: o ? (ol ? `${o} (${ol})` : o) : _t("kit_picker.role_opp", "Gegner"),
+      ownIcon: "🏠",
+    };
+  }
+
+  function syncClubDatalist() {
+    const dl = document.getElementById("npClubDatalist");
+    if (!dl) return;
+    const names = Array.isArray(clubDirectory?.unique_clubs) ? clubDirectory.unique_clubs : [];
+    dl.innerHTML = names.map((c) => `<option value="${esc(c)}"></option>`).join("");
+  }
+
+  async function refreshTeamsAndDirectory() {
+    const [teamsRes, dirRes] = await Promise.all([
+      window.DavidAPI.listTeams().catch(() => teamsCache),
+      window.DavidAPI.listClubDirectory().catch(() => clubDirectory),
+    ]);
+    if (Array.isArray(teamsRes)) teamsCache = teamsRes;
+    if (dirRes && Array.isArray(dirRes.items)) clubDirectory = dirRes;
+    syncClubDatalist();
+  }
+
+  function defaultCountryFromLang() {
+    const lang = String(window.DavidI18n?.getLang?.() || "de").toLowerCase();
+    if (lang === "pt-pt") return "PT";
+    if (lang === "de") return "DE";
+    return "all";
+  }
+
+  function shortLeagueLabel(lg) {
+    const s = String(lg || "");
+    if (s.includes("mA")) return "RL Nord mA";
+    if (s.includes("mB")) return "RL Nord mB";
+    if (s.includes("wA")) return "RL Nord wA";
+    if (s.includes("wB")) return "RL Nord wB";
+    if (s.includes("JBLH")) return "JBLH / Nord";
+    if (s.includes("Sub-20 Masc")) return "FAP Sub-20 M";
+    if (s.includes("Sub-18 Masc")) return "FAP Sub-18 M (PO.06)";
+    if (s.includes("Sub-18 Fem")) return "FAP Sub-18 F";
+    if (s.includes("Sub-16 Masc")) return "FAP Sub-16 M";
+    if (s.includes("Sub-16 Fem")) return "FAP Sub-16 F";
+    if (s.includes("Sub-20 Fem")) return "FAP Sub-20 F / Sub-14";
+    if (s === "Eigene Einträge") return _t("prep.league_custom", "Eigene");
+    return s;
+  }
+
+  function renderLeagueArchiveDrawer() {
+    const drawer = document.getElementById("prepLeagueArchiveDrawer");
+    if (!drawer) return;
+    if (activeCountryFilter === null) activeCountryFilter = defaultCountryFromLang();
+
+    const allItems = Array.isArray(clubDirectory?.items) ? clubDirectory.items : [];
+    const deCnt = allItems.filter((x) => (x.country || "DE") === "DE").length;
+    const ptCnt = allItems.filter((x) => x.country === "PT").length;
+
+    const countryItems = allItems.filter((it) => {
+      if (activeCountryFilter === "all") return true;
+      return String(it.country || "DE").toUpperCase() === activeCountryFilter;
+    });
+
+    const allLeagues = Array.isArray(clubDirectory?.leagues) ? clubDirectory.leagues : [];
+    const leagues = allLeagues.filter((lg) => countryItems.some((x) => x.league === lg));
+    if (activeLeagueFilter !== "all" && !leagues.includes(activeLeagueFilter)) {
+      activeLeagueFilter = "all";
+    }
+
+    const q = leagueSearchQuery.trim().toLowerCase();
+    const filtered = countryItems.filter((it) => {
+      if (activeLeagueFilter !== "all" && it.league !== activeLeagueFilter) return false;
+      if (q) {
+        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const targetIdx = Math.max(0, Math.min(draftItems.length - 1, activeDraftForArchive));
+    const hasDraft = draftItems.length > 0;
+    const targetLabel = hasDraft ? draftItems[targetIdx]?.video?.title || `Video ${targetIdx + 1}` : "";
+
+    const countryPills = `
+      <div class="prep-mode-pills">
+        <button type="button" class="sm ${activeCountryFilter === "DE" ? "active" : ""}" data-la-country="DE">${esc(_t("prep.country_de", "🇩🇪 Deutschland"))} (${deCnt})</button>
+        <button type="button" class="sm ${activeCountryFilter === "PT" ? "active" : ""}" data-la-country="PT">${esc(_t("prep.country_pt", "🇵🇹 Portugal (FAP)"))} (${ptCnt})</button>
+        <button type="button" class="sm ${activeCountryFilter === "all" ? "active" : ""}" data-la-country="all">${esc(_t("prep.country_all", "🌍 Alle"))} (${allItems.length})</button>
+      </div>
+    `;
+
+    const leagueChips = [
+      `<button type="button" class="sm league-filter-chip ${activeLeagueFilter === "all" ? "primary" : ""}" data-la-league="all">${esc(_t("prep.league_all", "Alle"))} (${countryItems.length})</button>`,
+      ...leagues.map((lg) => {
+        const cnt = countryItems.filter((x) => x.league === lg).length;
+        return `<button type="button" class="sm league-filter-chip ${activeLeagueFilter === lg ? "primary" : ""}" data-la-league="${esc(lg)}">${esc(shortLeagueLabel(lg))} (${cnt})</button>`;
+      }),
+    ].join("");
+
+    const clubChips = filtered.length
+      ? filtered
+          .map(
+            (it) => {
+              const flag = it.country === "PT" ? "🇵🇹 " : it.country === "DE" ? "🇩🇪 " : "";
+              const subMeta = it.country === "PT" && it.team_label && it.team_label.startsWith("Zona")
+                ? `${it.age_group || ""} · ${it.team_label}`
+                : (it.age_group || shortLeagueLabel(it.league));
+              return `
+                <button type="button" class="prep-league-chip" data-la-club="${esc(it.club_name)}" data-la-age="${esc(it.age_group || "")}" data-la-label="${esc(it.team_label || "")}">
+                  <strong>${flag}${esc(it.club_name)}</strong>
+                  <span class="small muted">${esc(subMeta)}</span>
+                </button>
+              `;
+            }
+          )
+          .join("")
+      : `<div class="small muted">${esc(_t("prep.league_no_match", "Kein passender Verein gefunden."))}</div>`;
+
+    const draftOpts = draftItems
+      .map((d, i) => `<option value="${i}" ${i === targetIdx ? "selected" : ""}>#${i + 1} ${esc(d.video.title)}</option>`)
+      .join("");
+
+    drawer.innerHTML = `
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <strong class="small">${esc(_t("prep.league_drawer_title", "🏆 Jugend-Liga-Archiv (DE Regionalliga Nord · PT FAP, 2026/2027)"))}</strong>
+          ${countryPills}
+          <select id="laAssignTargetSel" style="width:auto">
+            <option value="opponent" ${leagueAssignTarget === "opponent" ? "selected" : ""}>${esc(_t("prep.assign_to_opp", "→ Gegner / Team B"))}</option>
+            <option value="home" ${leagueAssignTarget === "home" ? "selected" : ""}>${esc(_t("prep.assign_to_home", "→ Team A (Fremdspiel)"))}</option>
+            <option value="new_team" ${leagueAssignTarget === "new_team" ? "selected" : ""}>${esc(_t("prep.assign_to_new_team", "→ Neues eigenes Team"))}</option>
+          </select>
+          ${hasDraft && draftItems.length > 1 ? `<select id="laDraftTargetSel" style="width:auto;max-width:220px" title="${esc(targetLabel)}">${draftOpts}</select>` : ""}
+        </div>
+        <button type="button" class="ghost sm" id="btnCloseLeagueDrawer">✕</button>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${leagueChips}
+        <input id="laSearchInput" type="text" value="${esc(leagueSearchQuery)}" placeholder="${esc(_t("prep.league_search_ph", "Verein suchen…"))}" style="width:170px;margin-left:auto">
+      </div>
+      <div class="prep-league-grid">${clubChips}</div>
+    `;
+
+    drawer.querySelector("#btnCloseLeagueDrawer")?.addEventListener("click", () => {
+      drawer.classList.add("hidden");
+    });
+    drawer.querySelectorAll("[data-la-country]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCountryFilter = btn.dataset.laCountry || "all";
+        activeLeagueFilter = "all";
+        renderLeagueArchiveDrawer();
+      });
+    });
+    drawer.querySelector("#laAssignTargetSel")?.addEventListener("change", (ev) => {
+      leagueAssignTarget = ev.target.value;
+    });
+    drawer.querySelector("#laDraftTargetSel")?.addEventListener("change", (ev) => {
+      activeDraftForArchive = Number(ev.target.value);
+    });
+    drawer.querySelector("#laSearchInput")?.addEventListener("input", (ev) => {
+      leagueSearchQuery = ev.target.value;
+      const caret = ev.target.selectionStart || leagueSearchQuery.length;
+      renderLeagueArchiveDrawer();
+      const inp = document.getElementById("laSearchInput");
+      if (inp) {
+        inp.focus();
+        try { inp.setSelectionRange(caret, caret); } catch (_e) {}
+      }
+    });
+    drawer.querySelectorAll("[data-la-league]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeLeagueFilter = btn.dataset.laLeague || "all";
+        renderLeagueArchiveDrawer();
+      });
+    });
+    drawer.querySelectorAll("[data-la-club]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const clubName = btn.dataset.laClub || "";
+        const ageGroup = btn.dataset.laAge || btn.dataset.laLabel || "";
+        if (leagueAssignTarget === "new_team") {
+          try {
+            const created = await window.DavidAPI.createTeam({
+              club: clubName,
+              name: ageGroup || clubName,
+            });
+            await refreshTeamsAndDirectory();
+            await onTeamsChanged();
+            if (draftItems[targetIdx]) {
+              draftItems[targetIdx].teamId = created.id;
+              draftItems[targetIdx].isNeutralScouting = false;
+              renderDraftList();
+            }
+            toast(`🏠 ${formatTeamOptionLabel(created)} angelegt & ausgewählt!`, "success");
+          } catch (err) {
+            toast(err.message || "Team konnte nicht angelegt werden.", "error");
+          }
+          return;
+        }
+        if (!draftItems.length) {
+          toast(_t("prep.league_pick_video_first", "Lade zuerst links ein Video rein, um einen Verein zuzuweisen."), "error");
+          return;
+        }
+        const d = draftItems[targetIdx] || draftItems[0];
+        if (leagueAssignTarget === "home") {
+          d.isNeutralScouting = true;
+          d.homeClub = clubName;
+          d.homeLevel = ageGroup;
+          toast(`🔵 Team A: ${clubName}${ageGroup ? ` (${ageGroup})` : ""}`, "success");
+        } else {
+          d.club = clubName;
+          d.level = ageGroup;
+          toast(`🎯 Gegner: ${clubName}${ageGroup ? ` (${ageGroup})` : ""}`, "success");
+        }
+        renderDraftList();
+        if (isKitPickerOpen() && draftItems[kpDraftIdx] === d) renderKitPicker();
+      });
+    });
   }
 
   function addVideoToDraft(video) {
     if (!video || !video.id) return;
     if (draftItems.some((d) => Number(d.video.id) === Number(video.id))) return;
+    const curState = getState?.() || {};
+    const defaultTeamId = video.team_id || curState.teamId || (teamsCache[0]?.id ?? null);
     const item = {
       video,
       scope: document.getElementById("prepDefaultScope")?.value || "full_index",
       targetJerseys: "",
-      ownHex: "",
-      oppHex: "",
-      refHex: "",
+      teamId: defaultTeamId,
+      isNeutralScouting: Boolean(video.is_neutral_scouting),
+      homeClub: video.home_club || "",
+      homeLevel: video.home_team_level || "",
       club: video.opponent_club || video.opponent || "",
       level: video.opponent_team_level || "",
       matchDate: video.match_date || "",
+      inlineNewTeamOpen: false,
       preview: null,
       previewLoading: false,
+      kitProfiles: emptyKitProfiles(),
     };
     draftItems.push(item);
+    activeDraftForArchive = draftItems.length - 1;
     renderDraftList();
-    loadPreviewForDraft(item);
+    if (!document.getElementById("prepLeagueArchiveDrawer")?.classList.contains("hidden")) {
+      renderLeagueArchiveDrawer();
+    }
+    loadPreviewForDraft(item, 0);
+  }
+
+  function kitMiniSwatches(list) {
+    if (!list || !list.length) return "";
+    return list
+      .slice(0, 3)
+      .map(
+        (s) =>
+          `<span class="kit-mini-pair" title="Trikot ${esc(s.jersey_hex)} / Hose ${esc(s.shorts_hex)}"><i style="background:${esc(s.jersey_hex)}"></i><i style="background:${esc(s.shorts_hex)}"></i></span>`
+      )
+      .join("");
   }
 
   function renderDraftList() {
@@ -118,31 +531,99 @@ window.DavidPrepWorkbench = (() => {
 
     box.innerHTML = draftItems
       .map((d, idx) => {
+        const kp = ensureKitProfiles(d);
+        const ready = computeReadiness(kp);
         const prev = d.preview;
-        let previewHtml = `<div class="prep-preview-placeholder small muted">${d.previewLoading ? "⏳ Analysiere Vorschaubild…" : "🖼 Vorschau wird geladen…"}</div>`;
-        if (prev && prev.preview_url) {
-          const swatches = (prev.groups || [])
-            .map((g) => {
-              const roleOwn = d.ownHex === g.hex;
-              const roleOpp = d.oppHex === g.hex;
-              const roleRef = d.refHex === g.hex;
-              return `
-                <div class="prep-color-group">
-                  <span class="prep-color-dot" style="background:${esc(g.hex)}">${esc(g.id)}</span>
-                  <span class="small muted">${g.count}×</span>
-                  <button type="button" class="prep-role-btn ${roleOwn ? "is-own" : ""}" data-draft-role="${idx}" data-role="own" data-hex="${esc(g.hex)}" title="Eigenes Team">🏠</button>
-                  <button type="button" class="prep-role-btn ${roleOpp ? "is-opp" : ""}" data-draft-role="${idx}" data-role="opp" data-hex="${esc(g.hex)}" title="Gegner">🎯</button>
-                  <button type="button" class="prep-role-btn ${roleRef ? "is-ref" : ""}" data-draft-role="${idx}" data-role="ref" data-hex="${esc(g.hex)}" title="Schiri ausblenden">🦓</button>
+        const specCount = Number(prev?.spectators_filtered || 0);
+        const labels = getDraftTeamLabels(d);
+        const roleChips = ROLE_DEFS.map((rd) => {
+          const arr = kp[rd.key] || [];
+          const ok = arr.length > 0;
+          const rIcon = rd.key === "own" ? labels.ownIcon : rd.icon;
+          return `<span class="prep-role-summary ${ok ? "is-done" : rd.required ? "is-missing" : ""}">${rIcon} ${ok ? `${arr.length} ✓` : rd.required ? "fehlt" : "opt."} ${kitMiniSwatches(arr)}</span>`;
+        }).join("");
+
+        const teamOptionsHtml = teamsCache
+          .map(
+            (t) =>
+              `<option value="${t.id}" ${Number(t.id) === Number(d.teamId) ? "selected" : ""}>${esc(formatTeamOptionLabel(t))}</option>`
+          )
+          .join("");
+
+        const matchBoxHtml = d.isNeutralScouting
+          ? `
+            <div class="prep-match-box is-neutral">
+              <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+                <div class="prep-mode-pills">
+                  <button type="button" class="sm" data-draft-mode="own" data-draft-idx="${idx}">${esc(_t("prep.mode_own_team", "🏠 Mein Team vs. Gegner"))}</button>
+                  <button type="button" class="sm active" data-draft-mode="neutral" data-draft-idx="${idx}">${esc(_t("prep.mode_neutral", "🔍 Fremdspiel (2 fremde Teams)"))}</button>
                 </div>
-              `;
-            })
-            .join("");
+                <button type="button" class="ghost sm" data-draft-open-archive="${idx}">${esc(_t("prep.pick_from_rl", "🏆 Liga-Archiv"))}</button>
+              </div>
+              <div class="prep-meta-grid">
+                <input type="text" data-draft-home-club="${idx}" value="${esc(d.homeClub)}" placeholder="${esc(_t("prep.home_club_ph", "🔵 Team A – Verein"))}" list="npClubDatalist">
+                <input type="text" data-draft-home-level="${idx}" value="${esc(d.homeLevel)}" placeholder="${esc(_t("prep.home_level_ph", "Altersklasse (z. B. mB-Jugend)"))}" list="prepLevelDatalist">
+              </div>
+              <div class="prep-meta-grid">
+                <input type="text" data-draft-club="${idx}" value="${esc(d.club)}" placeholder="${esc(_t("prep.opp_club_neutral_ph", "🎯 Team B – Verein"))}" list="npClubDatalist">
+                <input type="text" data-draft-level="${idx}" value="${esc(d.level)}" placeholder="${esc(_t("prep.level_placeholder", "Altersklasse / Team (z. B. mB-Jugend)"))}" list="prepLevelDatalist">
+                <input type="date" data-draft-date="${idx}" value="${esc(d.matchDate)}">
+              </div>
+            </div>
+          `
+          : `
+            <div class="prep-match-box">
+              <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+                <div class="prep-mode-pills">
+                  <button type="button" class="sm active" data-draft-mode="own" data-draft-idx="${idx}">${esc(_t("prep.mode_own_team", "🏠 Mein Team vs. Gegner"))}</button>
+                  <button type="button" class="sm" data-draft-mode="neutral" data-draft-idx="${idx}">${esc(_t("prep.mode_neutral", "🔍 Fremdspiel (2 fremde Teams)"))}</button>
+                </div>
+                <button type="button" class="ghost sm" data-draft-open-archive="${idx}">${esc(_t("prep.pick_from_rl", "🏆 Liga-Archiv"))}</button>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+                <span class="small muted" style="min-width:86px">${esc(_t("prep.own_team_label", "🏠 Mein Team:"))}</span>
+                <select data-draft-team="${idx}" style="flex:1;min-width:170px">
+                  ${teamOptionsHtml || `<option value="">${esc(_t("prep.no_teams_yet", "— Team anlegen —"))}</option>`}
+                </select>
+                <button type="button" class="sm" data-draft-new-team-toggle="${idx}">${esc(_t("prep.new_team_btn", "+ Neu"))}</button>
+              </div>
+              ${
+                d.inlineNewTeamOpen
+                  ? `
+                    <div class="prep-inline-new-team">
+                      <input type="text" id="prepInlineClub_${idx}" placeholder="${esc(_t("prep.inline_club_ph", "Verein (z. B. Walddörfer SV)"))}" list="npClubDatalist">
+                      <input type="text" id="prepInlineName_${idx}" placeholder="${esc(_t("prep.inline_name_ph", "Mannschaft (z. B. mB-Jugend)"))}" list="prepLevelDatalist">
+                      <button type="button" class="primary sm" data-draft-save-new-team="${idx}">✓ ${esc(_t("prep.save_btn", "Speichern"))}</button>
+                      <button type="button" class="ghost sm" data-draft-new-team-toggle="${idx}">✕</button>
+                    </div>
+                  `
+                  : ""
+              }
+              <div class="prep-meta-grid">
+                <input type="text" data-draft-club="${idx}" value="${esc(d.club)}" placeholder="${esc(_t("prep.club_placeholder", "🎯 Gegner-Vereinsname"))}" list="npClubDatalist">
+                <input type="text" data-draft-level="${idx}" value="${esc(d.level)}" placeholder="${esc(_t("prep.level_placeholder", "Altersklasse / Team (z. B. mB-Jugend)"))}" list="prepLevelDatalist">
+                <input type="date" data-draft-date="${idx}" value="${esc(d.matchDate)}">
+              </div>
+            </div>
+          `;
+
+        let previewHtml = `<div class="prep-preview-placeholder small muted">${d.previewLoading ? "⏳ Suche bestes Spielbild &amp; filtere Zuschauer…" : "🖼 Vorschau wird geladen…"}</div>`;
+        if (prev && prev.preview_url) {
           previewHtml = `
-            <div class="prep-preview-row">
-              <img class="prep-preview-img" src="${esc(prev.preview_url)}" alt="${esc(d.video.title)}">
-              <div class="prep-swatches col">
-                <div class="small muted" style="font-weight:700">${esc(_t("prep.who_is_who", "Wer ist wer?"))}</div>
-                ${swatches || `<div class="small muted">${esc(_t("prep.no_groups", "Keine Spieler erkannt – Farben optional manuell wählen."))}</div>`}
+            <div class="prep-preview-card-row">
+              <div class="prep-thumb-wrap" data-open-kit-picker="${idx}" title="${esc(_t("kit_picker.click_to_enlarge", "Klicken für großes Bild & Spieler-Auswahl"))}">
+                <img class="prep-preview-img-lg" src="${esc(prev.preview_url)}" alt="${esc(d.video.title)}">
+                <span class="prep-thumb-cta">🔍 ${esc(_t("kit_picker.open_btn", "Groß öffnen & Spieler anklicken"))}</span>
+              </div>
+              <div class="col" style="flex:1;min-width:170px;gap:7px">
+                <div class="row" style="gap:6px;flex-wrap:wrap">
+                  <span class="pillar-status-pill ${ready.cls}">${esc(ready.shortLabel)}</span>
+                  ${specCount > 0 ? `<span class="small muted">🚫 ${specCount} Zuschauer entfernt</span>` : ""}
+                </div>
+                <div class="prep-role-summary-grid">${roleChips}</div>
+                <button type="button" class="${ready.pct < 85 ? "primary" : ""} sm" data-open-kit-picker="${idx}">
+                  ${ready.pct < 85 ? `👆 ${_t("kit_picker.btn_assign", "Spieler jetzt anklicken")}` : `✏️ ${_t("kit_picker.btn_edit", "Auswahl anpassen")}`}
+                </button>
               </div>
             </div>
           `;
@@ -176,19 +657,19 @@ window.DavidPrepWorkbench = (() => {
                 : ""
             }
             ${previewHtml}
-            <div class="prep-meta-grid">
-              <input type="text" data-draft-club="${idx}" value="${esc(d.club)}" placeholder="${esc(_t("prep.club_placeholder", "Gegner-Vereinsname"))}" list="npClubDatalist">
-              <input type="text" data-draft-level="${idx}" value="${esc(d.level)}" placeholder="${esc(_t("prep.level_placeholder", "Altersklasse / Team (z. B. C-Jugend)"))}" list="prepLevelDatalist">
-              <input type="date" data-draft-date="${idx}" value="${esc(d.matchDate)}">
-            </div>
+            ${matchBoxHtml}
           </div>
         `;
       })
       .join("");
 
+    box.querySelectorAll("[data-open-kit-picker]").forEach((el) => {
+      el.addEventListener("click", () => openKitPicker(Number(el.dataset.openKitPicker)));
+    });
     box.querySelectorAll("[data-draft-remove]").forEach((btn) => {
       btn.addEventListener("click", () => {
         draftItems.splice(Number(btn.dataset.draftRemove), 1);
+        activeDraftForArchive = Math.max(0, Math.min(draftItems.length - 1, activeDraftForArchive));
         renderDraftList();
       });
     });
@@ -201,6 +682,80 @@ window.DavidPrepWorkbench = (() => {
     box.querySelectorAll("[data-draft-nums]").forEach((inp) => {
       inp.addEventListener("input", () => {
         draftItems[Number(inp.dataset.draftNums)].targetJerseys = inp.value;
+      });
+    });
+    box.querySelectorAll("[data-draft-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.draftIdx);
+        const isNeutral = btn.dataset.draftMode === "neutral";
+        draftItems[idx].isNeutralScouting = isNeutral;
+        if (isNeutral) draftItems[idx].inlineNewTeamOpen = false;
+        renderDraftList();
+      });
+    });
+    box.querySelectorAll("[data-draft-team]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        draftItems[Number(sel.dataset.draftTeam)].teamId = sel.value ? Number(sel.value) : null;
+      });
+    });
+    box.querySelectorAll("[data-draft-new-team-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.draftNewTeamToggle);
+        draftItems[idx].inlineNewTeamOpen = !draftItems[idx].inlineNewTeamOpen;
+        renderDraftList();
+        if (draftItems[idx].inlineNewTeamOpen) {
+          setTimeout(() => document.getElementById(`prepInlineClub_${idx}`)?.focus(), 30);
+        }
+      });
+    });
+    box.querySelectorAll("[data-draft-save-new-team]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.draftSaveNewTeam);
+        const club = document.getElementById(`prepInlineClub_${idx}`)?.value.trim() || "";
+        const name = document.getElementById(`prepInlineName_${idx}`)?.value.trim() || "";
+        if (!club && !name) {
+          toast(_t("prep.err_team_name", "Bitte Verein oder Mannschaftsbezeichnung eingeben."), "error");
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const created = await window.DavidAPI.createTeam({
+            club,
+            name: name || club,
+          });
+          await refreshTeamsAndDirectory();
+          await onTeamsChanged();
+          draftItems[idx].teamId = created.id;
+          draftItems[idx].inlineNewTeamOpen = false;
+          renderDraftList();
+          toast(`🏠 ${formatTeamOptionLabel(created)} angelegt & ausgewählt!`, "success");
+        } catch (err) {
+          toast(err.message || "Team konnte nicht angelegt werden.", "error");
+          btn.disabled = false;
+        }
+      });
+    });
+    box.querySelectorAll("[data-draft-open-archive]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDraftForArchive = Number(btn.dataset.draftOpenArchive);
+        const d = draftItems[activeDraftForArchive];
+        leagueAssignTarget = d?.isNeutralScouting && !d?.homeClub ? "home" : "opponent";
+        const drawer = document.getElementById("prepLeagueArchiveDrawer");
+        if (drawer) {
+          drawer.classList.remove("hidden");
+          renderLeagueArchiveDrawer();
+          drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+    box.querySelectorAll("[data-draft-home-club]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        draftItems[Number(inp.dataset.draftHomeClub)].homeClub = inp.value;
+      });
+    });
+    box.querySelectorAll("[data-draft-home-level]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        draftItems[Number(inp.dataset.draftHomeLevel)].homeLevel = inp.value;
       });
     });
     box.querySelectorAll("[data-draft-club]").forEach((inp) => {
@@ -218,30 +773,278 @@ window.DavidPrepWorkbench = (() => {
         draftItems[Number(inp.dataset.draftDate)].matchDate = inp.value;
       });
     });
-    box.querySelectorAll("[data-draft-role]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const d = draftItems[Number(btn.dataset.draftRole)];
-        const role = btn.dataset.role;
-        const hex = btn.dataset.hex;
-        if (!d) return;
-        if (role === "own") d.ownHex = d.ownHex === hex ? "" : hex;
-        if (role === "opp") d.oppHex = d.oppHex === hex ? "" : hex;
-        if (role === "ref") d.refHex = d.refHex === hex ? "" : hex;
-        renderDraftList();
-      });
-    });
   }
+
+  // ---------------- Interactive Large „Wer-ist-wer?“ Studio ----------------
+
+  function openKitPicker(draftIdx) {
+    const d = draftItems[draftIdx];
+    if (!d) return;
+    ensureKitProfiles(d);
+    kpDraftIdx = draftIdx;
+    kpPendingMisclick = null;
+    // Focus first incomplete required role
+    if (!d.kitProfiles.own.length) kpActiveRole = "own";
+    else if (!d.kitProfiles.opponent.length) kpActiveRole = "opponent";
+    else if (!d.kitProfiles.gk.length) kpActiveRole = "gk";
+    else kpActiveRole = "referee";
+
+    const titleEl = document.getElementById("kitPickerTitle");
+    const labels = getDraftTeamLabels(d);
+    if (titleEl) {
+      titleEl.textContent = `${_t("kit_picker.title", "Wer ist wer?")} – ${labels.ownName} vs. ${labels.oppName}`;
+    }
+    document.getElementById("kitPickerModal")?.classList.remove("hidden");
+    if (!d.preview || !Array.isArray(d.preview.players)) {
+      loadPreviewForDraft(d, 0);
+    }
+    renderKitPicker();
+  }
+
+  function addSampleToRole(player, role, bypassGuard = false) {
+    const d = draftItems[kpDraftIdx];
+    if (!d || !player) return;
+    const kp = ensureKitProfiles(d);
+    const list = kp[role] || [];
+
+    if (!bypassGuard && list.length >= 1) {
+      const dist = kitDist(player, list[0]);
+      if (dist > 36) {
+        kpPendingMisclick = { player, role };
+        const roleDef = ROLE_DEFS.find((r) => r.key === role);
+        const txtEl = document.getElementById("kitMisclickText");
+        if (txtEl) {
+          txtEl.textContent = `⚠ ${_t("kit_picker.misclick_warn", "Dieses Trikot/Hose sieht ganz anders aus als Klick 1")} (${roleDef ? _t(roleDef.labelKey, roleDef.fallback) : role}) – ${_t("kit_picker.misclick_ask", "wirklich hinzufügen?")}`;
+        }
+        document.getElementById("kitMisclickBanner")?.classList.remove("hidden");
+        return;
+      }
+    }
+
+    kpPendingMisclick = null;
+    document.getElementById("kitMisclickBanner")?.classList.add("hidden");
+
+    const sample = {
+      jersey_hex: player.jersey_hex,
+      shorts_hex: player.shorts_hex,
+      jersey_lab: player.jersey_lab,
+      shorts_lab: player.shorts_lab,
+      shorts_valid: player.shorts_valid !== false,
+      crop_b64: player.crop_b64 || "",
+    };
+    if (list.length >= 3) list.shift();
+    list.push(sample);
+    kp[role] = list;
+
+    // Smart gentle step advance after 1st click of Own / Opponent
+    if (list.length === 1) {
+      if (role === "own" && !kp.opponent.length) kpActiveRole = "opponent";
+      else if (role === "opponent" && !kp.gk.length) kpActiveRole = "gk";
+      else if (role === "gk" && !kp.referee.length) kpActiveRole = "referee";
+    }
+
+    renderKitPicker();
+    renderDraftList();
+  }
+
+  function renderKitPicker() {
+    const d = draftItems[kpDraftIdx];
+    if (!d) return;
+    const kp = ensureKitProfiles(d);
+    const prev = d.preview;
+    const ready = computeReadiness(kp);
+
+    // Readiness Traffic Light
+    const bar = document.getElementById("kitReadinessBar");
+    const pctEl = document.getElementById("kitReadinessPct");
+    const txtEl = document.getElementById("kitReadinessText");
+    const fillEl = document.getElementById("kitReadinessFill");
+    if (bar) bar.className = `kit-readiness-bar ${ready.cls}`;
+    if (pctEl) pctEl.textContent = `${ready.pct} %`;
+    if (txtEl) txtEl.textContent = ready.text;
+    if (fillEl) fillEl.style.width = `${ready.pct}%`;
+
+    // 4 Role Cards (with real team names!)
+    const labels = getDraftTeamLabels(d);
+    const rolesEl = document.getElementById("kitRoleCards");
+    if (rolesEl) {
+      rolesEl.innerHTML = ROLE_DEFS.map((rd) => {
+        const samples = kp[rd.key] || [];
+        const isActive = kpActiveRole === rd.key;
+        const done = samples.length > 0;
+        const displayIcon = rd.key === "own" ? labels.ownIcon : rd.icon;
+        const displayLabel =
+          rd.key === "own"
+            ? labels.ownName
+            : rd.key === "opponent"
+            ? labels.oppName
+            : _t(rd.labelKey, rd.fallback);
+        const statusTxt = done
+          ? `🟢 ${samples.length} gewählt ✓`
+          : rd.required
+          ? `🟡 ${_t("kit_picker.status_needed", "Noch antippen")}`
+          : `⚪ ${_t("kit_picker.status_optional", "Optional (fehlt noch)")}`;
+        const thumbs = samples
+          .map(
+            (s, si) => `
+              <div class="kit-sample-chip">
+                ${s.crop_b64 ? `<img src="${s.crop_b64}" alt="">` : ""}
+                <span class="kit-mini-pair"><i style="background:${esc(s.jersey_hex)}"></i><i style="background:${esc(s.shorts_hex)}"></i></span>
+                <button type="button" class="kit-sample-rm" data-rm-role="${rd.key}" data-rm-idx="${si}" title="Entfernen">✕</button>
+              </div>
+            `
+          )
+          .join("");
+        return `
+          <div class="kit-role-card ${isActive ? "is-active" : ""} ${done ? "is-done" : rd.required ? "is-missing" : "is-opt"}" data-sel-role="${rd.key}" style="--role-col:${rd.color}">
+            <div class="row" style="justify-content:space-between;gap:6px">
+              <strong title="${esc(displayLabel)}" style="overflow:hidden;text-overflow:ellipsis">${displayIcon} ${esc(displayLabel)}</strong>
+              <span class="small kit-role-status">${esc(statusTxt)}</span>
+            </div>
+            <div class="kit-samples-row">${thumbs || `<span class="small muted">${isActive ? _t("kit_picker.click_player_now", "Jetzt Spieler im Bild anklicken ↓") : _t("kit_picker.max_three", "1–3 Klicks möglich")}</span>`}</div>
+          </div>
+        `;
+      }).join("");
+
+      rolesEl.querySelectorAll("[data-sel-role]").forEach((card) => {
+        card.addEventListener("click", (ev) => {
+          if (ev.target.closest("[data-rm-role]")) return;
+          kpActiveRole = card.dataset.selRole;
+          renderKitPicker();
+        });
+      });
+      rolesEl.querySelectorAll("[data-rm-role]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const r = btn.dataset.rmRole;
+          const si = Number(btn.dataset.rmIdx);
+          kp[r].splice(si, 1);
+          kpActiveRole = r;
+          renderKitPicker();
+          renderDraftList();
+        });
+      });
+    }
+
+    // Scene buttons (1..4)
+    const scEl = document.getElementById("kitSceneButtons");
+    const scTimes = Array.isArray(prev?.scene_times) ? prev.scene_times : [];
+    const curScene = Number(prev?.scene_index || 0);
+    if (scEl) {
+      scEl.innerHTML = scTimes
+        .map(
+          (t, i) =>
+            `<button type="button" class="sm ${i === curScene ? "primary" : ""}" data-kp-scene="${i}">${_t("kit_picker.scene_label", "Bild")} ${i + 1} (${fmtClock(t)})</button>`
+        )
+        .join("");
+      scEl.querySelectorAll("[data-kp-scene]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadPreviewForDraft(d, Number(btn.dataset.kpScene));
+        });
+      });
+    }
+
+    // Spectator filtered chip
+    const specEl = document.getElementById("kitSpectatorChip");
+    const specCnt = Number(prev?.spectators_filtered || 0);
+    if (specEl) {
+      specEl.classList.toggle("hidden", specCnt <= 0);
+      specEl.textContent = `🚫 ${specCnt} ${_t("kit_picker.spectators_hidden", "sitzende Zuschauer ausgeblendet")}`;
+    }
+
+    // Bottom Cut Slider
+    const cutSlider = document.getElementById("kitBottomCutSlider");
+    const cutVal = document.getElementById("kitBottomCutVal");
+    const cutMask = document.getElementById("kitBottomCutMask");
+    const cutPct = Math.round(Number(kp.bottom_cut_y ?? 1.0) * 100);
+    if (cutSlider) cutSlider.value = String(cutPct);
+    if (cutVal) cutVal.textContent = cutPct >= 99 ? _t("kit_picker.cut_off", "Aus") : `${100 - cutPct} %`;
+    if (cutMask) {
+      cutMask.classList.toggle("hidden", cutPct >= 99);
+      cutMask.style.top = `${cutPct}%`;
+    }
+
+    // Stage image + Live SVG/Div boxes
+    const imgEl = document.getElementById("kitStageImg");
+    const overlayEl = document.getElementById("kitOverlayLayer");
+    if (imgEl && prev?.preview_url) {
+      if (imgEl.getAttribute("data-src-url") !== prev.preview_url) {
+        imgEl.setAttribute("data-src-url", prev.preview_url);
+        imgEl.src = prev.preview_url;
+      }
+    }
+    if (overlayEl) {
+      const players = Array.isArray(prev?.players) ? prev.players : [];
+      overlayEl.innerHTML = players
+        .map((p) => {
+          const liveRole = classifyLivePlayer(p, kp);
+          const badgeTxt =
+            liveRole === "own" ? "🏠" :
+            liveRole === "opponent" ? "🎯" :
+            liveRole === "gk" ? "🧤" :
+            liveRole === "referee" ? "✕" :
+            liveRole === "cut" ? "✂" : "";
+          return `
+            <button type="button"
+              class="kit-player-box ${liveRole ? `is-${liveRole}` : ""}"
+              data-kp-player="${p.id}"
+              style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%;width:${(p.w * 100).toFixed(2)}%;height:${(p.h * 100).toFixed(2)}%"
+              title="Trikot ${esc(p.jersey_hex)} / Hose ${esc(p.shorts_hex)} – anklicken für ${esc(kpActiveRole)}">
+              ${badgeTxt ? `<span class="kit-box-badge">${badgeTxt}</span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      overlayEl.querySelectorAll("[data-kp-player]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pid = Number(btn.dataset.kpPlayer);
+          const p = (prev?.players || []).find((x) => Number(x.id) === pid);
+          if (p) addSampleToRole(p, kpActiveRole);
+        });
+      });
+    }
+
+    // Quick Cutouts Strip (real enlarged player photos!)
+    const stripEl = document.getElementById("kitCutoutsStrip");
+    if (stripEl) {
+      const clusters = Array.isArray(prev?.clusters) ? prev.clusters : [];
+      if (!clusters.length) {
+        stripEl.innerHTML = `<span class="small muted">${esc(_t("kit_picker.no_players_scene", "Keine bewegten Spieler erkannt – klicke oben „🔄 Andere Szene“."))}</span>`;
+      } else {
+        stripEl.innerHTML = clusters
+          .map((cl) => {
+            const liveRole = classifyLivePlayer(cl, kp);
+            return `
+              <button type="button" class="kit-cutout-card ${liveRole ? `is-${liveRole}` : ""}" data-kp-cluster="${cl.sample_player_id}">
+                ${cl.sample_crop_b64 ? `<img src="${cl.sample_crop_b64}" alt="">` : ""}
+                <div class="row" style="justify-content:center;gap:5px">
+                  <span class="kit-mini-pair"><i style="background:${esc(cl.jersey_hex)}"></i><i style="background:${esc(cl.shorts_hex)}"></i></span>
+                  <span class="small" style="font-weight:700">${cl.count}×</span>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+        stripEl.querySelectorAll("[data-kp-cluster]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = Number(btn.dataset.kpCluster);
+            const p = (prev?.players || []).find((x) => Number(x.id) === pid);
+            if (p) addSampleToRole(p, kpActiveRole);
+          });
+        });
+      }
+    }
+  }
+
+  // ---------------- Queue List & Controls ----------------
 
   function renderQueueList() {
     const box = document.getElementById("prepQueueList");
     const wlBadge = document.getElementById("prepWakeLockBadge");
-    if (wlBadge) {
-      wlBadge.classList.toggle("hidden", !queueStatus?.wake_lock_active);
-    }
+    if (wlBadge) wlBadge.classList.toggle("hidden", !queueStatus?.wake_lock_active);
     const throttleBadge = document.getElementById("prepThrottleBadge");
-    if (throttleBadge) {
-      throttleBadge.classList.toggle("hidden", !queueStatus?.playback_throttled);
-    }
+    if (throttleBadge) throttleBadge.classList.toggle("hidden", !queueStatus?.playback_throttled);
     if (!box) return;
     const items = queueStatus?.items || [];
     if (items.length === 0) {
@@ -270,13 +1073,16 @@ window.DavidPrepWorkbench = (() => {
         actions += `<button type="button" class="ghost sm" data-pq-del="${it.id}" title="Aus Liste entfernen">🗑</button>`;
 
         const subParts = [scopeLabel(it.scope)];
-        if (it.opponent_club) subParts.push(it.opponent_club);
+        const hLabel = it.is_neutral_scouting
+          ? (it.home_club || "Team A")
+          : (it.team_club || it.team_name || it.home_club || "");
+        if (hLabel && it.opponent_club) subParts.push(`${it.is_neutral_scouting ? "🔍 " : ""}${hLabel} vs. ${it.opponent_club}`);
+        else if (it.opponent_club) subParts.push(it.opponent_club);
+        else if (hLabel) subParts.push(hLabel);
         if (it.opponent_team_level) subParts.push(it.opponent_team_level);
         if (it.error) subParts.push(it.error);
         const npExcl = it.summary?.stage_b?.excluded_non_players || 0;
-        if (st === "completed" && npExcl > 0) {
-          subParts.push(`${npExcl} Nicht-Spieler ausgeblendet`);
-        }
+        if (st === "completed" && npExcl > 0) subParts.push(`${npExcl} Nicht-Spieler ausgeblendet`);
 
         return `
           <div class="prep-queue-row">
@@ -331,10 +1137,7 @@ window.DavidPrepWorkbench = (() => {
       let linked = 0;
       for (const fp of paths) {
         try {
-          const vid = await window.DavidAPI.linkVideo({
-            file_path: fp,
-            team_id: curState.teamId || null,
-          });
+          const vid = await window.DavidAPI.linkVideo({ file_path: fp, team_id: curState.teamId || null });
           addVideoToDraft(vid);
           linked += 1;
         } catch (err) {
@@ -342,7 +1145,7 @@ window.DavidPrepWorkbench = (() => {
         }
       }
       if (linked > 0) {
-        toast(`📥 ${linked} Video(s) hinzugefügt – Vorschaubilder werden erstellt.`, "success");
+        toast(`📥 ${linked} Video(s) hinzugefügt – beste Spielszene wird gesucht.`, "success");
       }
     } finally {
       if (btn) btn.disabled = false;
@@ -378,6 +1181,24 @@ window.DavidPrepWorkbench = (() => {
     }
   }
 
+  function stripB64ForApi(kp) {
+    const cleanList = (arr) =>
+      (arr || []).map((s) => ({
+        jersey_hex: s.jersey_hex,
+        shorts_hex: s.shorts_hex,
+        jersey_lab: s.jersey_lab,
+        shorts_lab: s.shorts_lab,
+        shorts_valid: s.shorts_valid !== false,
+      }));
+    return {
+      own: cleanList(kp?.own),
+      opponent: cleanList(kp?.opponent),
+      gk: cleanList(kp?.gk),
+      referee: cleanList(kp?.referee),
+      bottom_cut_y: Number(kp?.bottom_cut_y ?? 1.0),
+    };
+  }
+
   async function startQueueFromDrafts() {
     if (draftItems.length === 0) return;
     const skipPauses = Boolean(document.getElementById("prepSkipPausesChk")?.checked);
@@ -385,20 +1206,28 @@ window.DavidPrepWorkbench = (() => {
     const wakeLock = Boolean(document.getElementById("prepWakeLockChk")?.checked);
     const cpuProfile = document.getElementById("prepCpuProfileSelect")?.value || "balanced";
 
-    const payloadItems = draftItems.map((d) => ({
-      video_id: d.video.id,
-      scope: d.scope,
-      target_jerseys: d.targetJerseys,
-      own_color_hex: d.ownHex,
-      opponent_color_hex: d.oppHex,
-      referee_color_hex: d.refHex,
-      opponent_club: d.club,
-      opponent_team_level: d.level,
-      match_date: d.matchDate,
-      skip_pauses: skipPauses,
-      exclude_non_players: excludeNp,
-      cpu_profile: cpuProfile,
-    }));
+    const payloadItems = draftItems.map((d) => {
+      const kp = stripB64ForApi(ensureKitProfiles(d));
+      return {
+        video_id: d.video.id,
+        scope: d.scope,
+        target_jerseys: d.targetJerseys,
+        team_id: d.isNeutralScouting ? null : (d.teamId || null),
+        is_neutral_scouting: Boolean(d.isNeutralScouting),
+        home_club: d.isNeutralScouting ? d.homeClub : "",
+        home_team_level: d.isNeutralScouting ? d.homeLevel : "",
+        own_color_hex: kp.own[0]?.jersey_hex || "",
+        opponent_color_hex: kp.opponent[0]?.jersey_hex || "",
+        referee_color_hex: kp.referee[0]?.jersey_hex || "",
+        kit_profiles: kp,
+        opponent_club: d.club,
+        opponent_team_level: d.level,
+        match_date: d.matchDate,
+        skip_pauses: skipPauses,
+        exclude_non_players: excludeNp,
+        cpu_profile: cpuProfile,
+      };
+    });
 
     try {
       await window.DavidAPI.enqueuePrepVideos({
@@ -420,6 +1249,7 @@ window.DavidPrepWorkbench = (() => {
     const modal = document.getElementById("prepWorkbenchModal");
     if (!modal) return;
     modal.classList.remove("hidden");
+    await refreshTeamsAndDirectory();
     renderDraftList();
     await refreshStatus();
     ensurePolling();
@@ -427,11 +1257,23 @@ window.DavidPrepWorkbench = (() => {
 
   function init(opts = {}) {
     onQueueUpdated = opts.onQueueUpdated || onQueueUpdated;
+    onTeamsChanged = opts.onTeamsChanged || onTeamsChanged;
     toast = opts.toast || toast;
     getState = opts.getState || getState;
 
     document.getElementById("btnPrepPickFiles")?.addEventListener("click", pickMultipleFromPC);
     document.getElementById("btnPrepPickArchive")?.addEventListener("click", openArchivePicker);
+    document.getElementById("btnPrepToggleLeagueArchive")?.addEventListener("click", async () => {
+      const drawer = document.getElementById("prepLeagueArchiveDrawer");
+      if (!drawer) return;
+      if (!drawer.classList.contains("hidden")) {
+        drawer.classList.add("hidden");
+        return;
+      }
+      if (!clubDirectory?.items?.length) await refreshTeamsAndDirectory();
+      drawer.classList.remove("hidden");
+      renderLeagueArchiveDrawer();
+    });
     document.getElementById("btnPrepStartQueue")?.addEventListener("click", startQueueFromDrafts);
     document.getElementById("btnPrepPauseAll")?.addEventListener("click", async () => {
       await window.DavidAPI.pausePrepQueue();
@@ -444,11 +1286,54 @@ window.DavidPrepWorkbench = (() => {
       ensurePolling();
       await refreshStatus();
     });
+
+    // Kit-Picker Studio bindings
+    document.getElementById("btnKitNextScene")?.addEventListener("click", () => {
+      const d = draftItems[kpDraftIdx];
+      if (!d || kpLoading) return;
+      const scTimes = d.preview?.scene_times || [];
+      const nextIdx = scTimes.length > 1 ? ((Number(d.preview?.scene_index || 0) + 1) % scTimes.length) : 0;
+      loadPreviewForDraft(d, nextIdx);
+    });
+    document.getElementById("kitBottomCutSlider")?.addEventListener("input", (ev) => {
+      const d = draftItems[kpDraftIdx];
+      if (!d) return;
+      const kp = ensureKitProfiles(d);
+      kp.bottom_cut_y = Math.max(0.55, Math.min(1.0, Number(ev.target.value) / 100.0));
+      renderKitPicker();
+    });
+    document.getElementById("btnKitResetAll")?.addEventListener("click", () => {
+      const d = draftItems[kpDraftIdx];
+      if (!d) return;
+      d.kitProfiles = emptyKitProfiles();
+      kpActiveRole = "own";
+      renderKitPicker();
+      renderDraftList();
+    });
+    document.getElementById("btnKitApply")?.addEventListener("click", () => {
+      document.getElementById("kitPickerModal")?.classList.add("hidden");
+      renderDraftList();
+      const d = draftItems[kpDraftIdx];
+      if (d) {
+        const r = computeReadiness(ensureKitProfiles(d));
+        toast(`✓ ${r.shortLabel}`, r.pct >= 85 ? "success" : "");
+      }
+    });
+    document.getElementById("btnKitMisclickYes")?.addEventListener("click", () => {
+      if (kpPendingMisclick) {
+        addSampleToRole(kpPendingMisclick.player, kpPendingMisclick.role, true);
+      }
+    });
+    document.getElementById("btnKitMisclickNo")?.addEventListener("click", () => {
+      kpPendingMisclick = null;
+      document.getElementById("kitMisclickBanner")?.classList.add("hidden");
+    });
   }
 
   return {
     init,
     open,
+    openKitPicker,
     refreshStatus,
     addVideoToDraft,
     getStatus: () => queueStatus,

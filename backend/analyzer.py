@@ -895,8 +895,162 @@ def _bgr_to_hex(bgr: Any) -> str:
         return "#64748b"
 
 
-def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
-    """Extract a mid-game preview frame and cluster dominant jersey colors for 1-click setup."""
+def _bgr_to_lab_vec(bgr: Any) -> list[float]:
+    """Convert BGR triplet to perceptual CIELAB float [L*(0..100), a*(-128..127), b*(-128..127)]."""
+    import cv2
+    import numpy as np
+
+    b, g, r = [int(max(0, min(255, round(float(c))))) for c in bgr[:3]]
+    px = np.uint8([[[b, g, r]]])
+    lab = cv2.cvtColor(px, cv2.COLOR_BGR2LAB)[0, 0]
+    return [
+        round(float(lab[0]) * (100.0 / 255.0), 2),
+        round(float(lab[1]) - 128.0, 2),
+        round(float(lab[2]) - 128.0, 2),
+    ]
+
+
+def _lab_distance(l1: Any, l2: Any) -> float:
+    if not l1 or not l2 or len(l1) < 3 or len(l2) < 3:
+        return 999.0
+    return math.sqrt(
+        (float(l1[0]) - float(l2[0])) ** 2
+        + (float(l1[1]) - float(l2[1])) ** 2
+        + (float(l1[2]) - float(l2[2])) ** 2
+    )
+
+
+def _extract_kit_signature(frame_bgr: Any, x1: int, y1: int, x2: int, y2: int) -> dict[str, Any]:
+    """Extract jersey (torso) + shorts (hip/thigh) median color signature in hex & CIELAB."""
+    import numpy as np
+
+    fh, fw = frame_bgr.shape[:2]
+    bw = max(1, x2 - x1)
+    bh = max(1, y2 - y1)
+
+    jx1 = max(0, min(fw - 1, x1 + int(bw * 0.22)))
+    jx2 = max(jx1 + 4, min(fw, x2 - int(bw * 0.22)))
+    jy1 = max(0, min(fh - 1, y1 + int(bh * 0.16)))
+    jy2 = max(jy1 + 4, min(fh, y1 + int(bh * 0.50)))
+    j_crop = frame_bgr[jy1:jy2, jx1:jx2]
+    j_bgr = np.median(j_crop.reshape(-1, 3), axis=0) if j_crop.size > 0 else np.array([128, 128, 128])
+    j_hex = _bgr_to_hex(j_bgr)
+    j_lab = _bgr_to_lab_vec(j_bgr)
+
+    sx1 = max(0, min(fw - 1, x1 + int(bw * 0.22)))
+    sx2 = max(sx1 + 1, min(fw, x2 - int(bw * 0.22)))
+    sy1 = max(0, min(fh - 1, y1 + int(bh * 0.54)))
+    sy2 = max(sy1 + 1, min(fh, y1 + int(bh * 0.76)))
+    s_crop = frame_bgr[sy1:sy2, sx1:sx2]
+    shorts_valid = s_crop.size > 0 and s_crop.shape[0] >= 8 and s_crop.shape[1] >= 8
+    if shorts_valid:
+        s_bgr = np.median(s_crop.reshape(-1, 3), axis=0)
+        s_hex = _bgr_to_hex(s_bgr)
+        s_lab = _bgr_to_lab_vec(s_bgr)
+    else:
+        s_hex = j_hex
+        s_lab = list(j_lab)
+
+    return {
+        "jersey_hex": j_hex,
+        "shorts_hex": s_hex,
+        "jersey_lab": j_lab,
+        "shorts_lab": s_lab,
+        "shorts_valid": bool(shorts_valid),
+    }
+
+
+def _kit_distance_lab(sample: dict[str, Any], proto: dict[str, Any]) -> float:
+    """Weighted CIELAB delta-E combining jersey (70%) and shorts (30%)."""
+    d_j = _lab_distance(sample.get("jersey_lab"), proto.get("jersey_lab"))
+    if sample.get("shorts_valid", True) and proto.get("shorts_valid", True) and proto.get("shorts_lab"):
+        d_s = _lab_distance(sample.get("shorts_lab"), proto.get("shorts_lab"))
+        return 0.70 * d_j + 0.30 * d_s
+    return d_j
+
+
+def _min_role_dist(sample: dict[str, Any], protos: Any) -> float:
+    if not isinstance(protos, list) or not protos:
+        return 999.0
+    return min((_kit_distance_lab(sample, p) for p in protos if isinstance(p, dict)), default=999.0)
+
+
+def _classify_kit_multi(
+    sample: dict[str, Any],
+    kit_profiles: dict[str, Any],
+    hsv_mean: tuple[float, float, float],
+    primary_hsv: tuple[float, float, float],
+    gk_hsv: tuple[float, float, float],
+    learned_field: Optional[tuple[float, float, float]],
+    learned_gk: Optional[tuple[float, float, float]],
+    opponent_hsv: Optional[tuple[float, float, float]] = None,
+    referee_hsv: Optional[tuple[float, float, float]] = None,
+) -> str:
+    """Nearest-prototype CIELAB kit classifier (jersey + shorts). Evaluates GK BEFORE referee!"""
+    d_own = _min_role_dist(sample, kit_profiles.get("own"))
+    d_opp = _min_role_dist(sample, kit_profiles.get("opponent"))
+    d_gk = _min_role_dist(sample, kit_profiles.get("gk"))
+    d_ref = _min_role_dist(sample, kit_profiles.get("referee"))
+
+    has_any = min(d_own, d_opp, d_gk, d_ref) < 900.0
+    if not has_any:
+        return _classify_team(hsv_mean, primary_hsv, gk_hsv, learned_field, learned_gk, opponent_hsv, referee_hsv)
+
+    # Handball rule protection: check own goalkeeper BEFORE referee so yellow/green GKs aren't hidden!
+    if d_gk < 26.0 and d_gk <= d_own + 2.0 and d_gk <= d_opp + 2.0 and d_gk <= d_ref + 2.0:
+        return "own_gk"
+    if d_ref < 24.0 and d_ref < d_own and d_ref < d_opp and d_ref < d_gk:
+        return "referee"
+    if d_own < 900.0 or d_opp < 900.0:
+        if d_own <= d_opp and d_own < 36.0:
+            return "own_field"
+        if d_opp < d_own and d_opp < 36.0:
+            return "opponent"
+    return _classify_team(hsv_mean, primary_hsv, gk_hsv, learned_field, learned_gk, opponent_hsv, referee_hsv)
+
+
+def _crop_to_b64_jpeg(frame_bgr: Any, x1: int, y1: int, x2: int, y2: int, size: tuple[int, int] = (72, 108)) -> str:
+    import base64
+    import cv2
+
+    fh, fw = frame_bgr.shape[:2]
+    bw = max(1, x2 - x1)
+    bh = max(1, y2 - y1)
+    pad_x = int(bw * 0.14)
+    pad_y = int(bh * 0.08)
+    cx1 = max(0, x1 - pad_x)
+    cy1 = max(0, y1 - pad_y)
+    cx2 = min(fw, x2 + pad_x)
+    cy2 = min(fh, y2 + pad_y)
+    crop = frame_bgr[cy1:cy2, cx1:cx2]
+    if crop.size == 0:
+        return ""
+    resized = cv2.resize(crop, size, interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", resized, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+    if not ok:
+        return ""
+    return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+def _box_iou(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> float:
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    ix1, iy1 = max(ax1, bx1), max(ay1, by1)
+    ix2, iy2 = min(ax2, bx2), min(ay2, by2)
+    iw, ih = max(0, ix2 - ix1), max(0, iy2 - iy1)
+    inter = iw * ih
+    if inter <= 0:
+        return 0.0
+    ua = max(1, (ax2 - ax1) * (ay2 - ay1)) + max(1, (bx2 - bx1) * (by2 - by1)) - inter
+    return inter / float(max(1, ua))
+
+
+def generate_prep_preview(
+    video: dict[str, Any],
+    scene_index: int = 0,
+    override_time: Optional[float] = None,
+) -> dict[str, Any]:
+    """Extract a high-res active-play frame with 1.5s motion spectator filter & CIELAB kit clustering."""
     import cv2
     import numpy as np
 
@@ -906,7 +1060,9 @@ def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
         raise FileNotFoundError(f"Videodatei nicht gefunden: {file_path}")
 
     THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
-    out_jpg = THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"
+    s_idx = max(0, min(3, int(scene_index or 0)))
+    scenes_cache = THUMBNAILS_DIR / f"prep_scenes_v{video_id}.json"
+    out_jpg = THUMBNAILS_DIR / f"prep_preview_v{video_id}_s{s_idx}.jpg"
 
     cap = cv2.VideoCapture(file_path)
     if not cap.isOpened():
@@ -916,26 +1072,87 @@ def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     duration = float(video.get("duration") or (total_frames / max(1.0, vid_fps) if total_frames > 0 else 0.0))
 
-    if duration > 12.0:
-        candidates = [duration * 0.22, duration * 0.45, duration * 0.10]
-    elif duration > 2.0:
-        candidates = [duration * 0.35, duration * 0.65, 0.5]
-    else:
-        candidates = [0.2, 0.0]
+    caps = get_ai_capabilities()
+    model_path = DATA_DIR / "models" / "yolov8n.pt"
+    yolo_used = False
+    model = None
+    if caps.get("stage_b_ready") and model_path.exists():
+        try:
+            from ultralytics import YOLO
 
-    chosen_frame = None
-    chosen_time = 0.0
+            model = YOLO(str(model_path))
+            yolo_used = True
+        except Exception as exc:
+            _LOGGER.warning("Prep-Preview YOLO konnte nicht geladen werden: %s", exc)
+
+    # Probe 6 timestamps once & cache the top-4 most active play moments per video
+    scene_times: list[float] = []
     try:
-        for t_try in candidates:
-            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, t_try) * 1000.0)
+        file_size = Path(file_path).stat().st_size
+    except OSError:
+        file_size = 0
+    if scenes_cache.exists():
+        cached = safe_json_loads(scenes_cache.read_text(encoding="utf-8"), {})
+        if cached.get("file_size") == file_size and isinstance(cached.get("scene_times"), list) and cached["scene_times"]:
+            scene_times = [float(t) for t in cached["scene_times"][:4]]
+
+    if not scene_times:
+        if duration > 16.0:
+            probe_ts = [round(duration * p, 2) for p in (0.14, 0.27, 0.40, 0.54, 0.67, 0.80)]
+        elif duration > 2.0:
+            probe_ts = [round(duration * p, 2) for p in (0.18, 0.38, 0.60, 0.80)]
+        else:
+            probe_ts = [0.2]
+
+        scored_ts: list[tuple[int, float, float]] = []
+        for pt in probe_ts:
+            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, pt) * 1000.0)
             ok, frm = cap.read()
-            if ok and frm is not None and frm.size > 0:
-                mean_luma = float(np.mean(cv2.cvtColor(frm, cv2.COLOR_BGR2GRAY)))
-                if chosen_frame is None or mean_luma > 25.0:
-                    chosen_frame = frm
-                    chosen_time = round(max(0.0, t_try), 2)
-                if mean_luma > 25.0:
-                    break
+            if not ok or frm is None or frm.size == 0:
+                continue
+            luma = float(np.mean(cv2.cvtColor(frm, cv2.COLOR_BGR2GRAY)))
+            if luma < 18.0:
+                continue
+            count = 1
+            if model is not None:
+                res = model.predict(frm, classes=[0], imgsz=480, conf=0.35, device="cpu", verbose=False)
+                fh0, fw0 = frm.shape[:2]
+                cnt = 0
+                if res and res[0].boxes is not None:
+                    for b in res[0].boxes.xyxy.cpu().tolist():
+                        bx1, by1, bx2, by2 = b
+                        bw0, bh0 = max(1.0, bx2 - bx1), max(1.0, by2 - by1)
+                        # Count upright active-sized players (skip tiny crowd & wide foreground heads)
+                        if (bh0 / bw0) >= 1.18 and (bh0 / float(max(1, fh0))) >= 0.085 and (by2 / float(max(1, fh0))) >= 0.25:
+                            cnt += 1
+                count = cnt
+            scored_ts.append((count, luma, pt))
+        scored_ts.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        scene_times = [round(x[2], 2) for x in scored_ts[:4]] or [round(max(0.0, duration * 0.25), 2)]
+        try:
+            scenes_cache.write_text(safe_json_dumps({"file_size": file_size, "scene_times": scene_times}), encoding="utf-8")
+        except Exception:
+            pass
+
+    if override_time is not None:
+        chosen_time = max(0.0, min(max(0.0, duration - 0.5), float(override_time)))
+    else:
+        chosen_time = scene_times[s_idx % len(scene_times)]
+
+    # Read chosen frame AND comparison frame +1.5s for motionless foreground spectator filter
+    chosen_frame = None
+    next_frame = None
+    try:
+        cap.set(cv2.CAP_PROP_POS_MSEC, chosen_time * 1000.0)
+        ok, frm = cap.read()
+        if ok and frm is not None and frm.size > 0:
+            chosen_frame = frm
+        if duration > 2.2:
+            t_next = min(max(0.0, duration - 0.2), chosen_time + 1.5) if (chosen_time + 1.5) < duration else max(0.0, chosen_time - 1.5)
+            cap.set(cv2.CAP_PROP_POS_MSEC, t_next * 1000.0)
+            ok2, frm2 = cap.read()
+            if ok2 and frm2 is not None and frm2.size > 0:
+                next_frame = frm2
     finally:
         cap.release()
 
@@ -943,66 +1160,97 @@ def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError("Kein Vorschaubild aus dem Video lesbar.")
 
     fh, fw = chosen_frame.shape[:2]
-    scale = min(1.0, 960.0 / max(1.0, float(fw)))
+    scale = min(1.0, 1120.0 / max(1.0, float(fw)))
     preview = cv2.resize(chosen_frame, (max(1, int(round(fw * scale))), max(1, int(round(fh * scale))))) if scale < 1.0 else chosen_frame.copy()
+    next_prev = (
+        cv2.resize(next_frame, (preview.shape[1], preview.shape[0]))
+        if (next_frame is not None and next_frame.shape[:2] != preview.shape[:2])
+        else next_frame
+    )
     pfh, pfw = preview.shape[:2]
 
-    caps = get_ai_capabilities()
-    models_dir = DATA_DIR / "models"
-    model_path = models_dir / "yolov8n.pt"
-    yolo_used = False
-    persons_raw: list[dict[str, Any]] = []
+    # Save CLEAN high-res image (no baked-in boxes!) so frontend draws live interactive overlays
+    cv2.imwrite(str(out_jpg), preview, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    # Also write legacy alias for backwards compatibility
+    try:
+        cv2.imwrite(str(THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"), preview, [int(cv2.IMWRITE_JPEG_QUALITY), 84])
+    except Exception:
+        pass
 
-    if caps.get("stage_b_ready") and model_path.exists():
+    players_out: list[dict[str, Any]] = []
+    spectators_filtered = 0
+
+    if model is not None:
         try:
-            from ultralytics import YOLO
+            results = model.predict(preview, classes=[0], imgsz=640, conf=0.35, device="cpu", verbose=False)
+            next_boxes: list[tuple[int, int, int, int]] = []
+            if next_prev is not None:
+                n_res = model.predict(next_prev, classes=[0], imgsz=480, conf=0.35, device="cpu", verbose=False)
+                if n_res and n_res[0].boxes is not None:
+                    for nb in n_res[0].boxes.xyxy.cpu().tolist():
+                        next_boxes.append((int(nb[0]), int(nb[1]), int(nb[2]), int(nb[3])))
 
-            model = YOLO(str(model_path))
-            results = model.predict(preview, classes=[0], imgsz=480, conf=0.35, device="cpu", verbose=False)
-            yolo_used = True
+            diff_gray = None
+            if next_prev is not None and next_prev.shape == preview.shape:
+                diff_gray = cv2.cvtColor(cv2.absdiff(preview, next_prev), cv2.COLOR_BGR2GRAY)
+
+            pid_seq = 0
             if results and results[0].boxes is not None:
                 for box in results[0].boxes.xyxy.cpu().tolist():
                     x1, y1, x2, y2 = [max(0, int(v)) for v in box]
                     x2 = min(pfw, x2)
                     y2 = min(pfh, y2)
                     bw, bh = x2 - x1, y2 - y1
-                    if bw < 14 or bh < 32:
+                    if bw < 16 or bh < 38:
                         continue
-                    # Ignore obvious upper-tribune tiny spectators in setup preview
+                    ar = bh / float(max(1, bw))
+                    # Reject wide close-up spectator heads & tiny upper-tribune crowd
+                    if ar < 1.15 or ar > 5.0:
+                        spectators_filtered += 1
+                        continue
                     if (y2 / float(pfh)) < 0.22 and (bh / float(pfh)) < 0.11:
+                        spectators_filtered += 1
                         continue
-                    if (bh / float(pfh)) < 0.065:
+                    if (bh / float(pfh)) < 0.068:
+                        spectators_filtered += 1
                         continue
-                    tx1 = x1 + int(bw * 0.15)
-                    tx2 = max(tx1 + 6, x2 - int(bw * 0.15))
-                    ty1 = y1 + int(bh * 0.15)
-                    ty2 = max(ty1 + 6, y1 + int(bh * 0.60))
-                    torso = preview[ty1:ty2, tx1:tx2]
-                    if torso.size == 0:
-                        continue
-                    hsv = cv2.cvtColor(torso, cv2.COLOR_BGR2HSV)
-                    hsv_med = (
-                        float(np.median(hsv[:, :, 0])),
-                        float(np.median(hsv[:, :, 1])),
-                        float(np.median(hsv[:, :, 2])),
-                    )
-                    bgr_med = np.median(torso.reshape(-1, 3), axis=0)
-                    persons_raw.append({
-                        "box": (x1, y1, x2, y2),
-                        "hsv": hsv_med,
-                        "bgr": bgr_med,
-                        "hex": _bgr_to_hex(bgr_med),
+
+                    # 1.5s Motion Filter: exclude seated/static spectators anywhere (incl. bottom foreground!)
+                    if diff_gray is not None:
+                        roi_diff = diff_gray[y1:y2, x1:x2]
+                        mean_diff = float(np.mean(roi_diff)) if roi_diff.size > 0 else 99.0
+                        max_iou = max((_box_iou((x1, y1, x2, y2), nb) for nb in next_boxes), default=0.0)
+                        if (max_iou > 0.72 and mean_diff < 11.5) or mean_diff < 5.5:
+                            spectators_filtered += 1
+                            continue
+
+                    kit = _extract_kit_signature(preview, x1, y1, x2, y2)
+                    crop_b64 = _crop_to_b64_jpeg(preview, x1, y1, x2, y2, size=(72, 108))
+                    pid_seq += 1
+                    players_out.append({
+                        "id": pid_seq,
+                        "x": round(x1 / pfw, 4),
+                        "y": round(y1 / pfh, 4),
+                        "w": round(bw / pfw, 4),
+                        "h": round(bh / pfh, 4),
+                        "jersey_hex": kit["jersey_hex"],
+                        "shorts_hex": kit["shorts_hex"],
+                        "jersey_lab": kit["jersey_lab"],
+                        "shorts_lab": kit["shorts_lab"],
+                        "shorts_valid": kit["shorts_valid"],
+                        "cluster_id": "",
+                        "crop_b64": crop_b64,
                     })
         except Exception as exc:
             _LOGGER.warning("Prep-Preview YOLO fehlgeschlagen (nutze reines Standbild): %s", exc)
 
-    # Cluster detected players into up to 4 dominant jersey colors
+    # Cluster active players in perceptual CIELAB (Trikot 70% + Hose 30%)
     clusters: list[dict[str, Any]] = []
-    for p in persons_raw:
+    for p in players_out:
         best_idx = -1
-        best_dist = 0.23
+        best_dist = 26.0
         for idx, cl in enumerate(clusters):
-            d = _hsv_distance(p["hsv"], cl["center_hsv"])
+            d = _kit_distance_lab(p, cl["center"])
             if d < best_dist:
                 best_dist = d
                 best_idx = idx
@@ -1010,76 +1258,70 @@ def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
             cl = clusters[best_idx]
             cl["members"].append(p)
             n = len(cl["members"])
-            cl["center_hsv"] = (
-                sum(m["hsv"][0] for m in cl["members"]) / n,
-                sum(m["hsv"][1] for m in cl["members"]) / n,
-                sum(m["hsv"][2] for m in cl["members"]) / n,
-            )
-            cl["center_bgr"] = np.median(np.array([m["bgr"] for m in cl["members"]]), axis=0)
+            cl["center"]["jersey_lab"] = [
+                sum(m["jersey_lab"][k] for m in cl["members"]) / n for k in range(3)
+            ]
+            cl["center"]["shorts_lab"] = [
+                sum(m["shorts_lab"][k] for m in cl["members"]) / n for k in range(3)
+            ]
         else:
             clusters.append({
-                "center_hsv": p["hsv"],
-                "center_bgr": p["bgr"],
+                "center": {
+                    "jersey_lab": list(p["jersey_lab"]),
+                    "shorts_lab": list(p["shorts_lab"]),
+                    "shorts_valid": p["shorts_valid"],
+                },
                 "members": [p],
             })
 
     clusters.sort(key=lambda c: len(c["members"]), reverse=True)
-    top_clusters = clusters[:4]
-    labels_abcd = ["A", "B", "C", "D"]
-    groups_out: list[dict[str, Any]] = []
+    top_clusters = clusters[:5]
+    labels_abc = ["A", "B", "C", "D", "E"]
+    clusters_out: list[dict[str, Any]] = []
+    groups_compat: list[dict[str, Any]] = []
 
     for gi, cl in enumerate(top_clusters):
-        gid = labels_abcd[gi]
-        bgr_c = [int(max(0, min(255, round(float(v))))) for v in cl["center_bgr"][:3]]
-        hex_c = _bgr_to_hex(bgr_c)
-        count = len(cl["members"])
-        h_v, s_v, v_v = cl["center_hsv"]
-        # Suggest role: classic bright neon-yellow/single referee or largest two teams
-        if gi == 0:
-            suggested = "own"
-        elif gi == 1:
-            suggested = "opponent"
-        elif (count <= 2 and ((20 <= h_v <= 38 and s_v > 110) or v_v < 55)):
-            suggested = "referee"
-        else:
-            suggested = "opponent" if gi == 2 else "referee"
-
-        groups_out.append({
+        gid = labels_abc[gi]
+        # Pick player closest to median court-player height (avoids huge foreground spectators!)
+        med_area = statistics.median([float(m["w"]) * float(m["h"]) for m in cl["members"]])
+        rep = min(cl["members"], key=lambda m: abs(float(m["w"]) * float(m["h"]) - med_area))
+        for m in cl["members"]:
+            m["cluster_id"] = gid
+        c_entry = {
             "id": gid,
-            "hex": hex_c,
-            "count": count,
-            "suggested_role": suggested,
-            "sample_boxes": [
-                {
-                    "x": round(m["box"][0] / pfw, 4),
-                    "y": round(m["box"][1] / pfh, 4),
-                    "w": round((m["box"][2] - m["box"][0]) / pfw, 4),
-                    "h": round((m["box"][3] - m["box"][1]) / pfh, 4),
-                }
-                for m in cl["members"][:6]
-            ],
+            "count": len(cl["members"]),
+            "jersey_hex": rep["jersey_hex"],
+            "shorts_hex": rep["shorts_hex"],
+            "jersey_lab": [round(x, 2) for x in cl["center"]["jersey_lab"]],
+            "shorts_lab": [round(x, 2) for x in cl["center"]["shorts_lab"]],
+            "shorts_valid": rep["shorts_valid"],
+            "sample_player_id": rep["id"],
+            "sample_crop_b64": rep["crop_b64"],
+        }
+        clusters_out.append(c_entry)
+        groups_compat.append({
+            "id": gid,
+            "hex": rep["jersey_hex"],
+            "shorts_hex": rep["shorts_hex"],
+            "count": len(cl["members"]),
+            "suggested_role": "own" if gi == 0 else ("opponent" if gi == 1 else "referee"),
+            "sample_boxes": [{"x": m["x"], "y": m["y"], "w": m["w"], "h": m["h"]} for m in cl["members"][:6]],
         })
 
-        # Draw crisp box & group tag on preview image
-        for m in cl["members"]:
-            x1, y1, x2, y2 = m["box"]
-            cv2.rectangle(preview, (x1, y1), (x2, y2), tuple(bgr_c), 2, lineType=cv2.LINE_AA)
-            tag_bg_y1 = max(0, y1 - 18)
-            cv2.rectangle(preview, (x1, tag_bg_y1), (x1 + 22, max(tag_bg_y1 + 16, y1)), tuple(bgr_c), -1)
-            luma = 0.114 * bgr_c[0] + 0.587 * bgr_c[1] + 0.299 * bgr_c[2]
-            txt_col = (15, 15, 18) if luma > 150 else (255, 255, 255)
-            cv2.putText(preview, gid, (x1 + 5, tag_bg_y1 + 13), cv2.FONT_HERSHEY_SIMPLEX, 0.45, txt_col, 1, cv2.LINE_AA)
-
-    cv2.imwrite(str(out_jpg), preview, [int(cv2.IMWRITE_JPEG_QUALITY), 86])
     return {
         "video_id": video_id,
-        "preview_url": f"/api/videos/{video_id}/prep-preview-image?t={int(time.time() * 1000)}",
-        "frame_time": chosen_time,
+        "preview_url": f"/api/videos/{video_id}/prep-preview-image?scene={s_idx}&t={int(time.time() * 1000)}",
+        "scene_index": s_idx,
+        "scene_times": scene_times,
+        "frame_time": round(chosen_time, 2),
         "width": pfw,
         "height": pfh,
         "yolo_used": yolo_used,
-        "persons_detected": len(persons_raw),
-        "groups": groups_out,
+        "persons_detected": len(players_out),
+        "spectators_filtered": spectators_filtered,
+        "players": players_out,
+        "clusters": clusters_out,
+        "groups": groups_compat,
     }
 
 
@@ -1107,61 +1349,166 @@ def _filter_jersey_ocr_text(raw: str) -> Optional[str]:
     return txt
 
 
-def _run_ocr_on_crop(engine_name: str, reader: Any, crop_bgr: Any) -> list[str]:
+def _auto_white_balance_bgr(crop_bgr: Any) -> Any:
+    """Gentle clipped Gray-World white balance to reduce yellow/orange hall lighting cast."""
+    import numpy as np
+
+    if crop_bgr is None or crop_bgr.size == 0 or crop_bgr.ndim != 3:
+        return crop_bgr
+    arr = crop_bgr.astype(np.float32)
+    means = arr.mean(axis=(0, 1))
+    gray_mean = float(means.mean())
+    if gray_mean < 10.0:
+        return crop_bgr
+    gains = np.clip(gray_mean / np.maximum(means, 10.0), 0.78, 1.28)
+    balanced = np.clip(arr * gains.reshape((1, 1, 3)), 0, 255).astype(np.uint8)
+    return balanced
+
+
+def _best_contrast_gray(crop_bgr: Any) -> Any:
+    """Choose the grayscale channel (Lab L or B/G/R) with strongest digit-vs-jersey contrast."""
+    import cv2
+    import numpy as np
+
+    if crop_bgr is None or crop_bgr.size == 0:
+        return None
+    if crop_bgr.ndim == 2:
+        return crop_bgr
+    lab_l = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2LAB)[:, :, 0]
+    b_ch, g_ch, r_ch = cv2.split(crop_bgr)
+    best = lab_l
+    best_score = -1.0
+    for ch, bonus in ((lab_l, 1.04), (g_ch, 1.0), (r_ch, 1.0), (b_ch, 0.96)):
+        p5, p95 = np.percentile(ch, (5, 95))
+        score = float(p95 - p5) * bonus
+        if score > best_score:
+            best_score = score
+            best = ch
+    return best
+
+
+def _enhance_crop_for_ocr(torso_bgr: Any, clahe: Any, min_crop_h: int = 112) -> tuple[Any, Any]:
+    """Return (enhanced_gray_bgr, white_balanced_bgr) upscaled cleanly for jersey OCR."""
+    import cv2
+
+    wb = _auto_white_balance_bgr(torso_bgr)
+    if wb.shape[0] < min_crop_h:
+        scale_f = min(3.2, max(1.8, min_crop_h / float(max(1, wb.shape[0]))))
+        wb = cv2.resize(wb, None, fx=scale_f, fy=scale_f, interpolation=cv2.INTER_CUBIC)
+    gray = _best_contrast_gray(wb)
+    enhanced = clahe.apply(gray)
+    blurred = cv2.GaussianBlur(enhanced, (0, 0), 1.0)
+    sharpened = cv2.addWeighted(enhanced, 1.45, blurred, -0.45, 0)
+    return cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR), wb
+
+
+def _parse_ocr_box_height(box: Any) -> float:
+    try:
+        ys = [float(pt[1]) for pt in box]
+        return max(1.0, max(ys) - min(ys))
+    except Exception:
+        return 1.0
+
+
+def _run_ocr_on_crop_scored(
+    engine_name: str,
+    reader: Any,
+    crop_bgr: Any,
+    wb_bgr: Any = None,
+    prefer_det: bool = True,
+) -> list[tuple[str, float]]:
+    """Run jersey OCR returning deduplicated (text, score) pairs sorted best-first."""
     if crop_bgr is None or crop_bgr.size == 0:
         return []
-    results: list[str] = []
+    scored: dict[str, float] = {}
+
+    def _keep(text_val: str, score_val: float, boost: float = 1.0) -> None:
+        kept = _filter_jersey_ocr_text(text_val)
+        if not kept:
+            return
+        digits_only = re.sub(r"\D", "", kept)
+        if len(digits_only) == len(re.sub(r"[^A-Za-z0-9]", "", kept)) and 1 <= len(digits_only) <= 2:
+            d_bonus = 1.08 if len(digits_only) == 2 else 1.0
+        else:
+            d_bonus = 0.88
+        eff_score = min(0.999, float(score_val) * boost * d_bonus)
+        if eff_score > scored.get(kept, -1.0):
+            scored[kept] = eff_score
+
     try:
         if engine_name == "rapidocr":
-            def _run_rec_only(img: Any) -> list[str]:
-                found: list[str] = []
-                if img is None or img.size == 0:
-                    return found
-                out, _ = reader(img, use_det=False, use_cls=False, use_rec=True)
-                if out:
-                    for item in out:
-                        if not isinstance(item, (list, tuple)) or len(item) < 2:
-                            continue
-                        # rec_only returns [text, score]; det+rec returns [box, text, score]
-                        if len(item) == 2:
-                            text_val, score_val = str(item[0] or ""), float(item[1] or 0.0)
-                        else:
-                            text_val, score_val = str(item[1] or ""), float(item[2] or 0.0)
-                        if score_val >= 0.58:
-                            kept = _filter_jersey_ocr_text(text_val)
-                            if kept:
-                                found.append(kept)
-                return found
+            ch = float(max(1, crop_bgr.shape[0]))
+            cw = float(max(1, crop_bgr.shape[1]))
 
-            # 1) rec_only directly catches single-digit jerseys like "8" that det+rec drops
-            results.extend(_run_rec_only(crop_bgr))
-            # 2) Tighter inner torso crop if nothing found yet
-            if not results and crop_bgr.ndim >= 2:
-                ch, cw = crop_bgr.shape[:2]
-                if ch >= 24 and cw >= 20:
-                    y1, y2 = int(ch * 0.12), int(ch * 0.88)
-                    x1, x2 = int(cw * 0.12), int(cw * 0.88)
-                    results.extend(_run_rec_only(crop_bgr[y1:y2, x1:x2]))
-            # 3) Fallback det+rec for jerseys with sponsor text above/below the number
-            if not results:
-                out_det, _ = reader(crop_bgr, use_det=True, use_cls=False, use_rec=True)
-                if out_det:
-                    for item in out_det:
-                        if isinstance(item, (list, tuple)) and len(item) >= 2 and item[1]:
-                            kept = _filter_jersey_ocr_text(str(item[1]))
-                            if kept:
-                                results.append(kept)
+            def _run_det_rec(img: Any) -> None:
+                if img is None or img.size == 0:
+                    return
+                out_det, _ = reader(img, use_det=True, use_cls=False, use_rec=True)
+                if not out_det:
+                    return
+                ih = float(max(1, img.shape[0]))
+                for item in out_det:
+                    if not isinstance(item, (list, tuple)) or len(item) < 2:
+                        continue
+                    if len(item) >= 3:
+                        box, text_val, score_val = item[0], str(item[1] or ""), float(item[2] or 0.0)
+                        bh_norm = _parse_ocr_box_height(box) / ih
+                        if bh_norm < 0.12:
+                            continue
+                        size_boost = 1.06 if bh_norm >= 0.25 else 0.98
+                    else:
+                        text_val, score_val = str(item[0] or ""), float(item[1] or 0.0)
+                        size_boost = 1.0
+                    if score_val >= 0.52:
+                        _keep(text_val, score_val, boost=size_boost)
+
+            def _run_rec_only(img: Any, boost: float = 0.98) -> None:
+                if img is None or img.size == 0:
+                    return
+                out, _ = reader(img, use_det=False, use_cls=False, use_rec=True)
+                if not out:
+                    return
+                for item in out:
+                    if not isinstance(item, (list, tuple)) or len(item) < 2:
+                        continue
+                    if len(item) == 2:
+                        text_val, score_val = str(item[0] or ""), float(item[1] or 0.0)
+                    else:
+                        text_val, score_val = str(item[1] or ""), float(item[2] or 0.0)
+                    if score_val >= 0.62:
+                        _keep(text_val, score_val, boost=boost)
+
+            # 1) Single det+rec pass on best-contrast white-balanced crop (isolates digits from club name & sponsor!)
+            if prefer_det and ch >= 44 and cw >= 32:
+                _run_det_rec(crop_bgr)
+
+            # 2) Fast rec_only on tight central band catches single digits ("7", "8") that det+rec may skip
+            if not scored or max(scored.values(), default=0.0) < 0.78:
+                if ch >= 28 and cw >= 22:
+                    ty1, ty2 = int(ch * 0.18), int(ch * 0.76)
+                    tx1, tx2 = int(cw * 0.18), int(cw * 0.82)
+                    _run_rec_only(crop_bgr[ty1:ty2, tx1:tx2], boost=0.96)
+                if not scored and wb_bgr is not None and wb_bgr.size > 0:
+                    _run_rec_only(wb_bgr, boost=0.93)
+
+            # 3) Fallback det+rec if not tried yet
+            if not scored and not prefer_det:
+                _run_det_rec(crop_bgr)
         elif engine_name == "easyocr":
-            out = reader.readtext(crop_bgr, detail=0, allowlist="0123456789OISZB")
+            out = reader.readtext(crop_bgr, detail=1, allowlist="0123456789OISZB")
             if out:
-                for x in out:
-                    if x:
-                        kept = _filter_jersey_ocr_text(str(x))
-                        if kept:
-                            results.append(kept)
+                for entry in out:
+                    if isinstance(entry, (list, tuple)) and len(entry) >= 3:
+                        text_val, score_val = str(entry[1] or ""), float(entry[2] or 0.0)
+                        if score_val >= 0.45:
+                            _keep(text_val, score_val)
     except Exception:
         return []
-    return list(dict.fromkeys(results))
+    return sorted(scored.items(), key=lambda x: x[1], reverse=True)
+
+
+def _run_ocr_on_crop(engine_name: str, reader: Any, crop_bgr: Any) -> list[str]:
+    return [txt for txt, _sc in _run_ocr_on_crop_scored(engine_name, reader, crop_bgr, prefer_det=True)]
 
 
 def _extract_context_crop_bgr(
@@ -1415,6 +1762,7 @@ def run_stage_b_yolo_ocr(
     opponent_color_hex: Optional[str] = None,
     referee_color_hex: Optional[str] = None,
     exclude_non_players: bool = True,
+    kit_profiles: Optional[dict[str, Any]] = None,
     skip_pause_intervals: Optional[list[tuple[float, float]]] = None,
     resume_from_sec: float = 0.0,
     checkpoint_callback: Optional[Callable[[float, float, dict[str, Any]], None]] = None,
@@ -1573,10 +1921,13 @@ def run_stage_b_yolo_ocr(
     track_points: dict[int, list[dict[str, Any]]] = defaultdict(list)
     track_team_votes: dict[int, Counter[str]] = defaultdict(Counter)
     track_ocr_votes: dict[int, Counter[int]] = defaultdict(Counter)
+    track_ocr_weighted_votes: dict[int, dict[int, float]] = defaultdict(lambda: defaultdict(float))
     track_raw_ocr: dict[int, list[str]] = defaultdict(list)
     track_ocr_attempts: dict[int, int] = defaultdict(int)
     track_boost_sum: dict[int, float] = defaultdict(float)
     track_hex_samples: dict[int, list[str]] = defaultdict(list)
+    track_gold_frames: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    gold_k = 5 if is_target_search else 3
     unknown_candidates: dict[int, dict[str, Any]] = {}
 
     safe_resume_sec = max(0.0, float(resume_from_sec or 0.0))
@@ -1655,7 +2006,12 @@ def run_stage_b_yolo_ocr(
                     if bw < 16 or bh < 36:
                         continue
 
+                    ar = bh / float(max(1, bw))
                     if exclude_non_players:
+                        # Reject close-up spectator heads/shoulders (wide) or poles (super narrow)
+                        if ar < 1.15 or ar > 5.0:
+                            excluded_non_players += 1
+                            continue
                         foot_cx = ((x1 + x2) * 0.5) / float(max(1, fw))
                         foot_cy = y2 / float(max(1, fh))
                         bh_norm = bh / float(max(1, fh))
@@ -1666,6 +2022,11 @@ def run_stage_b_yolo_ocr(
                         else:
                             # Reject upper-tribune spectators and tiny background crowd
                             if (foot_cy < 0.22 and bh_norm < 0.11) or bh_norm < 0.065:
+                                excluded_non_players += 1
+                                continue
+                        if isinstance(kit_profiles, dict):
+                            b_cut = float(kit_profiles.get("bottom_cut_y", 1.0) or 1.0)
+                            if 0.45 <= b_cut < 0.99 and foot_cy > b_cut:
                                 excluded_non_players += 1
                                 continue
 
@@ -1679,11 +2040,11 @@ def run_stage_b_yolo_ocr(
                         }
                     )
 
-                    # Torso crop for color + OCR
-                    tx1 = x1 + int(bw * 0.15)
-                    tx2 = max(tx1 + 8, x2 - int(bw * 0.15))
-                    ty1 = y1 + int(bh * 0.15)
-                    ty2 = max(ty1 + 8, y1 + int(bh * 0.60))
+                    # Tighter torso crop (cuts off black shorts & neck/head background)
+                    tx1 = x1 + int(bw * 0.14)
+                    tx2 = max(tx1 + 8, x2 - int(bw * 0.14))
+                    ty1 = y1 + int(bh * 0.14)
+                    ty2 = max(ty1 + 8, y1 + int(bh * 0.56))
                     torso = frame[ty1:ty2, tx1:tx2]
                     if torso.size == 0:
                         continue
@@ -1692,15 +2053,29 @@ def run_stage_b_yolo_ocr(
                     h_mean = float(np.median(hsv[:, :, 0]))
                     s_mean = float(np.median(hsv[:, :, 1]))
                     v_mean = float(np.median(hsv[:, :, 2]))
-                    t_label = _classify_team(
-                        (h_mean, s_mean, v_mean),
-                        primary_hsv,
-                        gk_hsv,
-                        learned_field,
-                        learned_gk,
-                        opponent_hsv=opponent_hsv,
-                        referee_hsv=referee_hsv,
-                    )
+                    if isinstance(kit_profiles, dict) and kit_profiles:
+                        kit_sample = _extract_kit_signature(frame, x1, y1, x2, y2)
+                        t_label = _classify_kit_multi(
+                            kit_sample,
+                            kit_profiles,
+                            (h_mean, s_mean, v_mean),
+                            primary_hsv,
+                            gk_hsv,
+                            learned_field,
+                            learned_gk,
+                            opponent_hsv=opponent_hsv,
+                            referee_hsv=referee_hsv,
+                        )
+                    else:
+                        t_label = _classify_team(
+                            (h_mean, s_mean, v_mean),
+                            primary_hsv,
+                            gk_hsv,
+                            learned_field,
+                            learned_gk,
+                            opponent_hsv=opponent_hsv,
+                            referee_hsv=referee_hsv,
+                        )
                     track_team_votes[tid][t_label] += 1
                     med_bgr_torso = np.median(torso.reshape(-1, 3), axis=0)
                     jersey_hex_sample = _bgr_to_hex(med_bgr_torso)
@@ -1711,140 +2086,67 @@ def run_stage_b_yolo_ocr(
 
                     if t_label == "referee":
                         excluded_referees += 1
-                        track_ocr_attempts[tid] += 1
                         continue
 
-                    # Sharpness-gated OCR respecting selected index_scope
-                    min_bw = 18 if is_target_search else 26
-                    min_bh = 42 if is_target_search else 58
-                    min_sharp = 18.0 if is_target_search else 32.0
-                    ocr_mod = 2 if is_target_search else 3
-                    max_votes = 10 if is_target_search else 6
-                    if is_target_search or norm_scope == "full_index":
-                        team_ok = True
-                    elif norm_scope == "own_team":
-                        team_ok = t_label in ("own_field", "own_gk", "unknown")
-                    else:
-                        team_ok = t_label in ("own_field", "own_gk")
-                    if (
-                        ocr_engine
-                        and ocr_reader is not None
-                        and team_ok
-                        and sum(track_ocr_votes[tid].values()) < max_votes
-                        and track_ocr_attempts[tid] % ocr_mod == 0
-                    ):
+                    # Collect Top-K Gold-Frames per track (OCR runs once after tracking, skipping non-players & refs!)
+                    min_bw = 18 if is_target_search else 24
+                    min_bh = 42 if is_target_search else 54
+                    min_sharp = 16.0 if is_target_search else 24.0
+                    if ocr_engine and ocr_reader is not None and bw >= min_bw and bh >= min_bh:
                         gray = cv2.cvtColor(torso, cv2.COLOR_BGR2GRAY)
                         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-                        if sharpness >= min_sharp and bw >= min_bw and bh >= min_bh:
-                            ocr_attempts += 1
-                            work_gray = gray
-                            min_crop_h = 112 if is_target_search else 96
-                            if work_gray.shape[0] < min_crop_h:
-                                scale_f = min(3.0, max(2.0, min_crop_h / float(max(1, work_gray.shape[0]))))
-                                work_gray = cv2.resize(
-                                    work_gray,
-                                    None,
-                                    fx=scale_f,
-                                    fy=scale_f,
-                                    interpolation=cv2.INTER_CUBIC,
-                                )
-                            enhanced = clahe.apply(work_gray)
-                            blurred = cv2.GaussianBlur(enhanced, (0, 0), 1.0)
-                            sharpened = cv2.addWeighted(enhanced, 1.45, blurred, -0.45, 0)
-                            enhanced_bgr = cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR)
-                            texts = _run_ocr_on_crop(ocr_engine, ocr_reader, enhanced_bgr)
-                            if not texts and is_target_search:
-                                raw_work = torso
-                                if raw_work.shape[0] < min_crop_h:
-                                    scale_f = min(3.0, max(2.0, min_crop_h / float(max(1, raw_work.shape[0]))))
-                                    raw_work = cv2.resize(
-                                        raw_work,
-                                        None,
-                                        fx=scale_f,
-                                        fy=scale_f,
-                                        interpolation=cv2.INTER_CUBIC,
+                        if sharpness >= min_sharp:
+                            upright_bonus = 1.25 if (1.45 <= ar <= 3.4) else 0.90
+                            quality = sharpness * math.sqrt(float(bw * bh)) * upright_bonus
+                            glist = track_gold_frames[tid]
+                            # Keep distinct poses (>= 0.25s apart) or upgrade a close duplicate
+                            replaced_close = False
+                            for gi, gf in enumerate(glist):
+                                if abs(float(gf["t"]) - t_sec) < 0.25:
+                                    replaced_close = True
+                                    if quality > gf["quality"]:
+                                        ctx_crop = _extract_context_crop_bgr(
+                                            frame, x1, y1, x2, y2, expand=0.40, size=(180, 240), draw_box=True
+                                        )
+                                        glist[gi] = {
+                                            "quality": quality,
+                                            "sharpness": sharpness,
+                                            "t": t_sec,
+                                            "torso": torso.copy(),
+                                            "ctx": ctx_crop.copy() if ctx_crop is not None else torso.copy(),
+                                            "bbox": {
+                                                "x": round(x1 / fw, 4),
+                                                "y": round(y1 / fh, 4),
+                                                "w": round(bw / fw, 4),
+                                                "h": round(bh / fh, 4),
+                                            },
+                                            "jersey_hex": jersey_hex_sample,
+                                            "team_dist": team_dist_val,
+                                        }
+                                    break
+                            if not replaced_close:
+                                if len(glist) < gold_k or quality > min(x["quality"] for x in glist):
+                                    ctx_crop = _extract_context_crop_bgr(
+                                        frame, x1, y1, x2, y2, expand=0.40, size=(180, 240), draw_box=True
                                     )
-                                texts = _run_ocr_on_crop(ocr_engine, ocr_reader, raw_work)
-                            for txt in texts:
-                                ocr_reads_total += 1
-                                if not re.search(r"[0-9OISZB]", txt):
-                                    continue
-                                track_raw_ocr[tid].append(txt)
-                                matched_num, boost = apply_ocr_learning(team_id, txt, roster_numbers)
-                                if matched_num is not None:
-                                    track_ocr_votes[tid][matched_num] += 1
-                                    track_boost_sum[tid] += boost
-                                    recognized_nums.add(int(matched_num))
-                                    detected_numbers_counts[int(matched_num)] += 1
-                                    if effective_target_num is not None and int(matched_num) == effective_target_num:
-                                        target_track_hits_set.add(int(tid))
-                                else:
-                                    digits_clean = re.sub(r"[^0-9OISZB]", "", txt or "").translate(
-                                        str.maketrans({"O": "0", "I": "1", "S": "5", "Z": "2", "B": "8"})
-                                    )
-                                    digits_only = re.sub(r"\D", "", digits_clean)
-                                    if 1 <= len(digits_only) <= 2:
-                                        parsed_num = int(digits_only)
-                                        if 0 <= parsed_num <= 99:
-                                            detected_numbers_counts[parsed_num] += 1
-                                            if parsed_num in target_jersey_set or (effective_target_num is not None and parsed_num == effective_target_num):
-                                                track_ocr_votes[tid][parsed_num] += 1
-                                                recognized_nums.add(parsed_num)
-                                                target_track_hits_set.add(int(tid))
-                                    if (roster_numbers or norm_scope == "full_index") and t_label != "referee":
-                                        # Detect plausible jersey number not yet in team roster
-                                        digits_raw = re.sub(r"\D", "", txt or "")
-                                        if 1 <= len(digits_raw) <= 2:
-                                            unk_num = int(digits_raw)
-                                            if 0 <= unk_num <= 99 and unk_num not in roster_numbers:
-                                                ctx_crop = _extract_context_crop_bgr(
-                                                    frame, x1, y1, x2, y2, expand=0.40, size=(180, 240), draw_box=True
-                                                )
-                                                med_bgr = np.median(torso.reshape(-1, 3), axis=0)
-                                                jb, jg, jr = [int(max(0, min(255, round(float(c))))) for c in med_bgr]
-                                                jersey_hex = f"#{jr:02x}{jg:02x}{jb:02x}"
-                                                bbox_norm = {
-                                                    "x": round(x1 / fw, 4),
-                                                    "y": round(y1 / fh, 4),
-                                                    "w": round(bw / fw, 4),
-                                                    "h": round(bh / fh, 4),
-                                                }
-                                                entry = unknown_candidates.get(unk_num)
-                                                if entry is None:
-                                                    unknown_candidates[unk_num] = {
-                                                        "detected_number": unk_num,
-                                                        "occurrences": 1,
-                                                        "first_seen": t_sec,
-                                                        "last_seen": t_sec,
-                                                        "raw_ocr": [txt],
-                                                        "best_sharpness": sharpness,
-                                                        "best_crop": ctx_crop.copy() if ctx_crop is not None else torso.copy(),
-                                                        "crops": [ctx_crop.copy()] if ctx_crop is not None else [],
-                                                        "last_crop_t": t_sec,
-                                                        "track_ids": {int(tid)},
-                                                        "best_track_id": int(tid),
-                                                        "best_timestamp": t_sec,
-                                                        "best_bbox": bbox_norm,
-                                                        "jersey_color_hex": jersey_hex,
-                                                        "team_color_dist": team_dist_val,
-                                                    }
-                                                else:
-                                                    entry["occurrences"] += 1
-                                                    entry["last_seen"] = max(entry["last_seen"], t_sec)
-                                                    entry["track_ids"].add(int(tid))
-                                                    if txt not in entry["raw_ocr"] and len(entry["raw_ocr"]) < 8:
-                                                        entry["raw_ocr"].append(txt)
-                                                    if ctx_crop is not None and len(entry["crops"]) < 6 and (t_sec - entry["last_crop_t"]) >= 0.15:
-                                                        entry["crops"].append(ctx_crop.copy())
-                                                        entry["last_crop_t"] = t_sec
-                                                    if sharpness > entry["best_sharpness"]:
-                                                        entry["best_sharpness"] = sharpness
-                                                        entry["best_crop"] = ctx_crop.copy() if ctx_crop is not None else torso.copy()
-                                                        entry["best_track_id"] = int(tid)
-                                                        entry["best_timestamp"] = t_sec
-                                                        entry["best_bbox"] = bbox_norm
-                                                        entry["jersey_color_hex"] = jersey_hex
-                                                        entry["team_color_dist"] = team_dist_val
+                                    glist.append({
+                                        "quality": quality,
+                                        "sharpness": sharpness,
+                                        "t": t_sec,
+                                        "torso": torso.copy(),
+                                        "ctx": ctx_crop.copy() if ctx_crop is not None else torso.copy(),
+                                        "bbox": {
+                                            "x": round(x1 / fw, 4),
+                                            "y": round(y1 / fh, 4),
+                                            "w": round(bw / fw, 4),
+                                            "h": round(bh / fh, 4),
+                                        },
+                                        "jersey_hex": jersey_hex_sample,
+                                        "team_dist": team_dist_val,
+                                    })
+                                    glist.sort(key=lambda x: x["quality"], reverse=True)
+                                    if len(glist) > gold_k:
+                                        del glist[gold_k:]
                     track_ocr_attempts[tid] += 1
 
             processed += 1
@@ -1858,15 +2160,13 @@ def run_stage_b_yolo_ocr(
                 if extra_y > 0.0:
                     time.sleep(min(0.25, extra_y))
             if processed % 5 == 0:
-                pct = min(94.0, 8.0 + (frame_idx / max(1, total_frames)) * 86.0)
+                pct = min(74.0, 8.0 + (frame_idx / max(1, total_frames)) * 66.0)
                 mm = int(t_sec // 60)
                 ss = int(t_sec % 60)
                 if is_target_search and effective_target_num is not None:
-                    top_nums = [f"#{n}" for n, _c in detected_numbers_counts.most_common(6)]
-                    nums_preview = ", ".join(top_nums) if top_nums else "–"
-                    live_msg = f"🔍 Suche #{effective_target_num}: {mm}:{ss:02d} • {len(track_points)} Spuren • Gelesen: {nums_preview} • Treffer: {len(target_track_hits_set)}"
+                    live_msg = f"🔍 Suche #{effective_target_num}: {mm}:{ss:02d} • {len(track_points)} Spuren gesammelt..."
                 else:
-                    live_msg = f"🔬 Spiel-Index: {mm}:{ss:02d} • {len(track_points)} Spuren, {len(recognized_nums)} Nummern"
+                    live_msg = f"🔬 Spiel-Index: {mm}:{ss:02d} • {len(track_points)} Spuren (Gold-Frames)"
                 update_job(
                     job_id,
                     progress=pct,
@@ -1894,6 +2194,177 @@ def run_stage_b_yolo_ocr(
         update_job(job_id, status="cancelled", message="KI-Analyse abgebrochen.")
         return {"cancelled": True, "tracks": 0, "clips_created": 0}
 
+    # ------------------------------------------------------------------
+    # Improvement A + C + D: Active court band filter -> Top-K Gold-Frame OCR -> Weighted voting
+    # ------------------------------------------------------------------
+    static_excluded_tids: set[int] = set()
+    active_y_min = 0.0
+    active_y_max = 1.0
+    if exclude_non_players and court_poly is None:
+        moving_foot_ys: list[float] = []
+        for tid_m, pts_m in track_points.items():
+            if len(pts_m) < 4:
+                continue
+            cxs_m = [float(p["x"]) + float(p["w"]) * 0.5 for p in pts_m]
+            cys_m = [float(p["y"]) + float(p["h"]) * 0.5 for p in pts_m]
+            if (max(cxs_m) - min(cxs_m)) >= 0.045 or (max(cys_m) - min(cys_m)) >= 0.045:
+                moving_foot_ys.append(float(statistics.median([float(p["y"]) + float(p["h"]) for p in pts_m])))
+        if len(moving_foot_ys) >= 3:
+            active_y_min = max(0.0, min(moving_foot_ys) - 0.08)
+            active_y_max = min(1.0, max(moving_foot_ys) + 0.08)
+
+    valid_tids_for_save: list[tuple[int, str, list[dict[str, Any]]]] = []
+    for tid, pts in track_points.items():
+        if len(pts) < 3:
+            continue
+        team_label = track_team_votes[tid].most_common(1)[0][0] if track_team_votes[tid] else "unknown"
+        if exclude_non_players:
+            if team_label == "referee":
+                static_excluded_tids.add(int(tid))
+                continue
+            cxs = [float(p["x"]) + float(p["w"]) * 0.5 for p in pts]
+            cys = [float(p["y"]) + float(p["h"]) * 0.5 for p in pts]
+            fys = [float(p["y"]) + float(p["h"]) for p in pts]
+            dx = max(cxs) - min(cxs)
+            dy = max(cys) - min(cys)
+            med_cx = statistics.median(cxs)
+            med_cy = statistics.median(cys)
+            med_fy = statistics.median(fys)
+            in_edge_band = (med_cy < 0.25 or med_cy > 0.72 or med_cx < 0.05 or med_cx > 0.95)
+            outside_active_band = (active_y_max > active_y_min) and (med_fy < active_y_min or med_fy > active_y_max)
+            if dx < 0.032 and dy < 0.032 and (in_edge_band or outside_active_band):
+                excluded_non_players += 1
+                static_excluded_tids.add(int(tid))
+                continue
+        valid_tids_for_save.append((int(tid), team_label, pts))
+
+    # Run dual-mode OCR strictly on Top-K Gold-Frames of valid player tracks!
+    min_crop_h = 136 if is_target_search else 128
+    if ocr_engine and ocr_reader is not None and valid_tids_for_save:
+        total_valid = max(1, len(valid_tids_for_save))
+        for idx_v, (tid, t_label, _pts) in enumerate(valid_tids_for_save):
+            if is_job_cancelled(job_id):
+                break
+            if is_target_search or norm_scope == "full_index":
+                team_ok = True
+            elif norm_scope == "own_team":
+                team_ok = t_label in ("own_field", "own_gk", "unknown")
+            else:
+                team_ok = t_label in ("own_field", "own_gk")
+            if not team_ok:
+                continue
+            gframes = track_gold_frames.get(tid) or []
+            strong_agreements: Counter[int] = Counter()
+            for gf in gframes:
+                ocr_attempts += 1
+                enh_bgr, wb_bgr = _enhance_crop_for_ocr(gf["torso"], clahe, min_crop_h=min_crop_h)
+                scored_reads = _run_ocr_on_crop_scored(ocr_engine, ocr_reader, enh_bgr, wb_bgr=wb_bgr, prefer_det=True)
+                sharpness = float(gf["sharpness"])
+                sharp_weight = min(2.0, max(0.5, sharpness / 45.0))
+                t_sec = float(gf["t"])
+                ctx_crop = gf.get("ctx")
+                bbox_norm = gf.get("bbox")
+                jersey_hex = str(gf.get("jersey_hex") or "")
+                team_dist_val = float(gf.get("team_dist") or 0.0)
+                top_agreed_now = False
+
+                for txt, score_val in scored_reads[:2]:
+                    ocr_reads_total += 1
+                    if not re.search(r"[0-9OISZB]", txt):
+                        continue
+                    track_raw_ocr[tid].append(txt)
+                    matched_num, boost = apply_ocr_learning(team_id, txt, roster_numbers)
+                    parsed_vote: Optional[int] = None
+                    if matched_num is not None:
+                        parsed_vote = int(matched_num)
+                        track_boost_sum[tid] += boost
+                    else:
+                        digits_clean = re.sub(r"[^0-9OISZB]", "", txt or "").translate(
+                            str.maketrans({"O": "0", "I": "1", "S": "5", "Z": "2", "B": "8"})
+                        )
+                        digits_only = re.sub(r"\D", "", digits_clean)
+                        if 1 <= len(digits_only) <= 2:
+                            pn = int(digits_only)
+                            if 0 <= pn <= 99:
+                                detected_numbers_counts[pn] += 1
+                                if pn in target_jersey_set or (effective_target_num is not None and pn == effective_target_num):
+                                    parsed_vote = pn
+                                elif norm_scope == "full_index":
+                                    # Accept clean high-confidence opponent/unrostered jersey numbers in full_index
+                                    if score_val >= 0.72 and len(digits_only) == len(re.sub(r"[^A-Za-z0-9]", "", txt)):
+                                        parsed_vote = pn
+
+                    if parsed_vote is not None:
+                        track_ocr_votes[tid][parsed_vote] += 1
+                        track_ocr_weighted_votes[tid][parsed_vote] += float(score_val) * sharp_weight
+                        recognized_nums.add(parsed_vote)
+                        detected_numbers_counts[parsed_vote] += 1
+                        if effective_target_num is not None and parsed_vote == effective_target_num:
+                            target_track_hits_set.add(int(tid))
+                        if score_val >= 0.84:
+                            strong_agreements[parsed_vote] += 1
+                            if strong_agreements[parsed_vote] >= 2:
+                                top_agreed_now = True
+
+                    # Record unknown candidate if not in team roster
+                    if (roster_numbers or norm_scope == "full_index") and t_label != "referee":
+                        digits_raw = re.sub(r"\D", "", txt or "")
+                        if 1 <= len(digits_raw) <= 2:
+                            unk_num = int(digits_raw)
+                            if 0 <= unk_num <= 99 and unk_num not in roster_numbers:
+                                entry = unknown_candidates.get(unk_num)
+                                if entry is None:
+                                    unknown_candidates[unk_num] = {
+                                        "detected_number": unk_num,
+                                        "occurrences": 1,
+                                        "first_seen": t_sec,
+                                        "last_seen": t_sec,
+                                        "raw_ocr": [txt],
+                                        "best_sharpness": sharpness,
+                                        "best_ocr_score": float(score_val),
+                                        "best_crop": ctx_crop.copy() if ctx_crop is not None else gf["torso"].copy(),
+                                        "crops": [ctx_crop.copy()] if ctx_crop is not None else [],
+                                        "last_crop_t": t_sec,
+                                        "track_ids": {int(tid)},
+                                        "best_track_id": int(tid),
+                                        "best_timestamp": t_sec,
+                                        "best_bbox": bbox_norm,
+                                        "jersey_color_hex": jersey_hex,
+                                        "team_color_dist": team_dist_val,
+                                    }
+                                else:
+                                    entry["occurrences"] += 1
+                                    entry["first_seen"] = min(entry["first_seen"], t_sec)
+                                    entry["last_seen"] = max(entry["last_seen"], t_sec)
+                                    entry["best_ocr_score"] = max(float(entry.get("best_ocr_score", 0.0)), float(score_val))
+                                    entry["track_ids"].add(int(tid))
+                                    if txt not in entry["raw_ocr"] and len(entry["raw_ocr"]) < 8:
+                                        entry["raw_ocr"].append(txt)
+                                    if ctx_crop is not None and len(entry["crops"]) < 6 and (t_sec - entry["last_crop_t"]) >= 0.15:
+                                        entry["crops"].append(ctx_crop.copy())
+                                        entry["last_crop_t"] = t_sec
+                                    if sharpness > entry["best_sharpness"]:
+                                        entry["best_sharpness"] = sharpness
+                                        entry["best_crop"] = ctx_crop.copy() if ctx_crop is not None else gf["torso"].copy()
+                                        entry["best_track_id"] = int(tid)
+                                        entry["best_timestamp"] = t_sec
+                                        entry["best_bbox"] = bbox_norm
+                                        entry["jersey_color_hex"] = jersey_hex
+                                        entry["team_color_dist"] = team_dist_val
+                if top_agreed_now:
+                    break
+            if idx_v % 4 == 0:
+                update_job(
+                    job_id,
+                    progress=74.0 + ((idx_v + 1) / total_valid) * 20.0,
+                    message=f"🔢 Lese Gold-Frames: {idx_v + 1}/{total_valid} Spieler ({len(recognized_nums)} Nummern)",
+                )
+    track_gold_frames.clear()
+
+    if is_job_cancelled(job_id):
+        update_job(job_id, status="cancelled", message="KI-Analyse abgebrochen.")
+        return {"cancelled": True, "tracks": 0, "clips_created": 0}
+
     # Save tracks, auto-stints & optional AI suggestion clips
     saved_tracks = 0
     created_clips = 0
@@ -1909,29 +2380,8 @@ def run_stage_b_yolo_ocr(
 
         player_sightings: dict[int, list[tuple[float, float, float, str]]] = defaultdict(list)
         player_presence: dict[int, list[tuple[float, float]]] = defaultdict(list)
-        static_excluded_tids: set[int] = set()
 
-        for tid, pts in track_points.items():
-            if len(pts) < 3:
-                continue
-            team_label = track_team_votes[tid].most_common(1)[0][0] if track_team_votes[tid] else "unknown"
-            if exclude_non_players:
-                if team_label == "referee":
-                    static_excluded_tids.add(int(tid))
-                    continue
-                cxs = [float(p["x"]) + float(p["w"]) * 0.5 for p in pts]
-                cys = [float(p["y"]) + float(p["h"]) * 0.5 for p in pts]
-                dx = max(cxs) - min(cxs)
-                dy = max(cys) - min(cys)
-                med_cx = statistics.median(cxs)
-                med_cy = statistics.median(cys)
-                in_edge_band = (med_cy < 0.24 or med_cy > 0.88 or med_cx < 0.04 or med_cx > 0.96)
-                if dx < 0.025 and dy < 0.025 and in_edge_band:
-                    team_label = "non_player"
-                    excluded_non_players += 1
-                    static_excluded_tids.add(int(tid))
-                    continue
-
+        for tid, team_label, pts in valid_tids_for_save:
             pred_num: Optional[int] = None
             pred_player_id: Optional[int] = None
             confidence = 0.0
@@ -1939,11 +2389,13 @@ def run_stage_b_yolo_ocr(
             hex_votes = Counter(track_hex_samples.get(tid) or [])
             track_hex = hex_votes.most_common(1)[0][0] if hex_votes else ""
 
-            if track_ocr_votes[tid]:
-                top_num, top_cnt = track_ocr_votes[tid].most_common(1)[0]
+            if track_ocr_weighted_votes[tid]:
+                w_map = track_ocr_weighted_votes[tid]
+                top_num, top_w = max(w_map.items(), key=lambda x: x[1])
+                total_w = sum(w_map.values())
                 total_v = sum(track_ocr_votes[tid].values())
                 pred_num = int(top_num)
-                confidence = min(0.99, (top_cnt / max(1, total_v)) * 0.72 + min(0.27, track_boost_sum[tid] / max(1, total_v)))
+                confidence = min(0.99, (top_w / max(1e-6, total_w)) * 0.72 + min(0.27, track_boost_sum[tid] / max(1, total_v)))
                 if team_label in ("own_field", "own_gk", "unknown") or is_target_search:
                     if pred_num in players_by_num:
                         pred_player_id = int(players_by_num[pred_num]["id"])
@@ -2054,6 +2506,10 @@ def run_stage_b_yolo_ocr(
         cand_tids = entry.get("track_ids") or set()
         if cand_tids and cand_tids.issubset(assigned_track_ids | static_excluded_tids):
             continue
+        # Noise suppression: skip single low-confidence OCR guesses in full_index
+        if norm_scope == "full_index" and not is_target_search:
+            if int(entry.get("occurrences", 1)) == 1 and float(entry.get("best_ocr_score", 0.0)) < 0.72:
+                continue
         filtered_unknowns[unk_num] = entry
 
     saved_unknowns = 0

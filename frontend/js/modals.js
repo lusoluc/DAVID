@@ -26,6 +26,10 @@ window.DavidModals = (() => {
   let lineupAllPlayers = [];
   let membershipsPlayer = null;
   let allTeamsCache = [];
+  let clubDirCache = { countries: [], leagues: [], items: [], unique_clubs: [] };
+  let clubDirCountryFilter = null; // null -> auto from UI lang
+  let clubDirLeagueFilter = "all";
+  let clubDirSearch = "";
 
   function formatEta(seconds) {
     const s = Number(seconds);
@@ -520,12 +524,204 @@ window.DavidModals = (() => {
     }
   }
 
-  function switchTeamTab(tab) {
-    ["teams", "players", "plays"].forEach((t) => {
-      const cap = t.charAt(0).toUpperCase() + t.slice(1);
-      document.getElementById(`tab${cap}`)?.classList.toggle("active", t === tab);
-      document.getElementById(`pane${cap}`)?.classList.toggle("hidden", t !== tab);
+  async function renderClubArchivePane() {
+    const pane = document.getElementById("paneClubArchive");
+    if (!pane) return;
+    if (clubDirCountryFilter === null) {
+      const lang = String(window.DavidI18n?.getLang?.() || "de").toLowerCase();
+      clubDirCountryFilter = lang === "pt-pt" ? "PT" : lang === "de" ? "DE" : "all";
+    }
+    try {
+      const res = await window.DavidAPI.listClubDirectory();
+      if (res && Array.isArray(res.items)) clubDirCache = res;
+    } catch (_e) {}
+
+    const allItems = Array.isArray(clubDirCache.items) ? clubDirCache.items : [];
+    const deCnt = allItems.filter((x) => (x.country || "DE") === "DE").length;
+    const ptCnt = allItems.filter((x) => x.country === "PT").length;
+
+    const countryItems = allItems.filter((it) => {
+      if (clubDirCountryFilter === "all") return true;
+      return String(it.country || "DE").toUpperCase() === clubDirCountryFilter;
     });
+
+    const allLeagues = Array.isArray(clubDirCache.leagues) ? clubDirCache.leagues : [];
+    const leagues = allLeagues.filter((lg) => countryItems.some((x) => x.league === lg));
+    if (clubDirLeagueFilter !== "all" && !leagues.includes(clubDirLeagueFilter)) {
+      clubDirLeagueFilter = "all";
+    }
+
+    const q = clubDirSearch.trim().toLowerCase();
+    const filtered = countryItems.filter((it) => {
+      if (clubDirLeagueFilter !== "all" && it.league !== clubDirLeagueFilter) return false;
+      if (q) {
+        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const shortLg = (lg) => {
+      const s = String(lg || "");
+      if (s.includes("mA")) return "RL Nord mA";
+      if (s.includes("mB")) return "RL Nord mB";
+      if (s.includes("wA")) return "RL Nord wA";
+      if (s.includes("wB")) return "RL Nord wB";
+      if (s.includes("JBLH")) return "JBLH / Nord";
+      if (s.includes("Sub-20 Masc")) return "FAP Sub-20 M";
+      if (s.includes("Sub-18 Masc")) return "FAP Sub-18 M (PO.06)";
+      if (s.includes("Sub-18 Fem")) return "FAP Sub-18 F";
+      if (s.includes("Sub-16 Masc")) return "FAP Sub-16 M";
+      if (s.includes("Sub-16 Fem")) return "FAP Sub-16 F";
+      if (s.includes("Sub-20 Fem")) return "FAP Sub-20 F / Sub-14";
+      return s;
+    };
+
+    const countryPills = `
+      <div class="prep-mode-pills">
+        <button type="button" class="sm ${clubDirCountryFilter === "DE" ? "active" : ""}" data-ca-country="DE">🇩🇪 Deutschland (${deCnt})</button>
+        <button type="button" class="sm ${clubDirCountryFilter === "PT" ? "active" : ""}" data-ca-country="PT">🇵🇹 Portugal (FAP) (${ptCnt})</button>
+        <button type="button" class="sm ${clubDirCountryFilter === "all" ? "active" : ""}" data-ca-country="all">🌍 Alle (${allItems.length})</button>
+      </div>
+    `;
+
+    const chips = [
+      `<button type="button" class="sm ${clubDirLeagueFilter === "all" ? "primary" : ""}" data-ca-league="all">Alle (${countryItems.length})</button>`,
+      ...leagues.map((lg) => {
+        const cnt = countryItems.filter((x) => x.league === lg).length;
+        return `<button type="button" class="sm ${clubDirLeagueFilter === lg ? "primary" : ""}" data-ca-league="${esc(lg)}">${esc(shortLg(lg))} (${cnt})</button>`;
+      }),
+    ].join("");
+
+    const rowsHtml = filtered.length
+      ? filtered
+          .map(
+            (it) => {
+              const flag = it.country === "PT" ? "🇵🇹 " : it.country === "DE" ? "🇩🇪 " : "";
+              const zona = it.region ? ` · ${esc(it.region)}` : "";
+              return `
+                <tr>
+                  <td><strong>${flag}${esc(it.club_name)}</strong>${it.is_builtin ? "" : ` <span class="small muted">(Eigen)</span>`}</td>
+                  <td>${esc(it.age_group || it.team_label || "—")}</td>
+                  <td class="small muted">${esc(shortLg(it.league))} · ${esc(it.season || "2026/2027")}${it.country === "PT" && it.team_label && it.team_label.startsWith("Zona") ? ` · ${esc(it.team_label)}` : ""}</td>
+                  <td style="text-align:right;white-space:nowrap">
+                    <button type="button" class="sm" data-ca-add-own="${it.id}" data-ca-club="${esc(it.club_name)}" data-ca-age="${esc(it.age_group || "")}" title="Als eigenes Team mit eigenem Kader übernehmen${zona}">+ Eigenes Team</button>
+                    ${!it.is_builtin ? `<button type="button" class="sm danger" data-ca-del="${it.id}" title="Aus Archiv entfernen">✕</button>` : ""}
+                  </td>
+                </tr>
+              `;
+            }
+          )
+          .join("")
+      : `<tr><td colspan="4" class="muted">Keine passenden Vereine gefunden.</td></tr>`;
+
+    pane.innerHTML = `
+      <div class="small muted">Hinterlegtes Liga-Archiv (Saison 2026/2027): <strong>🇩🇪 Regionalliga Nord (A- &amp; B-Jugend)</strong> &amp; <strong>🇵🇹 Portugal FAP Formação (Sub-20, Sub-18 PO.06/PO.12, Sub-16 PO.08/PO.13, Sub-14 / Ilhas)</strong>.</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+        ${countryPills}
+        <input id="caSearch" type="text" value="${esc(clubDirSearch)}" placeholder="Suchen…" style="width:170px;margin-left:auto">
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <input id="caNewClub" type="text" placeholder="Neuer Verein (z. B. TV Musterstadt)" style="flex:1;min-width:150px">
+        <input id="caNewAge" type="text" list="prepLevelDatalist" placeholder="Altersklasse (z. B. mB-Jugend / Sub-18 Masc.)" style="width:175px">
+        <input id="caNewLeague" type="text" placeholder="Liga (optional)" style="width:130px">
+        <select id="caNewCountry" style="width:auto">
+          <option value="DE">🇩🇪 DE</option>
+          <option value="PT">🇵🇹 PT</option>
+          <option value="CUSTOM">🌍 Andere</option>
+        </select>
+        <button id="btnCaAddEntry" type="button" class="primary sm">+ Ins Archiv</button>
+      </div>
+      <div class="row" style="gap:5px;flex-wrap:wrap">${chips}</div>
+      <div style="max-height:350px;overflow-y:auto">
+        <table class="data-table">
+          <thead><tr><th>Verein</th><th>Altersklasse</th><th>Liga / Saison</th><th style="text-align:right">Aktion</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+
+    pane.querySelectorAll("[data-ca-country]").forEach((b) => {
+      b.addEventListener("click", () => {
+        clubDirCountryFilter = b.dataset.caCountry || "all";
+        clubDirLeagueFilter = "all";
+        renderClubArchivePane();
+      });
+    });
+    pane.querySelectorAll("[data-ca-league]").forEach((b) => {
+      b.addEventListener("click", () => {
+        clubDirLeagueFilter = b.dataset.caLeague || "all";
+        renderClubArchivePane();
+      });
+    });
+    pane.querySelector("#caSearch")?.addEventListener("input", (ev) => {
+      clubDirSearch = ev.target.value;
+      const caret = ev.target.selectionStart || clubDirSearch.length;
+      renderClubArchivePane();
+      const inp = document.getElementById("caSearch");
+      if (inp) {
+        inp.focus();
+        try { inp.setSelectionRange(caret, caret); } catch (_e) {}
+      }
+    });
+    pane.querySelector("#btnCaAddEntry")?.addEventListener("click", async () => {
+      const club_name = document.getElementById("caNewClub")?.value.trim() || "";
+      if (!club_name) {
+        ctx.toast("Bitte Vereinsnamen eingeben.", "error");
+        return;
+      }
+      try {
+        await window.DavidAPI.addClubDirectoryEntry({
+          club_name,
+          age_group: document.getElementById("caNewAge")?.value.trim() || "",
+          league: document.getElementById("caNewLeague")?.value.trim() || "Eigene Einträge",
+          country: document.getElementById("caNewCountry")?.value || "CUSTOM",
+        });
+        ctx.toast(`Verein "${club_name}" ins Archiv aufgenommen.`, "success");
+        renderClubArchivePane();
+      } catch (err) {
+        ctx.toast(err.message || "Speichern fehlgeschlagen.", "error");
+      }
+    });
+    pane.querySelectorAll("[data-ca-add-own]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const club = b.dataset.caClub || "";
+        const age = b.dataset.caAge || "";
+        try {
+          await window.DavidAPI.createTeam({ club, name: age || club });
+          await refreshTeamManager();
+          await ctx.onTeamsChanged();
+          ctx.toast(`🏠 ${club}${age ? ` – ${age}` : ""} als eigenes Team angelegt!`, "success");
+        } catch (err) {
+          ctx.toast(err.message || "Team konnte nicht angelegt werden.", "error");
+        }
+      });
+    });
+    pane.querySelectorAll("[data-ca-del]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        try {
+          await window.DavidAPI.deleteClubDirectoryEntry(Number(b.dataset.caDel));
+          renderClubArchivePane();
+        } catch (err) {
+          ctx.toast(err.message || "Löschen fehlgeschlagen.", "error");
+        }
+      });
+    });
+  }
+
+  function switchTeamTab(tab) {
+    [
+      { key: "teams", tabId: "tabTeams", paneId: "paneTeams" },
+      { key: "players", tabId: "tabPlayers", paneId: "panePlayers" },
+      { key: "plays", tabId: "tabPlays", paneId: "panePlays" },
+      { key: "archive", tabId: "tabClubArchive", paneId: "paneClubArchive" },
+    ].forEach((x) => {
+      document.getElementById(x.tabId)?.classList.toggle("active", x.key === tab);
+      document.getElementById(x.paneId)?.classList.toggle("hidden", x.key !== tab);
+    });
+    if (tab === "archive") {
+      renderClubArchivePane();
+    }
   }
 
   async function openTeamManager(preferredTeamId = null, preferredTab = "teams", preferredPlaySide = null) {
@@ -1894,6 +2090,7 @@ window.DavidModals = (() => {
     document.getElementById("tabTeams")?.addEventListener("click", () => switchTeamTab("teams"));
     document.getElementById("tabPlayers")?.addEventListener("click", () => switchTeamTab("players"));
     document.getElementById("tabPlays")?.addEventListener("click", () => switchTeamTab("plays"));
+    document.getElementById("tabClubArchive")?.addEventListener("click", () => switchTeamTab("archive"));
     document.getElementById("manageTeamSelectPlayers")?.addEventListener("change", (e) => {
       manageTeamId = Number(e.target.value);
       editingPlayerId = null;
@@ -1924,22 +2121,26 @@ window.DavidModals = (() => {
 
     document.getElementById("btnAddTeam")?.addEventListener("click", async () => {
       const btn = document.getElementById("btnAddTeam");
-      const name = document.getElementById("newTeamName").value.trim();
+      const club = document.getElementById("newTeamClub")?.value.trim() || "";
+      const rawName = document.getElementById("newTeamName").value.trim();
+      const name = rawName || club;
       if (!name) {
-        ctx.toast("Bitte einen Teamnamen eingeben.", "error");
+        ctx.toast("Bitte einen Verein oder Teamnamen eingeben.", "error");
         return;
       }
       btn.disabled = true;
       try {
         await window.DavidAPI.createTeam({
           name,
+          club,
           primary_color: document.getElementById("newTeamColor").value,
           gk_color: document.getElementById("newTeamGkColor").value,
         });
         document.getElementById("newTeamName").value = "";
+        if (document.getElementById("newTeamClub")) document.getElementById("newTeamClub").value = "";
         await refreshTeamManager();
         await ctx.onTeamsChanged();
-        ctx.toast(`Team "${name}" gespeichert.`, "success");
+        ctx.toast(`Team "${club ? `${club} – ${name}` : name}" gespeichert.`, "success");
       } catch (err) {
         ctx.toast(err.message || "Team konnte nicht erstellt werden.", "error");
       } finally {

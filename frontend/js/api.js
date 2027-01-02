@@ -487,9 +487,28 @@ window.DavidAPI = (() => {
     detachProjectClip: (projectId, clipId) =>
       request(`/api/projects/${encodeURIComponent(projectId)}/clips/${encodeURIComponent(clipId)}`, { method: "DELETE" }),
     getClubHistory: (club = "") => request(`/api/clubs/history${club ? `?club=${encodeURIComponent(club)}` : ""}`),
+    listClubDirectory: (params = {}) => {
+      const qs = new URLSearchParams();
+      if (params.country) qs.set("country", params.country);
+      if (params.league) qs.set("league", params.league);
+      if (params.age_group) qs.set("age_group", params.age_group);
+      if (params.q) qs.set("q", params.q);
+      const q = qs.toString();
+      return request(`/api/clubs/directory${q ? `?${q}` : ""}`);
+    },
+    addClubDirectoryEntry: (data) =>
+      request("/api/clubs/directory", { method: "POST", body: JSON.stringify(data || {}) }),
+    deleteClubDirectoryEntry: (id) =>
+      request(`/api/clubs/directory/${encodeURIComponent(id)}`, { method: "DELETE" }),
     getPlayerHistory: (playerId) => request(`/api/players/${encodeURIComponent(playerId)}/history`),
 
-    getPrepPreview: (videoId) => request(`/api/videos/${encodeURIComponent(videoId)}/prep-preview`, { timeoutMs: 45000 }),
+    getPrepPreview: (videoId, opts = {}) => {
+      const qs = new URLSearchParams();
+      if (opts.scene !== undefined && opts.scene !== null) qs.set("scene", String(opts.scene));
+      if (opts.t !== undefined && opts.t !== null) qs.set("t", String(opts.t));
+      const q = qs.toString();
+      return request(`/api/videos/${encodeURIComponent(videoId)}/prep-preview${q ? `?${q}` : ""}`, { timeoutMs: 60000 });
+    },
     extractClipsFromIndex: (videoId, data) =>
       request(`/api/videos/${encodeURIComponent(videoId)}/extract-clips`, { method: "POST", body: JSON.stringify(data || {}), allowRepeat: true }),
     getPrepQueue: () => request("/api/prep/queue"),

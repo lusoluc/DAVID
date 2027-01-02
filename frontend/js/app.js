@@ -3408,6 +3408,10 @@
         onQueueUpdated: (st) => {
           window.DavidWelcome?.renderPillarPrep?.(st);
         },
+        onTeamsChanged: async () => {
+          await window.DavidWelcome?.refreshData?.();
+          if (state.teamId) await loadTeamEntities(state.teamId);
+        },
       });
     }
     if (window.DavidPlayerInbox && typeof window.DavidPlayerInbox.init === "function") {
