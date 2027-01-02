@@ -947,6 +947,9 @@ def scan_scoreboard_goals(
         "elapsed_sec": elapsed,
         "clips_created": clips_created,
     }
+    from .video_fingerprint import record_analyzed_module
+
+    record_analyzed_module(video_id, "scoreboard_goals", set_engine_version=False)
     update_job(
         job_id,
         progress=100.0,
@@ -1247,6 +1250,9 @@ def detect_tactical_events(video_id: int) -> dict[str, Any]:
                 ),
             )
 
+    from .video_fingerprint import record_analyzed_module
+
+    record_analyzed_module(video_id, "tactics", set_engine_version=False)
     return {
         "ok": True,
         "has_tracks": has_tracks,

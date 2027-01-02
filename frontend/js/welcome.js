@@ -637,7 +637,9 @@ window.DavidWelcome = (() => {
       lastAutoDateInfo = created.date_auto_detected
         ? { videoId: created.id, source: created.date_source }
         : null;
-      if (created.date_auto_detected && created.match_date) {
+      if (created.already_exists) {
+        toast(_t("video.duplicate_reused", "♻ Dieses Video ist bereits im Archiv – direkt ausgewählt (kein Duplikat)."), "success");
+      } else if (created.date_auto_detected && created.match_date) {
         toast(
           `Video geladen – Spiel-Datum ${formatDateDe(created.match_date)} automatisch ${dateSourceLabel(created.date_source)} übernommen (änderbar).`,
           "success"
@@ -931,7 +933,9 @@ window.DavidWelcome = (() => {
         lastAutoDateInfo = created.date_auto_detected
           ? { videoId: created.id, source: created.date_source }
           : null;
-        if (created.date_auto_detected && created.match_date) {
+        if (created.already_exists) {
+          toast(_t("video.duplicate_upload_reused", "♻ Identisches Video bereits im Archiv – Upload verworfen & bestehendes Video geöffnet."), "success");
+        } else if (created.date_auto_detected && created.match_date) {
           toast(
             `Video hochgeladen – Spiel-Datum ${formatDateDe(created.match_date)} automatisch ${dateSourceLabel(created.date_source)} übernommen (änderbar).`,
             "success"

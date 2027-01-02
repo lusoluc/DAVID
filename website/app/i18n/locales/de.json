@@ -1471,5 +1471,22 @@
     "tactics_done_toast": "Taktik-Marker aktualisiert!",
     "plays_done_toast": "ähnliche Spielzüge gefunden!",
     "need_video": "Bitte zuerst ein Video öffnen."
+  },
+  "analyze": {
+    "force_reanalyze": "Trotzdem neu analysieren (z. B. nach Trikotfarben-Korrektur)",
+    "guard_current_title": "Bereits mit aktueller Erkennung analysiert",
+    "guard_current_desc": "Keine Doppelarbeit nötig. Alle Marker und Spuren sind auf dem neuesten Stand.",
+    "guard_upgrade_title": "Verbesserte Erkennung verfügbar",
+    "guard_expand_title": "Zusätzliche Analyse-Stufe / größerer Umfang verfügbar",
+    "guard_keeps_clips": "Manuelle Clips & Zeichnungen bleiben erhalten.",
+    "btn_reanalyze": "Neu analysieren",
+    "btn_up_to_date": "Bereits aktuell",
+    "btn_upgrade": "Aktualisieren",
+    "btn_start": "Analyse starten",
+    "badge_current": "Aktuell"
+  },
+  "video": {
+    "duplicate_reused": "♻ Dieses Video ist bereits im Archiv – direkt ausgewählt (kein Duplikat).",
+    "duplicate_upload_reused": "♻ Identisches Video bereits im Archiv – Upload verworfen & bestehendes Video geöffnet."
   }
 }

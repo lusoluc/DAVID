@@ -27,6 +27,13 @@ from .analyzer import (
     start_stage_b_install_job,
 )
 from . import projects as _proj
+from .video_fingerprint import (
+    ANALYSIS_ENGINE_CHANGELOG,
+    ANALYSIS_ENGINE_VERSION,
+    compute_file_fingerprint,
+    evaluate_reanalysis_guard,
+    find_duplicate_video,
+)
 from .auto_events import (
     auto_detect_scoreboard_roi,
     create_clips_from_auto_events,
@@ -243,6 +250,17 @@ def _hydrate_video(row: Any) -> dict[str, Any]:
     d["quality"] = safe_json_loads(qual_raw, None) if qual_raw else None
     roi_raw = d.pop("scoreboard_roi_json", "")
     d["scoreboard_roi"] = normalize_roi(roi_raw) if roi_raw else None
+    mods_raw = d.pop("analyzed_modules_json", "[]")
+    mods_parsed = safe_json_loads(mods_raw, [])
+    d["analyzed_modules"] = sorted({str(x) for x in mods_parsed if str(x).strip()}) if isinstance(mods_parsed, list) else []
+    d["file_fingerprint"] = str(d.get("file_fingerprint") or "")
+    d["analysis_engine_version"] = str(d.get("analysis_engine_version") or "")
+    d["analysis_guard"] = evaluate_reanalysis_guard(
+        d,
+        requested_scope="full_index",
+        want_stage_a=True,
+        want_stage_b=True,
+    )
     storage_status = str(d.get("storage_status") or "local").strip().lower()
     if storage_status not in ("local", "archived", "stats_only"):
         storage_status = "local"
@@ -1850,6 +1868,7 @@ def _create_video_record(
     opponent_club: str = "",
     opponent_team_level: str = "",
     season_label: str = "",
+    file_fingerprint: str = "",
 ) -> dict[str, Any]:
     meta = probe_video(file_path, fallback_mtime=fallback_mtime, original_filename=original_filename)
     video_title = (title or "").strip() or file_path.stem
@@ -1870,6 +1889,7 @@ def _create_video_record(
         size_bytes = int(file_path.stat().st_size)
     except OSError:
         size_bytes = 0
+    fp_val = str(file_fingerprint or "").strip() or compute_file_fingerprint(file_path)
     low_fp = str(file_path.resolve()).lower()
     init_status = "archived" if any(h in low_fp for h in CLOUD_PATH_HINTS) else "local"
     now = utc_now_iso()
@@ -1887,8 +1907,8 @@ def _create_video_record(
             INSERT INTO videos
                 (team_id, title, file_path, duration, width, height, fps, has_audio,
                  kickoff_h1, kickoff_h2, opponent, opponent_notes, opponent_club, opponent_team_level, season_label,
-                 match_date, last_mode, last_config_json, labels_json, camera_angle, storage_status, archive_path, file_size_bytes, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, 'full', '{}', ?, ?, ?, ?, ?, ?)
+                 match_date, last_mode, last_config_json, labels_json, camera_angle, storage_status, archive_path, file_size_bytes, file_fingerprint, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, 'full', '{}', ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 team_id,
@@ -1910,6 +1930,7 @@ def _create_video_record(
                 init_status,
                 str(file_path.resolve()) if init_status == "archived" else "",
                 size_bytes,
+                fp_val,
                 now,
             ),
         )
@@ -1959,6 +1980,16 @@ def api_link_video(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     camera_angle = payload.get("camera_angle") if "camera_angle" in payload else defs.get("default_camera_angle", "auto")
     labels = _normalize_labels(payload.get("labels")) if "labels" in payload else _get_default_video_labels()
 
+    fp_hash = compute_file_fingerprint(path)
+    if not payload.get("allow_duplicate"):
+        with get_db() as conn:
+            dup_id, dup_reason = find_duplicate_video(conn, path, fp_hash)
+        if dup_id is not None:
+            existing_vid = _get_video_or_404(dup_id)
+            existing_vid["already_exists"] = True
+            existing_vid["duplicate_reason"] = dup_reason
+            return existing_vid
+
     try:
         return _create_video_record(
             path,
@@ -1972,6 +2003,7 @@ def api_link_video(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
             opponent_club=str(payload.get("opponent_club") or ""),
             opponent_team_level=str(payload.get("opponent_team_level") or ""),
             season_label=str(payload.get("season_label") or ""),
+            file_fingerprint=fp_hash,
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -2034,6 +2066,17 @@ async def api_upload_video_raw(
         out_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Leere Videodatei empfangen.")
 
+    fp_hash = compute_file_fingerprint(out_path)
+    with get_db() as conn:
+        dup_id, dup_reason = find_duplicate_video(conn, out_path, fp_hash)
+    if dup_id is not None:
+        # Remove uploaded duplicate copy immediately -> 0 wasted disk space
+        out_path.unlink(missing_ok=True)
+        existing_vid = _get_video_or_404(dup_id)
+        existing_vid["already_exists"] = True
+        existing_vid["duplicate_reason"] = dup_reason
+        return existing_vid
+
     try:
         return _create_video_record(
             out_path,
@@ -2046,6 +2089,7 @@ async def api_upload_video_raw(
             camera_angle=eff_angle,
             fallback_mtime=file_mtime,
             original_filename=raw_fname,
+            file_fingerprint=fp_hash,
         )
     except Exception as exc:
         out_path.unlink(missing_ok=True)
@@ -3010,7 +3054,10 @@ def api_delete_stint(stint_id: int) -> dict[str, Any]:
 
 @router.get("/analyzer/capabilities")
 def api_capabilities() -> dict[str, Any]:
-    return get_ai_capabilities()
+    caps = get_ai_capabilities()
+    caps["engine_version"] = ANALYSIS_ENGINE_VERSION
+    caps["engine_changelog"] = ANALYSIS_ENGINE_CHANGELOG
+    return caps
 
 
 @router.post("/analyzer/install-stage-b")
@@ -3077,6 +3124,27 @@ def api_start_analyze(video_id: int, payload: dict[str, Any] = Body(default={}))
             if not (0 <= tj_int <= 99):
                 raise HTTPException(status_code=400, detail="target_jersey_number muss zwischen 0 und 99 liegen.")
             target_jersey_number = tj_int
+
+    req_scope = (
+        "target_players"
+        if (data.get("target_player_id") or target_jersey_number is not None)
+        else ("full_index" if run_stage_b else "quick")
+    )
+    force_reanalyze = bool(data.get("force_reanalyze", False))
+    guard = evaluate_reanalysis_guard(
+        video,
+        requested_scope=req_scope,
+        want_stage_a=run_stage_a,
+        want_stage_b=run_stage_b,
+        force=force_reanalyze,
+    )
+    if not guard["allowed"]:
+        return {
+            "skipped_up_to_date": True,
+            "already_up_to_date": True,
+            "guard": guard,
+            "message": f"Video wurde bereits mit der aktuellen Erkennung (v{ANALYSIS_ENGINE_VERSION}) analysiert.",
+        }
 
     started = start_analysis_job(
         video=video,

@@ -22,6 +22,7 @@ from .analyzer import (
     update_job,
 )
 from .db import get_db, safe_json_dumps, safe_json_loads, utc_now_iso
+from .video_fingerprint import evaluate_reanalysis_guard
 
 _LOGGER = logging.getLogger("david")
 
@@ -149,6 +150,7 @@ class PrepQueueManager:
             return self.get_status()
         now = utc_now_iso()
         added_ids: list[int] = []
+        skipped_items: list[dict[str, Any]] = []
         with get_db() as conn:
             for item in items:
                 try:
@@ -157,11 +159,35 @@ class PrepQueueManager:
                     continue
                 if video_id <= 0:
                     continue
-                vrow = conn.execute("SELECT id, analysis_status, analysis_progress_sec FROM videos WHERE id = ?", (video_id,)).fetchone()
+                vrow = conn.execute(
+                    """
+                    SELECT id, title, analysis_status, analysis_progress_sec,
+                           analysis_scope, analysis_engine_version, analyzed_modules_json
+                    FROM videos WHERE id = ?
+                    """,
+                    (video_id,),
+                ).fetchone()
                 if not vrow:
                     continue
 
                 scope = _normalize_scope(item.get("scope"))
+                force_re = bool(item.get("force_reanalyze") or item.get("restart", False))
+                guard = evaluate_reanalysis_guard(
+                    dict(vrow),
+                    requested_scope=scope,
+                    want_stage_a=True,
+                    want_stage_b=(scope != "quick"),
+                    force=force_re,
+                )
+                if not guard["allowed"]:
+                    skipped_items.append(
+                        {
+                            "video_id": video_id,
+                            "title": str(vrow["title"] or ""),
+                            "guard": guard,
+                        }
+                    )
+                    continue
                 target_pids = _normalize_int_list(item.get("target_player_ids"), 1, 999999999)
                 target_jerseys = _normalize_int_list(item.get("target_jerseys"), 0, 99)
                 own_hex = str(item.get("own_color_hex") or "").strip()
@@ -363,6 +389,7 @@ class PrepQueueManager:
             self._ensure_worker_started(wake_lock=wake_lock)
         status = self.get_status()
         status["enqueued_ids"] = added_ids
+        status["skipped_up_to_date"] = skipped_items
         return status
 
     def start_queue(self, wake_lock: bool = True) -> dict[str, Any]:

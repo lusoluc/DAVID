@@ -795,6 +795,9 @@ def run_stage_a_analysis(
             )
 
     summary = dict(Counter(m["kind"] for m in all_markers))
+    from .video_fingerprint import record_analyzed_module
+
+    record_analyzed_module(video_id, "stage_a", scope="quick", set_engine_version=True)
     return {"marker_count": len(all_markers), "by_kind": summary}
 
 
@@ -2726,6 +2729,11 @@ def run_stage_b_yolo_ocr(
                 """,
                 (round(max(video_dur, last_t_sec), 2), norm_scope, safe_json_dumps(summary_payload), video_id),
             )
+
+    if not paused_requested:
+        from .video_fingerprint import record_analyzed_module
+
+        record_analyzed_module(video_id, "stage_b", scope=norm_scope, set_engine_version=True)
 
     if checkpoint_callback is not None:
         try:

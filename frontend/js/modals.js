@@ -1707,6 +1707,116 @@ window.DavidModals = (() => {
     }
   }
 
+  let latestEngineVersion = "2.2";
+  let latestEngineChangelog = "";
+
+  function _compareVer(a, b) {
+    const pa = String(a || "").match(/\d+/g)?.map(Number) || [0];
+    const pb = String(b || "").match(/\d+/g)?.map(Number) || [0];
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const va = pa[i] || 0;
+      const vb = pb[i] || 0;
+      if (va < vb) return -1;
+      if (va > vb) return 1;
+    }
+    return 0;
+  }
+
+  function _mt(key, fallback) {
+    const fn = window.DavidI18n?.t;
+    if (typeof fn === "function") {
+      const val = fn(key);
+      if (val && val !== key) return val;
+    }
+    return fallback;
+  }
+
+  function updateAnalyzeGuardUI() {
+    const banner = document.getElementById("analyzeGuardBanner");
+    const titleEl = document.getElementById("analyzeGuardTitle");
+    const descEl = document.getElementById("analyzeGuardDesc");
+    const forceRow = document.getElementById("analyzeForceRow");
+    const forceChk = document.getElementById("chkForceReanalyze");
+    const startBtn = document.getElementById("btnStartAnalyze");
+    if (!banner || !startBtn) return;
+
+    const vid = ctx.getState()?.video;
+    if (!vid) {
+      banner.classList.add("hidden");
+      return;
+    }
+
+    const wantB = analyzeModeSelected !== "quick" && stageBReadyFlag;
+    const targetPid = document.getElementById("analyzeTargetPlayer")?.value;
+    const reqScope = targetPid ? "target_players" : (wantB ? "full_index" : "quick");
+    const scopeRank = { "": 0, quick: 1, target_players: 2, own_team: 3, full_index: 4 };
+    const vidStatus = String(vid.analysis_status || "none").toLowerCase();
+    const vidVer = String(vid.analysis_engine_version || "");
+    const vidScope = String(vid.analysis_scope || "").toLowerCase();
+    const mods = Array.isArray(vid.analyzed_modules) ? vid.analyzed_modules : [];
+
+    let gStatus = "fresh";
+    let gReason = "never_analyzed";
+    if (vidStatus === "partial") {
+      gStatus = "partial";
+      gReason = "resume_checkpoint";
+    } else if (vidStatus !== "none" || mods.length > 0) {
+      if (!vidVer || _compareVer(vidVer, latestEngineVersion) < 0) {
+        gStatus = "upgrade_available";
+        gReason = "engine_upgraded";
+      } else if (wantB && !mods.includes("stage_b")) {
+        gStatus = "upgrade_available";
+        gReason = "stage_missing";
+      } else if (!wantB && !mods.includes("stage_a")) {
+        gStatus = "upgrade_available";
+        gReason = "stage_missing";
+      } else if (wantB && (scopeRank[reqScope] || 0) > (scopeRank[vidScope] || 0)) {
+        gStatus = "upgrade_available";
+        gReason = "scope_expanded";
+      } else {
+        gStatus = "up_to_date";
+        gReason = "already_current";
+      }
+    }
+
+    if (gStatus === "up_to_date") {
+      banner.className = "analyze-guard-banner is-current";
+      if (titleEl) titleEl.textContent = `✅ ${_mt("analyze.guard_current_title", "Bereits mit aktueller Erkennung analysiert")} (v${vidVer || latestEngineVersion})`;
+      if (descEl) descEl.textContent = _mt("analyze.guard_current_desc", "Keine Doppelarbeit nötig. Alle Marker und Spuren sind auf dem neuesten Stand.");
+      forceRow?.classList.remove("hidden");
+      const forced = Boolean(forceChk?.checked);
+      startBtn.disabled = !forced;
+      startBtn.textContent = forced
+        ? `↻ ${_mt("analyze.btn_reanalyze", "Neu analysieren")}`
+        : `✅ ${_mt("analyze.btn_up_to_date", "Bereits aktuell")}`;
+    } else if (gStatus === "upgrade_available") {
+      banner.className = "analyze-guard-banner is-upgrade";
+      if (titleEl) {
+        titleEl.textContent =
+          gReason === "engine_upgraded"
+            ? `✨ ${_mt("analyze.guard_upgrade_title", "Verbesserte Erkennung verfügbar")} (${vidVer ? `v${vidVer}` : "Alt"} → v${latestEngineVersion})`
+            : `✨ ${_mt("analyze.guard_expand_title", "Zusätzliche Analyse-Stufe / größerer Umfang verfügbar")}`;
+      }
+      if (descEl) {
+        descEl.textContent =
+          gReason === "engine_upgraded" && latestEngineChangelog
+            ? `${latestEngineChangelog} · ${_mt("analyze.guard_keeps_clips", "Manuelle Clips & Zeichnungen bleiben erhalten.")}`
+            : _mt("analyze.guard_keeps_clips", "Manuelle Clips & Zeichnungen bleiben erhalten.");
+      }
+      forceRow?.classList.add("hidden");
+      if (forceChk) forceChk.checked = false;
+      startBtn.disabled = false;
+      startBtn.textContent = `✨ ${_mt("analyze.btn_upgrade", "Aktualisieren")} (v${latestEngineVersion})`;
+    } else {
+      banner.classList.add("hidden");
+      forceRow?.classList.add("hidden");
+      if (forceChk) forceChk.checked = false;
+      startBtn.disabled = false;
+      startBtn.textContent = `⚡ ${_mt("analyze.btn_start", "Analyse starten")}`;
+    }
+  }
+
   function applyAnalyzeMode(mode) {
     let eff = mode || (stageBReadyFlag ? "two_phase" : "quick");
     if (!stageBReadyFlag && (eff === "two_phase" || eff === "deep")) {
@@ -1723,6 +1833,7 @@ window.DavidModals = (() => {
       card.classList.toggle("disabled", !stageBReadyFlag && (m === "two_phase" || m === "deep"));
     });
     updateAnalyzeTimeEstimate();
+    updateAnalyzeGuardUI();
   }
 
   async function openAnalyzeModal() {
@@ -1734,6 +1845,10 @@ window.DavidModals = (() => {
     try {
       const caps = await window.DavidAPI.getCapabilities();
       stageBReadyFlag = Boolean(caps.stage_b_ready);
+      if (caps.engine_version) latestEngineVersion = String(caps.engine_version);
+      if (caps.engine_changelog) latestEngineChangelog = String(caps.engine_changelog);
+      const forceChkEl = document.getElementById("chkForceReanalyze");
+      if (forceChkEl) forceChkEl.checked = false;
       const chkB = document.getElementById("chkStageB");
       const capText = document.getElementById("stageBCapabilityText");
       const installBar = document.getElementById("stageBInstallBar");
@@ -2478,6 +2593,7 @@ window.DavidModals = (() => {
       const btn = document.getElementById("btnStartAnalyze");
       btn.disabled = true;
       try {
+        const forceReanalyze = Boolean(document.getElementById("chkForceReanalyze")?.checked);
         const res = await window.DavidAPI.startAnalyze(st.video.id, {
           stage_a: stageA,
           stage_b: stageB,
@@ -2489,13 +2605,26 @@ window.DavidModals = (() => {
             ? Number(document.getElementById("analyzeTargetPlayer").value)
             : null,
           create_clips: true,
+          force_reanalyze: forceReanalyze,
         });
+        if (res && res.skipped_up_to_date) {
+          btn.disabled = false;
+          updateAnalyzeGuardUI();
+          ctx.toast(res.message || _mt("analyze.guard_current_title", "Bereits mit aktueller Erkennung analysiert."), "success");
+          return;
+        }
         ctx.onJobStarted?.();
         pollAnalyzeJob(res.quick_job_id || res.job_id, res.two_phase ? res.deep_job_id : null);
       } catch (err) {
         btn.disabled = false;
         ctx.toast(err.message || "Analyse konnte nicht gestartet werden.", "error");
       }
+    });
+    document.getElementById("chkForceReanalyze")?.addEventListener("change", () => {
+      updateAnalyzeGuardUI();
+    });
+    document.getElementById("analyzeTargetPlayer")?.addEventListener("change", () => {
+      updateAnalyzeGuardUI();
     });
     document.getElementById("btnCancelAnalyze")?.addEventListener("click", async () => {
       if (activeAnalyzeJobId) {

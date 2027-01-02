@@ -1471,5 +1471,22 @@
     "tactics_done_toast": "Marcadores táticos atualizados!",
     "plays_done_toast": "jogadas semelhantes encontradas!",
     "need_video": "Abre primeiro um vídeo."
+  },
+  "analyze": {
+    "force_reanalyze": "Analisar novamente mesmo assim (ex. após corrigir cores da camisola)",
+    "guard_current_title": "Já analisado com a deteção mais recente",
+    "guard_current_desc": "Não é necessário repetir trabalho. Todos os marcadores e tracks estão atualizados.",
+    "guard_upgrade_title": "Deteção melhorada disponível",
+    "guard_expand_title": "Nível de análise adicional / âmbito maior disponível",
+    "guard_keeps_clips": "Clips manuais e desenhos são mantidos.",
+    "btn_reanalyze": "Analisar novamente",
+    "btn_up_to_date": "Já atualizado",
+    "btn_upgrade": "Atualizar",
+    "btn_start": "Iniciar análise",
+    "badge_current": "Atual"
+  },
+  "video": {
+    "duplicate_reused": "♻ Este vídeo já existe no arquivo — selecionado diretamente (sem duplicado).",
+    "duplicate_upload_reused": "♻ Vídeo idêntico já no arquivo — envio descartado e vídeo existente aberto."
   }
 }

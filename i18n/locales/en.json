@@ -1471,5 +1471,22 @@
     "tactics_done_toast": "Tactical markers updated!",
     "plays_done_toast": "similar plays found!",
     "need_video": "Please open a video first."
+  },
+  "analyze": {
+    "force_reanalyze": "Re-analyze anyway (e.g. after correcting jersey colors)",
+    "guard_current_title": "Already analyzed with latest engine",
+    "guard_current_desc": "No duplicate work needed. All markers and tracks are up to date.",
+    "guard_upgrade_title": "Improved detection available",
+    "guard_expand_title": "Additional analysis stage / broader scope available",
+    "guard_keeps_clips": "Manual clips & drawings are preserved.",
+    "btn_reanalyze": "Re-analyze",
+    "btn_up_to_date": "Up to date",
+    "btn_upgrade": "Upgrade",
+    "btn_start": "Start analysis",
+    "badge_current": "Current"
+  },
+  "video": {
+    "duplicate_reused": "♻ This video is already in the archive — selected directly (no duplicate).",
+    "duplicate_upload_reused": "♻ Identical video already in archive — upload discarded & existing video opened."
   }
 }

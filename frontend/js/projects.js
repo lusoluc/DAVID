@@ -193,9 +193,11 @@ window.DavidProjects = (() => {
       if (!paths.length) return;
       const curState = getState?.() || {};
       let added = 0;
+      let reused = 0;
       for (const fp of paths) {
         try {
           const vid = await window.DavidAPI.linkVideo({ file_path: fp, team_id: curState.teamId || null });
+          if (vid.already_exists) reused += 1;
           if (!allVideosCache.some((x) => Number(x.id) === Number(vid.id))) {
             allVideosCache.unshift(vid);
           }
@@ -209,7 +211,12 @@ window.DavidProjects = (() => {
       }
       if (added > 0) {
         renderNewProjectVideos();
-        toast(`⚡ ${added} Video(s) hinzugefügt & ausgewählt.`, "success");
+        toast(
+          reused > 0
+            ? `⚡ ${added} Video(s) ausgewählt (${reused} bereits im Archiv – kein Duplikat).`
+            : `⚡ ${added} Video(s) hinzugefügt & ausgewählt.`,
+          "success"
+        );
       }
     } finally {
       if (btn) btn.disabled = false;
@@ -493,9 +500,11 @@ window.DavidProjects = (() => {
         if (!paths.length) return;
         const curState = getState?.() || {};
         const newIds = [];
+        let reused = 0;
         for (const fp of paths) {
           try {
             const vid = await window.DavidAPI.linkVideo({ file_path: fp, team_id: curState.teamId || null });
+            if (vid.already_exists) reused += 1;
             newIds.push(vid.id);
           } catch (err) {
             toast(err.message || `Fehler bei ${fp}`, "error");
@@ -503,7 +512,12 @@ window.DavidProjects = (() => {
         }
         if (newIds.length) {
           await addVideoIdsToActiveProject(newIds);
-          toast(`⚡ ${newIds.length} Video(s) zum Projekt hinzugefügt.`, "success");
+          toast(
+            reused > 0
+              ? `⚡ ${newIds.length} Video(s) zugeordnet (${reused} bereits im Archiv – kein Duplikat).`
+              : `⚡ ${newIds.length} Video(s) zum Projekt hinzugefügt.`,
+            "success"
+          );
         }
       } finally {
         if (btn) btn.disabled = false;

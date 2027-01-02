@@ -5590,6 +5590,27 @@ button.is-busy { opacity: 0.6; cursor: progress; }
   font-weight: 700;
 }
 
+/* Video Duplicate & Engine Version Guard Banner */
+.analyze-guard-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 21, 28, 0.9);
+}
+.analyze-guard-banner.is-current {
+  border-color: rgba(34, 197, 94, 0.65);
+  background: rgba(20, 83, 45, 0.32);
+  color: #dcfce7;
+}
+.analyze-guard-banner.is-upgrade {
+  border-color: rgba(212, 163, 89, 0.72);
+  background: rgba(212, 163, 89, 0.14);
+  color: #fef3c7;
+}
+
 /* Multi-Club 2-Team Match Box, Fremdspiel & Regionalliga Nord Archiv Drawer */
 .prep-match-box {
   display: flex;

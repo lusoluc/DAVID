@@ -747,6 +747,7 @@ window.DavidPrepWorkbench = (() => {
       level: video.opponent_team_level || "",
       matchDate: video.match_date || "",
       inlineNewTeamOpen: false,
+      forceReanalyze: false,
       preview: null,
       previewLoading: false,
       kitProfiles: emptyKitProfiles(),
@@ -887,13 +888,24 @@ window.DavidPrepWorkbench = (() => {
           d.video.analysis_status === "partial" && Number(d.video.analysis_progress_sec || 0) > 0
             ? `<span class="pillar-status-pill is-gold">▶ Ab ${fmtClock(d.video.analysis_progress_sec)}</span>`
             : "";
+        const gStatus = d.video.analysis_guard?.status || "fresh";
+        const gVer = d.video.analysis_guard?.current_engine || "2.2";
+        const versionBadge =
+          gStatus === "up_to_date"
+            ? `<span class="pillar-status-pill is-green">✅ ${_t("analyze.badge_current", "Aktuell")} (v${esc(d.video.analysis_engine_version || gVer)})</span>
+               <label class="row small muted" style="gap:4px;cursor:pointer;white-space:nowrap" title="${esc(_t("analyze.force_reanalyze", "Trotzdem neu analysieren"))}">
+                 <input type="checkbox" data-draft-force="${idx}" ${d.forceReanalyze ? "checked" : ""}> <span>↻</span>
+               </label>`
+            : gStatus === "upgrade_available"
+            ? `<span class="pillar-status-pill is-gold">✨ Update → v${esc(gVer)}</span>`
+            : "";
 
         return `
           <div class="prep-draft-card" data-draft-idx="${idx}">
             <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <div class="row" style="gap:6px;min-width:0;flex:1">
+              <div class="row" style="gap:6px;min-width:0;flex:1;flex-wrap:wrap">
                 <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.video.title)}</strong>
-                ${partialHint}
+                ${partialHint}${versionBadge}
               </div>
               <select class="prep-item-scope" data-draft-scope="${idx}" style="width:auto">
                 <option value="full_index" ${d.scope === "full_index" ? "selected" : ""}>${esc(_t("prep.scope_full", "🧠 Voll-Index (Alle)"))}</option>
@@ -1023,6 +1035,11 @@ window.DavidPrepWorkbench = (() => {
     box.querySelectorAll("[data-draft-date]").forEach((inp) => {
       inp.addEventListener("change", () => {
         draftItems[Number(inp.dataset.draftDate)].matchDate = inp.value;
+      });
+    });
+    box.querySelectorAll("[data-draft-force]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        draftItems[Number(chk.dataset.draftForce)].forceReanalyze = Boolean(chk.checked);
       });
     });
   }
@@ -1683,9 +1700,11 @@ window.DavidPrepWorkbench = (() => {
       if (paths.length === 0) return;
       const curState = getState?.() || {};
       let linked = 0;
+      let reused = 0;
       for (const fp of paths) {
         try {
           const vid = await window.DavidAPI.linkVideo({ file_path: fp, team_id: curState.teamId || null });
+          if (vid.already_exists) reused += 1;
           addVideoToDraft(vid);
           linked += 1;
         } catch (err) {
@@ -1693,7 +1712,12 @@ window.DavidPrepWorkbench = (() => {
         }
       }
       if (linked > 0) {
-        toast(`📥 ${linked} Video(s) hinzugefügt – beste Spielszene wird gesucht.`, "success");
+        toast(
+          reused > 0
+            ? `📥 ${linked} Video(s) geladen (${reused} bereits im Archiv – kein Duplikat angelegt).`
+            : `📥 ${linked} Video(s) hinzugefügt – beste Spielszene wird gesucht.`,
+          "success"
+        );
       }
     } finally {
       if (btn) btn.disabled = false;
@@ -1782,20 +1806,28 @@ window.DavidPrepWorkbench = (() => {
         skip_pauses: skipPauses,
         exclude_non_players: excludeNp,
         cpu_profile: cpuProfile,
+        force_reanalyze: Boolean(d.forceReanalyze),
       };
     });
 
     try {
-      await window.DavidAPI.enqueuePrepVideos({
+      const qRes = await window.DavidAPI.enqueuePrepVideos({
         items: payloadItems,
         wake_lock: wakeLock,
         auto_start: true,
       });
+      const skippedCount = Array.isArray(qRes?.skipped_up_to_date) ? qRes.skipped_up_to_date.length : 0;
       draftItems = [];
       renderDraftList();
       ensurePolling();
       await refreshStatus();
-      toast(`🌙 ${_t("prep.started_toast", "Vorbereitung läuft im Hintergrund – du kannst jederzeit pausieren oder weiterarbeiten.")}`, "success");
+      if (skippedCount > 0 && !(qRes?.enqueued_ids || []).length) {
+        toast(`✅ ${skippedCount} Video(s) übersprungen – bereits mit aktueller Erkennung analysiert.`, "success");
+      } else if (skippedCount > 0) {
+        toast(`🌙 Vorbereitung gestartet (${skippedCount} bereits aktuelle Videos übersprungen).`, "success");
+      } else {
+        toast(`🌙 ${_t("prep.started_toast", "Vorbereitung läuft im Hintergrund – du kannst jederzeit pausieren oder weiterarbeiten.")}`, "success");
+      }
     } catch (err) {
       toast(err.message || "Warteschlange konnte nicht gestartet werden.", "error");
     }
