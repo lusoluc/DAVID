@@ -23,6 +23,10 @@
       <span class="caret" aria-hidden="true">▾</span>
     </button>
 
+    <button id="activeProjectPill" type="button" class="project-pill hidden" title="Aktives Projekt bearbeiten oder wechseln">
+      <span id="activeProjectPillText">📂 Projekt</span>
+    </button>
+
     <div id="headerVideoTitle" class="video-title-bar">Kein Video geladen</div>
     <button id="headerQualityBadge" type="button" class="quality-pill hidden" title="Video-Qualitäts-Ampel (klicken zum Neuprüfen)"></button>
 
@@ -69,6 +73,15 @@
         <span class="caret" aria-hidden="true">▾</span>
       </button>
       <div id="menuAnalysis" class="topbar-dropdown hidden" role="menu">
+        <button id="btnOpenPrepWorkbench" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="prep.menu_item">📥 Video-Vorbereitung</span>
+          <span class="dropdown-hint" data-i18n="prep.menu_hint">Stapel &amp; Nacht</span>
+        </button>
+        <button id="btnOpenPlayerInbox" type="button" class="topbar-dropdown-item" role="menuitem">
+          <span data-i18n="inbox.menu_item">👤 Spieler-Postfach</span>
+          <span class="dropdown-hint" id="menuInboxBadge">0 offen</span>
+        </button>
+        <div class="topbar-dropdown-divider"></div>
         <button id="btnOpenAnalyze" type="button" class="topbar-dropdown-item" role="menuitem">
           <span data-i18n="topbar.auto_analyze">⚡ Auto-Analyse</span>
           <span class="dropdown-hint" data-i18n="topbar.auto_analyze_hint">Szenen &amp; Tracking</span>
@@ -586,8 +599,22 @@
             <span>Clips (<span id="clipsCount">0</span>)</span>
             <div class="row" style="gap:6px">
               <span class="small muted" id="aiPendingBadge"></span>
+              <button id="btnOpenIndexExtract" type="button" class="sm index-extract-btn" title="Szenen sofort aus dem vorbereiteten Spiel-Index abrufen">⚡ Index</button>
               <button id="btnQuickKabineFromClips" type="button" class="sm kabine-quick-btn" title="Aktuelle Clips als Kabinen-Session vorbereiten oder sofort zeigen">📱 Kabinen-Session</button>
             </div>
+          </div>
+          <div id="projectClipFilterBar" class="project-clip-filter hidden">
+            <button id="btnFilterProjectClipsOnly" type="button" class="mini-filter-chip active">📂 Projekt-Clips</button>
+            <button id="btnFilterAllVideoClips" type="button" class="mini-filter-chip">🎬 Alle Video-Clips</button>
+          </div>
+          <div id="indexExtractPopover" class="index-extract-popover hidden">
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <input id="indexExtractJerseyInput" type="number" min="0" max="99" placeholder="Nr. (z. B. 8)" style="width:92px">
+              <button id="btnDoExtractJersey" type="button" class="primary sm">⚡ Nr. abrufen</button>
+              <button id="btnDoExtractOpponent" type="button" class="sm">🎯 Gegner</button>
+              <button id="btnCloseIndexExtract" type="button" class="ghost sm">✕</button>
+            </div>
+            <div id="indexExtractStatus" class="small muted"></div>
           </div>
           <div class="row">
             <select id="filterPlayerSelect" style="flex:1"></select>
@@ -713,7 +740,68 @@
         </div>
       </div>
 
+      <!-- ================= 3-SÄULEN HUB ================= -->
+      <div id="threePillarsHub" class="three-pillars-hub">
+        <div class="pillars-grid">
+          <!-- Säule 1: Projekte & Aufgaben -->
+          <section class="pillar-card pillar-projects">
+            <div class="pillar-card-head">
+              <div>
+                <div class="pillar-kicker" data-i18n="pillars.p1_kicker">Säule 1</div>
+                <h2 class="pillar-title" data-i18n="pillars.p1_title">📂 Projekte &amp; Aufgaben</h2>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <div class="pillar-filter-pills" role="group">
+                  <button id="btnPillarFilterActive" type="button" class="mini-filter-chip active" data-i18n="pillars.filter_active">Aktiv</button>
+                  <button id="btnPillarFilterAll" type="button" class="mini-filter-chip" data-i18n="pillars.filter_all">Alle</button>
+                </div>
+                <button id="btnPillarNewProject" type="button" class="primary sm" data-i18n="pillars.new_project">+ Projekt</button>
+              </div>
+            </div>
+            <div id="pillarProjectsList" class="pillar-projects-list"></div>
+          </section>
+
+          <div class="pillars-side-stack">
+            <!-- Säule 2: Video-Vorbereitung -->
+            <section class="pillar-card pillar-prep">
+              <div class="pillar-card-head">
+                <div>
+                  <div class="pillar-kicker" data-i18n="pillars.p2_kicker">Säule 2</div>
+                  <h2 class="pillar-title" data-i18n="pillars.p2_title">📥 Video-Vorbereitung</h2>
+                </div>
+                <button id="btnPillarOpenPrep" type="button" class="sm" data-i18n="pillars.open_workbench">Werkbank</button>
+              </div>
+              <div id="pillarPrepSummary" class="pillar-summary small muted" data-i18n="pillars.p2_desc">Mehrere Videos nachts in Ruhe vorbereiten – kein Clip-Müll, später sofort abrufbar.</div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span id="pillarPrepStartHere" class="pillar-status-pill is-gold hidden" data-i18n="pillars.start_here_first_video">✨ Starte hier: Erstes Video laden</span>
+                <button id="btnPillarResumePrep" type="button" class="primary sm hidden">▶ Weiterlaufen</button>
+                <span id="pillarPrepCounts" class="small muted"></span>
+              </div>
+            </section>
+
+            <!-- Säule 3: Spieler erkennen & zuordnen -->
+            <section class="pillar-card pillar-inbox">
+              <div class="pillar-card-head">
+                <div>
+                  <div class="pillar-kicker" data-i18n="pillars.p3_kicker">Säule 3</div>
+                  <h2 class="pillar-title" data-i18n="pillars.p3_title">👤 Spieler-Postfach</h2>
+                </div>
+                <button id="btnPillarOpenInbox" type="button" class="sm" data-i18n="pillars.open_inbox">Postfach</button>
+              </div>
+              <div id="pillarInboxSummary" class="pillar-summary small muted" data-i18n="pillars.p3_desc">Unklare Spieler über alle Videos zentral klären – Gegner behalten, Schiris ausblenden.</div>
+              <div id="pillarInboxBadgeRow" class="row" style="gap:6px"></div>
+            </section>
+          </div>
+        </div>
+
+        <button id="btnToggleDirectStart" type="button" class="pillar-direct-toggle" aria-expanded="false">
+          <span data-i18n="pillars.direct_start_toggle">⚡ Oder ohne Projekt direkt loslegen (1 Video &amp; Modus wählen)</span>
+          <span id="directStartCaret">▾</span>
+        </button>
+      </div>
+
       <!-- Compact Active Status Bar (always visible; expands role cards on click) -->
+      <div id="welcomeDirectStartSection" class="hidden">
       <div id="welcomeStatusBar" class="welcome-status-bar">
         <button id="btnWelcomeToggleRoles" type="button" class="welcome-status-pill" aria-expanded="true" aria-controls="welcomeRolesSection" title="Arbeitsmodus wechseln">
           <span id="welcomeActiveRoleLabel">📋 Vollmodus</span>
@@ -941,9 +1029,11 @@
           </div>
         </div>
       </div>
+      </div>
 
       <div class="row" style="flex-wrap:wrap;gap:6px">
         <button id="btnWelcomeKabine" type="button" class="sm kabine-welcome-btn" title="Gespeicherte Besprechungen direkt in der Kabinen-Ansicht öffnen">📱 Kabinen-Sessions</button>
+        <button id="btnWelcomeShowcaseDirect" type="button" class="sm showcase-welcome-btn" data-i18n="showcase.menu_item" title="Highlight-Video eines einzelnen Spielers erstellen">⭐ Spieler-Showcase</button>
         <button id="btnWelcomeOpenHelp" type="button" class="ghost sm">❓ Hilfe</button>
         <div class="spacer"></div>
         <button id="btnStartWorkspace" type="button" class="primary lg">Analyse starten →</button>
@@ -2124,6 +2214,184 @@
     </div>
   </div>
 
+  <!-- ================= 3-SÄULEN MODALS ================= -->
+  <datalist id="npClubDatalist"></datalist>
+  <datalist id="prepLevelDatalist">
+    <option value="1. Herren"></option>
+    <option value="2. Herren"></option>
+    <option value="1. Damen"></option>
+    <option value="A-Jugend"></option>
+    <option value="B-Jugend"></option>
+    <option value="C-Jugend"></option>
+    <option value="D-Jugend"></option>
+  </datalist>
+
+  <div id="newProjectModal" class="overlay-backdrop hidden" style="z-index:9200">
+    <div class="modal-card" style="max-width:620px">
+      <div class="modal-header">
+        <h3 data-i18n="projects.new_title">📂 Neues Projekt / Aufgabe</h3>
+        <button data-close="newProjectModal" type="button" class="ghost sm">✕</button>
+      </div>
+      <div class="col" style="gap:10px">
+        <div>
+          <div class="small muted" data-i18n="projects.name_label">Projektname</div>
+          <input id="npNameInput" type="text" placeholder="z. B. Gegner: TV Musterstadt (Rückspiel)">
+        </div>
+        <div>
+          <div class="small muted" data-i18n="projects.kind_label">Aufgabentyp</div>
+          <div id="npKindChips" class="row-wrap" style="gap:6px;margin-top:4px">
+            <button type="button" class="topic-chip np-kind-chip selected" data-kind="opponent">🎯 Gegner-Analyse</button>
+            <button type="button" class="topic-chip np-kind-chip" data-kind="training">🏋️ Training</button>
+            <button type="button" class="topic-chip np-kind-chip" data-kind="team_weakness">🔍 Eigene Schwächen</button>
+            <button type="button" class="topic-chip np-kind-chip" data-kind="goalkeeper">🧤 Torwart</button>
+            <button type="button" class="topic-chip np-kind-chip" data-kind="custom">📂 Frei</button>
+          </div>
+        </div>
+        <div id="npOpponentRow" class="prep-meta-grid">
+          <input id="npClubInput" type="text" list="npClubDatalist" placeholder="Vereinsname (z. B. TV Musterstadt)">
+          <input id="npLevelInput" type="text" list="prepLevelDatalist" placeholder="Mannschaft (z. B. C-Jugend)">
+        </div>
+        <div>
+          <div class="small muted" data-i18n="projects.note_label">Kurze Notiz / Nächster Schritt (optional)</div>
+          <input id="npNoteInput" type="text" placeholder="z. B. Halbzeit 2 ab 14:20 – Kreuzung RL/RM prüfen">
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <span class="small muted" data-i18n="projects.videos_label">Videos zuordnen (optional, mehrfach möglich)</span>
+            <button id="btnNpPickFiles" type="button" class="sm" data-i18n="projects.pick_files_btn">⚡ Videos vom PC wählen</button>
+          </div>
+          <div id="npVideoChecklist" class="np-video-checklist"></div>
+        </div>
+        <div class="row" style="justify-content:flex-end;gap:8px">
+          <button data-close="newProjectModal" type="button" class="ghost sm">Abbrechen</button>
+          <button id="btnSaveNewProject" type="button" class="primary">✓ Projekt anlegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="projectEditModal" class="overlay-backdrop hidden" style="z-index:9200">
+    <div class="modal-card" style="max-width:580px">
+      <div class="modal-header">
+        <h3 data-i18n="projects.edit_title">📂 Aktives Projekt</h3>
+        <button data-close="projectEditModal" type="button" class="ghost sm">✕</button>
+      </div>
+      <div class="col" style="gap:10px">
+        <div class="row" style="gap:8px">
+          <input id="peNameInput" type="text" style="flex:1" placeholder="Projektname">
+          <select id="peStatusSelect" style="width:auto">
+            <option value="open">Offen</option>
+            <option value="in_progress">In Arbeit</option>
+            <option value="ready">Fertig</option>
+            <option value="done">Erledigt</option>
+          </select>
+        </div>
+        <div class="prep-meta-grid">
+          <input id="peClubInput" type="text" list="npClubDatalist" placeholder="Vereinsname">
+          <input id="peLevelInput" type="text" list="prepLevelDatalist" placeholder="Altersklasse / Team">
+        </div>
+        <div>
+          <div class="small muted" data-i18n="projects.note_label">Nächster Schritt / Notiz</div>
+          <input id="peNoteInput" type="text" placeholder="Wo möchtest du beim nächsten Mal weitermachen?">
+        </div>
+        <div id="peVideosSection" class="col" style="gap:6px">
+          <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <span class="small muted" data-i18n="projects.pe_videos_label">🎬 Videos in diesem Projekt</span>
+            <div class="row" style="gap:5px">
+              <button id="btnPePickFiles" type="button" class="sm" data-i18n="projects.add_from_pc">⚡ Vom PC</button>
+              <button id="btnPeToggleArchive" type="button" class="sm" data-i18n="projects.add_from_archive">📦 Aus Archiv</button>
+            </div>
+          </div>
+          <div id="peArchivePicker" class="prep-archive-picker hidden"></div>
+          <div id="peVideosList" class="pe-videos-list"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div class="row" style="gap:6px">
+            <button id="btnDeleteProject" type="button" class="danger sm">🗑 Löschen</button>
+            <button id="btnLeaveProject" type="button" class="ghost sm">Schließen (ohne Projekt)</button>
+          </div>
+          <button id="btnSaveEditProject" type="button" class="primary sm">💾 Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="prepWorkbenchModal" class="overlay-backdrop hidden" style="z-index:9250">
+    <div class="modal-card prep-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="prep.title">📥 Video-Vorbereitung (Stapel &amp; Über-Nacht)</h3>
+          <div class="small muted" data-i18n="prep.subtitle">Videos einmal nachts indizieren – ohne Clip-Müll, Nicht-Spieler automatisch ausblenden.</div>
+        </div>
+        <button data-close="prepWorkbenchModal" type="button" class="ghost sm">✕</button>
+      </div>
+      <div class="prep-toolbar">
+        <button id="btnPrepPickFiles" type="button" class="primary sm" data-i18n="prep.pick_files">⚡ Mehrere Videos vom PC</button>
+        <button id="btnPrepPickArchive" type="button" class="sm" data-i18n="prep.pick_archive">📦 Aus Archiv</button>
+        <div class="spacer"></div>
+        <select id="prepDefaultScope" style="width:auto" title="Standard-Umfang für neu hinzugefügte Videos">
+          <option value="full_index">🧠 Voll-Index (Alle + Gegner)</option>
+          <option value="own_team">🏠 Nur eigenes Team</option>
+          <option value="target_players">🎯 Bestimmte Nummern</option>
+          <option value="quick">⚡ Blitz (~30 s)</option>
+        </select>
+        <select id="prepCpuProfileSelect" style="width:auto">
+          <option value="eco">🌿 Schonend</option>
+          <option value="balanced" selected>⚖ Ausgewogen</option>
+          <option value="fast">🚀 Schnell</option>
+        </select>
+      </div>
+      <div id="prepArchivePicker" class="prep-archive-picker hidden"></div>
+      <div class="prep-options-row">
+        <label class="row small"><input id="prepExcludeNpChk" type="checkbox" checked> <span data-i18n="prep.exclude_np">Schiris, Trainer &amp; Zuschauer automatisch ausblenden</span></label>
+        <label class="row small"><input id="prepSkipPausesChk" type="checkbox" checked> <span data-i18n="prep.skip_pauses">Spielpausen überspringen</span></label>
+        <label class="row small"><input id="prepWakeLockChk" type="checkbox" checked> <span data-i18n="prep.wake_lock">PC wachhalten (Über-Nacht)</span></label>
+        <span id="prepWakeLockBadge" class="pillar-status-pill is-gold hidden">🌙 Wake-Lock aktiv</span>
+        <span id="prepThrottleBadge" class="pillar-status-pill is-blue hidden">🐢 Gedrosselt (Video läuft)</span>
+      </div>
+      <div class="prep-body-grid">
+        <div class="col" style="gap:8px;min-width:0">
+          <div class="row" style="justify-content:space-between">
+            <strong class="small" data-i18n="prep.draft_heading">1. Videos kurz prüfen („Wer ist wer?“)</strong>
+            <button id="btnPrepStartQueue" type="button" class="primary sm" disabled data-i18n="prep.start_btn">🌙 Über-Nacht starten</button>
+          </div>
+          <div id="prepDraftList" class="prep-draft-list"></div>
+        </div>
+        <div class="col" style="gap:8px;min-width:0">
+          <div class="row" style="justify-content:space-between;gap:6px">
+            <strong class="small" data-i18n="prep.queue_heading">2. Warteschlange &amp; Fortschritt</strong>
+            <div class="row" style="gap:4px">
+              <button id="btnPrepPauseAll" type="button" class="sm">⏸ Pause</button>
+              <button id="btnPrepResumeAll" type="button" class="sm">▶ Weiter</button>
+            </div>
+          </div>
+          <div id="prepQueueList" class="prep-queue-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="playerInboxModal" class="overlay-backdrop hidden" style="z-index:9300">
+    <div class="modal-card inbox-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="inbox.title">👤 Spieler erkennen &amp; zuordnen</h3>
+          <div class="small muted" data-i18n="inbox.subtitle">Video-übergreifendes Klärungs-Postfach: 1–3 Kader · G = Gegner behalten · S = Schiri/Trainer/Zuschauer</div>
+        </div>
+        <button data-close="playerInboxModal" type="button" class="ghost sm">✕</button>
+      </div>
+      <div class="inbox-toolbar">
+        <select id="inboxVideoFilter" style="width:auto;min-width:180px"></select>
+        <input id="inboxFocusNumberInput" type="text" placeholder="🎯 Fokus-Nr. (z. B. 8)" style="width:155px">
+        <div class="spacer"></div>
+        <span id="inboxProgressText" class="small muted"></span>
+      </div>
+      <div class="progress-bar" style="height:6px"><div id="inboxProgressFill" class="progress-fill" style="width:0%"></div></div>
+      <div id="inboxColorClusters" class="inbox-clusters-bar hidden"></div>
+      <div id="inboxCardBody" class="inbox-card-body"></div>
+    </div>
+  </div>
+
   <div id="toastContainer"></div>
 
   <script src="/static/js/i18n.js"></script>
@@ -2135,6 +2403,9 @@
   <script src="/static/js/canvas.js"></script>
   <script src="/static/js/timeline.js"></script>
   <script src="/static/js/shotchart.js"></script>
+  <script src="/static/js/projects.js"></script>
+  <script src="/static/js/prep-workbench.js"></script>
+  <script src="/static/js/player-inbox.js"></script>
   <script src="/static/js/welcome.js"></script>
   <script src="/static/js/modals.js"></script>
   <script src="/static/js/archive.js"></script>

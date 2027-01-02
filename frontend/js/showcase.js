@@ -32,6 +32,8 @@ window.DavidShowcase = (() => {
     editClipId: null,
     job: null,
     jobTimer: null,
+    searchJob: null,
+    searchTimer: null,
     markerVideoId: null,
     markerVideos: [],
     lastMarks: [],
@@ -356,28 +358,40 @@ window.DavidShowcase = (() => {
     }
   }
 
+  const PLACEHOLDER_TEAMS = new Set(["meine mannschaft (vorlage)", "einzelspieler", "individual players", "jogadores individuais"]);
+  function isPlaceholderTeam(name) {
+    return PLACEHOLDER_TEAMS.has(String(name || "").trim().toLowerCase());
+  }
+
   // ---------------- Step 1: Player & Sedcard ----------------
   function renderPlayerStep() {
     const opts = st.players.map((p) => {
-      const teamsTxt = (p.memberships || []).map((m) => `${m.team_name} #${m.jersey_number}`).join(", ");
-      return `<option value="${p.id}" ${Number(p.id) === st.playerId ? "selected" : ""}>${esc(p.name)} (#${esc(p.jersey_number)}${teamsTxt ? ` · ${esc(teamsTxt)}` : ""})</option>`;
+      const mems = (p.memberships || []).filter((m) => !isPlaceholderTeam(m.team_name));
+      const teamsTxt = mems.map((m) => `${m.team_name} #${m.jersey_number}`).join(", ");
+      return `<option value="${p.id}" ${Number(p.id) === st.playerId ? "selected" : ""}>#${esc(p.jersey_number)} · ${esc(p.name)}${teamsTxt ? ` (${esc(teamsTxt)})` : ""}</option>`;
     }).join("");
+    const hasPlayer = Boolean(st.playerId && st.info);
+    const quickFormHtml = `
+        <div id="scNewPlayerForm" class="sc-quick-row ${hasPlayer ? "hidden" : ""}">
+          <div class="muted small" style="width:100%">${esc(_t("showcase.p_quick_lead", "Einfach Trikotnummer eingeben und loslegen – keine Mannschaftsvorlage nötig (Name & Steckbrief kannst du jederzeit ergänzen)."))}</div>
+          <div class="sc-row">
+            <input id="scNewPlayerNum" type="number" min="0" max="99" placeholder="${esc(_t("showcase.p_num_ph", "Nr. (z. B. 8)"))}" style="width:130px">
+            <input id="scNewPlayerName" type="text" maxlength="60" placeholder="${esc(_t("showcase.p_name_opt_ph", "Name (optional)"))}" style="flex:1;min-width:160px">
+            <button type="button" class="primary sm" data-act="create-player" data-busy-key="create-player">${esc(_t("showcase.p_quick_start", "Mit Nummer starten"))}</button>
+          </div>
+        </div>`;
     const intro = `
       <section class="sc-card sc-hero-card">
         <h2>${esc(_t("showcase.p_heading", "Für wen erstellen wir das Video?"))}</h2>
         <p class="muted">${esc(_t("showcase.p_lead", "Wähle den Spieler. Alle Szenen aus allen Spielen & Mannschaften werden automatisch gesammelt – auch bei wechselnden Trikotnummern."))}</p>
-        <div class="sc-row">
+        ${hasPlayer ? "" : quickFormHtml}
+        <div class="sc-row" style="margin-top:${hasPlayer ? "0" : "12px"}">
           <select id="scPlayerSelect" class="sc-big-select">
             <option value="">${esc(_t("showcase.p_choose", "– Spieler wählen –"))}</option>${opts}
           </select>
-          <button type="button" class="sm" data-act="toggle-new-player">+ ${esc(_t("showcase.p_new", "Neuer Spieler"))}</button>
+          ${hasPlayer ? `<button type="button" class="sm" data-act="toggle-new-player">+ ${esc(_t("showcase.p_new", "Neuer Spieler"))}</button>` : ""}
         </div>
-        <div id="scNewPlayerForm" class="sc-row hidden">
-          <input id="scNewPlayerName" type="text" maxlength="60" placeholder="${esc(_t("showcase.p_name_ph", "Vor- und Nachname"))}">
-          <input id="scNewPlayerNum" type="number" min="0" max="99" placeholder="#" style="width:70px">
-          <select id="scNewPlayerTeam">${st.teams.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
-          <button type="button" class="primary sm" data-act="create-player" data-busy-key="create-player">${esc(_t("showcase.p_create", "Anlegen"))}</button>
-        </div>
+        ${hasPlayer ? quickFormHtml : ""}
       </section>`;
     if (!st.playerId || !st.info) return `<div class="sc-narrow">${intro}</div>`;
     const pr = st.info.profile;
@@ -511,7 +525,7 @@ window.DavidShowcase = (() => {
               <div class="sc-thumb">${sceneThumb(c)}</div>
               <div class="sc-pool-meta">
                 <div class="small"><strong>${esc((c.tag_labels || []).join(", ") || _t("showcase.s_scene", "Szene"))}</strong></div>
-                <div class="muted small">${fmtDur(c.duration)} ${c.suggested ? `· ⭐ ${esc(_t("showcase.s_top", "Top"))}` : ""}${c.confirmed ? "" : ` · ${esc(_t("showcase.s_unconfirmed", "unbestätigt"))}`}</div>
+                <div class="muted small">${fmtDur(c.duration)} ${c.suggested ? `· ⭐ ${esc(_t("showcase.s_top", "Top"))}` : ""}${c.confirmed ? "" : ` · ${esc(_t("showcase.s_unconfirmed", "unbestätigt"))}`}${c.raw_ocr_text ? ` · <span class="sc-ocr-badge">${esc(_t("showcase.s_ocr_badge", "erkannt: {ocr}", { ocr: c.raw_ocr_text }))}${c.ai_confidence != null ? ` (${Math.round(c.ai_confidence * 100)} %)` : ""}</span>` : ""}</div>
               </div>
               ${selectedIds.has(Number(c.id))
                 ? `<button type="button" class="ghost sm" data-act="remove-scene" data-id="${c.id}">✓</button>`
@@ -554,6 +568,7 @@ window.DavidShowcase = (() => {
         <h3>${esc(_t("showcase.m_heading", "Mehr Szenen sammeln – nur für diesen Spieler"))}</h3>
         <div class="sc-row sc-wrap">
           <select id="scMarkerVideo" class="sc-big-select"><option value="">${esc(_t("showcase.m_choose_video", "– Spielvideo wählen –"))}</option>${vidOpts}</select>
+          <button type="button" class="sm primary" data-act="link-video" data-busy-key="link-video">⚡ ${esc(_t("showcase.m_link_video", "Video direkt vom PC"))}</button>
           <button type="button" class="sm" data-act="add-video" data-busy-key="add-video">📂 ${esc(_t("showcase.m_add_video", "Neues Video vom PC"))}</button>
           <input id="scHiddenVideo" type="file" accept="video/*" class="hidden">
         </div>
@@ -567,13 +582,108 @@ window.DavidShowcase = (() => {
             <div class="sc-option-title">🔍 ${esc(_t("showcase.m_auto_title", "Automatisch nur diesen Spieler suchen"))}</div>
             <div class="muted small">${esc(_t("showcase.m_auto_desc", "DAVID sucht im Hintergrund nach der Trikotnummer und ignoriert alle anderen Spieler. Du kannst währenddessen weiterarbeiten."))}</div>
             <div class="sc-row">
-              <label class="small">${esc(_t("showcase.m_jersey_today", "Nummer in diesem Spiel"))} <input id="scAutoJersey" type="number" min="0" max="99" value="${esc(st.info?.profile?.jersey_number ?? player.jersey_number ?? "")}" style="width:70px"></label>
-              <button type="button" class="sm" data-act="auto-search" data-busy-key="auto-search" ${st.markerVideoId ? "" : "disabled"}>🔍 ${esc(_t("showcase.m_auto_btn", "Suche starten"))}</button>
+              <label class="small">${esc(_t("showcase.m_jersey_today", "Nummer in diesem Spiel"))} <input id="scAutoJersey" type="number" min="0" max="99" value="${esc(st.searchJob?.jersey ?? st.info?.profile?.jersey_number ?? player.jersey_number ?? "")}" style="width:70px"></label>
+              <button type="button" class="sm primary" data-act="auto-search" data-busy-key="auto-search" ${st.markerVideoId && !(st.searchJob && ["queued", "running"].includes(st.searchJob.status)) ? "" : "disabled"}>🔍 ${esc(_t("showcase.m_auto_btn", "Suche starten"))}</button>
             </div>
+            <div id="scSearchStatus" class="sc-search-status-wrap">${renderSearchStatusHtml()}</div>
           </div>
         </div>
         <div id="scMarker" class="sc-marker hidden"></div>
       </section>`;
+  }
+
+  function renderSearchStatusHtml() {
+    const sj = st.searchJob;
+    if (!sj) return "";
+    const status = String(sj.status || "");
+    const pct = Math.max(0, Math.min(100, Math.round(Number(sj.progress) || 0)));
+    const sb = sj.result?.stage_b || sj.result || null;
+    if (status === "queued" || status === "running") {
+      return `
+        <div class="sc-search-box is-running">
+          <div class="sc-row">
+            <strong>${esc(_t("showcase.sr_running", "Suche nach #{num} läuft…", { num: sj.jersey ?? "?" }))}</strong>
+            <div class="sc-spacer"></div>
+            <span class="mono small">${pct} %</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="small muted">${esc(sj.message || _t("showcase.sr_preparing", "Bereite Erkennung vor…"))}</div>
+          <div class="sc-row">
+            <span class="small muted">${esc(_t("showcase.sr_live_hint", "Läuft im Hintergrund – Fortschritt siehst du live hier."))}</span>
+            <div class="sc-spacer"></div>
+            <button type="button" class="danger sm" data-act="cancel-search">${esc(_t("showcase.x_cancel", "Abbrechen"))}</button>
+          </div>
+        </div>`;
+    }
+    if (status === "cancelled") {
+      return `
+        <div class="sc-search-box is-warn">
+          <strong>${esc(_t("showcase.sr_cancelled", "Suche abgebrochen."))}</strong>
+          <div class="small muted">${esc(sj.message || "")}</div>
+        </div>`;
+    }
+    if (status === "failed") {
+      return `
+        <div class="sc-search-box is-err">
+          <strong>${esc(_t("showcase.sr_failed", "Suche fehlgeschlagen."))}</strong>
+          <div class="small">${esc(sj.error || sj.message || "")}</div>
+        </div>`;
+    }
+    if (status === "completed") {
+      const tracks = Number(sb?.tracks_saved ?? 0);
+      const ocrTries = Number(sb?.ocr_attempts ?? 0);
+      const clipsFound = Number(sb?.clips_created ?? 0);
+      const foundIds = Array.isArray(sb?.created_clip_ids) ? sb.created_clip_ids : [];
+      const countsObj = (sb && typeof sb.detected_numbers_counts === "object" && sb.detected_numbers_counts) ? sb.detected_numbers_counts : {};
+      const numEntries = Object.entries(countsObj)
+        .map(([k, v]) => [Number(k), Number(v)])
+        .filter(([k, v]) => Number.isFinite(k) && v > 0)
+        .sort((a, b) => b[1] - a[1]);
+      const numsHtml = numEntries.length
+        ? numEntries.map(([num, cnt]) => `<span class="sc-num-chip ${Number(num) === Number(sj.jersey) ? "is-target" : ""}">#${esc(num)} <span class="muted">(${cnt}×)</span></span>`).join("")
+        : `<span class="muted small">${esc(_t("showcase.sr_no_nums", "keine Nummern lesbar"))}</span>`;
+      const reasonKey = sb?.reason_hint || "";
+      const reasonMap = {
+        no_persons_detected: _t("showcase.sr_reason_no_persons", "Im Video wurden keine Personen-Spuren erkannt."),
+        players_too_small_or_blurry: _t("showcase.sr_reason_small", "Die Spieler waren im Bildausschnitt zu klein oder zu unscharf für die Nummernerkennung."),
+        no_numbers_readable: _t("showcase.sr_reason_unreadable", "Es konnten keine Trikotnummern eindeutig gelesen werden (Kamera-Winkel, Licht oder Bewegung)."),
+        target_number_not_seen: _t("showcase.sr_reason_not_seen", "Andere Nummern wurden erkannt, aber #{num} war nicht eindeutig lesbar.", { num: sj.jersey ?? "?" }),
+      };
+      const reasonTxt = clipsFound === 0 ? (reasonMap[reasonKey] || reasonMap.target_number_not_seen) : "";
+      return `
+        <div class="sc-search-box ${clipsFound > 0 ? "is-ok" : "is-warn"}">
+          <div class="sc-row">
+            <strong>${esc(clipsFound > 0
+              ? _t("showcase.sr_done_found", "✓ {n} Szene(n) für #{num} gefunden", { n: clipsFound, num: sj.jersey ?? "?" })
+              : _t("showcase.sr_done_none", "Keine Szene für #{num} gefunden", { num: sj.jersey ?? "?" }))}</strong>
+          </div>
+          <div class="small muted">${esc(_t("showcase.sr_diag", "Geprüft: {tracks} Personen-Spuren · {ocr} Trikot-Ausschnitte", { tracks, ocr: ocrTries }))}</div>
+          <div class="sc-num-row">
+            <span class="small muted">${esc(_t("showcase.sr_nums_label", "Gelesene Nummern:"))}</span>
+            ${numsHtml}
+          </div>
+          ${clipsFound > 0 && foundIds.length > 0 ? `
+            <div class="sc-row" style="margin-top:4px">
+              <button type="button" class="success sm" data-act="adopt-found" data-busy-key="adopt-found">✓ ${esc(_t("showcase.sr_adopt_btn", "Alle {n} gefundenen Szenen ins Video übernehmen", { n: clipsFound }))}</button>
+            </div>` : ""}
+          ${clipsFound === 0 ? `
+            <div class="small">${esc(reasonTxt)}</div>
+            <div class="sc-row" style="margin-top:4px">
+              <button type="button" class="primary sm" data-act="open-marker" ${st.markerVideoId ? "" : "disabled"}>▶ ${esc(_t("showcase.sr_fallback_mark", "Stattdessen schnell selbst markieren"))}</button>
+            </div>` : ""}
+        </div>`;
+    }
+    return "";
+  }
+
+  function updateSearchStatusBox() {
+    const wrap = rootEl?.querySelector("#scSearchStatus");
+    if (wrap) wrap.innerHTML = renderSearchStatusHtml();
+    const btn = rootEl?.querySelector('[data-act="auto-search"]');
+    if (btn) {
+      const running = Boolean(st.searchJob && ["queued", "running"].includes(st.searchJob.status));
+      btn.disabled = !st.markerVideoId || running;
+    }
   }
 
   function renderMarker() {
@@ -1028,6 +1138,7 @@ window.DavidShowcase = (() => {
       case "cancel-job":
         if (st.job?.id) { try { await api().cancelJob(st.job.id); } catch (_e) { /* ignore */ } }
         return;
+      case "link-video": await guarded("link-video", linkLocalVideo); return;
       case "add-video": rootEl.querySelector("#scHiddenVideo")?.click(); return;
       case "open-marker": st.markerOpen = true; renderMarker(); return;
       case "close-marker":
@@ -1040,6 +1151,10 @@ window.DavidShowcase = (() => {
       case "seek": { const v = rootEl.querySelector("#scMarkerVideoEl"); if (v) v.currentTime = Math.max(0, v.currentTime + Number(el.dataset.sec)); return; }
       case "rate": { const v = rootEl.querySelector("#scMarkerVideoEl"); if (v) v.playbackRate = v.playbackRate >= 2 ? 1 : 2; return; }
       case "auto-search": await guarded("auto-search", startAutoSearch); return;
+      case "cancel-search":
+        if (st.searchJob?.id) { try { await api().cancelJob(st.searchJob.id); } catch (_e) { /* ignore */ } }
+        return;
+      case "adopt-found": await guarded("adopt-found", adoptFoundClips); return;
       default:
     }
   }
@@ -1102,7 +1217,7 @@ window.DavidShowcase = (() => {
   }
 
   // ---------------- actions ----------------
-  function goto(step) {
+  async function goto(step) {
     if (!STEPS.includes(step)) return;
     if (step !== "player" && !st.playerId) { toast(_t("showcase.t_choose_player", "Bitte zuerst einen Spieler wählen."), "error"); return; }
     flushSaves();
@@ -1110,7 +1225,12 @@ window.DavidShowcase = (() => {
     if (st.step === "scenes") stopMarkerVideo();
     st.markerOpen = false;
     st.step = step;
-    if (step === "scenes" && !st.allVideos.length) loadVideos();
+    if (step === "scenes") {
+      if (!st.project) {
+        try { await ensureProject(); } catch (_e) { /* show fallback */ }
+      }
+      if (!st.allVideos.length) loadVideos();
+    }
     if (step === "export" && st.project) refreshProjectMeta();
     render();
     rootEl.querySelector("#scBody")?.scrollTo?.({ top: 0 });
@@ -1137,16 +1257,19 @@ window.DavidShowcase = (() => {
   }
 
   async function createPlayer() {
+    const rawNum = String(rootEl.querySelector("#scNewPlayerNum")?.value ?? "").trim();
     const name = String(rootEl.querySelector("#scNewPlayerName")?.value || "").trim();
-    const num = Number(rootEl.querySelector("#scNewPlayerNum")?.value);
-    const teamId = Number(rootEl.querySelector("#scNewPlayerTeam")?.value);
-    if (name.length < 2) { toast(_t("showcase.t_name_short", "Bitte einen Namen mit mindestens 2 Zeichen eingeben."), "error"); return; }
-    if (!Number.isInteger(num) || num < 0 || num > 99) { toast(_t("showcase.t_num_invalid", "Bitte eine Trikotnummer zwischen 0 und 99 eingeben."), "error"); return; }
-    if (!teamId) { toast(_t("showcase.t_team_missing", "Bitte zuerst eine Mannschaft anlegen (Team & Kader)."), "error"); return; }
-    const p = await api().createPlayer(teamId, { name: name.slice(0, 60), jersey_number: num, position: "RM", handedness: "rechts" });
+    const num = Number(rawNum);
+    if (rawNum === "" || !Number.isInteger(num) || num < 0 || num > 99) {
+      toast(_t("showcase.t_num_invalid", "Bitte eine Trikotnummer zwischen 0 und 99 eingeben."), "error");
+      return;
+    }
+    const p = await api().showcaseQuickPlayer({ jersey_number: num, name: name.slice(0, 60) });
     st.players = await api().listAllPlayers();
-    await selectPlayer(p.id);
-    toast(_t("showcase.t_player_created", "Spieler angelegt."), "success");
+    await selectPlayer(p.id, false);
+    try { await ensureProject(); } catch (_e) { /* ignore */ }
+    render();
+    toast(_t("showcase.t_quick_created", "#{num} angelegt – klicke „Weiter →“ für deine Videos & Szenen.", { num }), "success");
   }
 
   function onProfileChip(group, val) {
@@ -1200,6 +1323,11 @@ window.DavidShowcase = (() => {
   function addScene(id) {
     if (items().length >= (st.meta?.max_items || 30)) { toast(_t("showcase.t_max_items", "Maximal {n} Szenen pro Video – kurz & knackig wirkt bei Trainern am besten.", { n: st.meta?.max_items || 30 }), "error"); return; }
     if (items().some((i) => Number(i.clip_id) === id)) return;
+    const c = clipById(id);
+    if (c && !c.confirmed) {
+      c.confirmed = true;
+      api().updateClip(id, { confirmed: true }).catch(() => {});
+    }
     st.project.items = [...items(), { clip_id: id, enabled: true, fx: {} }];
     markDirty(); render();
   }
@@ -1294,8 +1422,20 @@ window.DavidShowcase = (() => {
     }, 1200);
   }
 
+  async function linkLocalVideo() {
+    const picked = await api().pickNativeFile();
+    if (!picked || picked.cancelled || !picked.path) return;
+    const v = await api().linkVideo({ file_path: picked.path, team_id: null });
+    await loadVideos();
+    st.markerVideoId = v.id;
+    render();
+    toast(_t("showcase.t_uploaded", "Video übernommen – jetzt markieren oder automatisch suchen."), "success");
+  }
+
   async function uploadVideo(file) {
-    const teamId = st.info?.player ? (st.players.find((p) => Number(p.id) === st.playerId)?.team_id || null) : null;
+    const pTeamName = st.info?.player?.team_name || "";
+    const rawTeamId = st.info?.player ? (st.players.find((p) => Number(p.id) === st.playerId)?.team_id || null) : null;
+    const teamId = isPlaceholderTeam(pTeamName) ? null : rawTeamId;
     toast(_t("showcase.t_uploading", "Video wird übernommen… bitte kurz warten."), "");
     const v = await api().uploadVideoRaw(file, { team_id: teamId });
     await loadVideos();
@@ -1346,29 +1486,128 @@ window.DavidShowcase = (() => {
 
   async function startAutoSearch() {
     const vid = st.markerVideoId;
-    if (!vid) return;
-    const jersey = Number(rootEl.querySelector("#scAutoJersey")?.value);
-    if (Number.isInteger(jersey) && jersey >= 0 && jersey <= 99) {
-      try { await api().saveVideoLineup(vid, { entries: [{ player_id: st.playerId, jersey_number: jersey, played: true }] }); } catch (_e) { /* optional */ }
+    if (!vid) {
+      toast(_t("showcase.m_choose_video", "– Spielvideo wählen –"), "error");
+      return;
     }
-    const res = await api().startAnalyze(vid, { target_player_id: st.playerId, create_clips: true });
-    toast(_t("showcase.t_search_started", "Suche läuft im Hintergrund (oben rechts sichtbar). Neue Szenen erscheinen danach hier automatisch."), "success");
-    const jobId = res?.job_id || res?.id;
-    if (jobId) watchSearch(jobId);
+    const rawVal = String(rootEl.querySelector("#scAutoJersey")?.value ?? "").trim();
+    const fallbackNum = st.info?.profile?.jersey_number ?? st.info?.player?.jersey_number;
+    const jersey = rawVal === "" ? Number(fallbackNum) : Number(rawVal);
+    if (!Number.isInteger(jersey) || jersey < 0 || jersey > 99) {
+      toast(_t("showcase.t_num_invalid", "Bitte eine Trikotnummer zwischen 0 und 99 eingeben."), "error");
+      return;
+    }
+    try {
+      await api().saveVideoLineup(vid, { entries: [{ player_id: st.playerId, jersey_number: jersey, played: true }] });
+    } catch (_e) { /* optional */ }
+    // Fast path: if video is already indexed by the Prep Workbench, extract clips in <0.2s!
+    try {
+      const vMeta = (st.videos || []).find((v) => Number(v.id) === Number(vid));
+      if (vMeta && vMeta.analysis_status === "indexed" && typeof api().extractClipsFromIndex === "function") {
+        const idxRes = await api().extractClipsFromIndex(vid, { player_id: st.playerId, jersey_number: jersey });
+        if (idxRes && Number(idxRes.matching_tracks || 0) > 0) {
+          toast(`⚡ #${jersey}: ${idxRes.extracted_count} Szenen sofort aus dem Spiel-Index geladen (${idxRes.duration_ms} ms)!`, "success");
+          st.lastSearchResult = {
+            jersey,
+            clips_created: idxRes.extracted_count,
+            tracks_saved: idxRes.total_tracks,
+            target_hits: idxRes.matching_tracks,
+            ocr_attempts: 0,
+            detected_numbers_counts: {},
+            reason_hint: "",
+          };
+          await loadPlayerClips();
+          renderStep2();
+          return;
+        }
+      }
+    } catch (_e) { /* fallback to full Stage B search below */ }
+    const res = await api().startAnalyze(vid, {
+      stage_a: false,
+      stage_b: true,
+      two_phase: false,
+      target_player_id: st.playerId,
+      target_jersey_number: jersey,
+      create_clips: true,
+    });
+    const jobId = res?.deep_job_id || res?.job_id || res?.id;
+    if (!jobId) {
+      toast(_t("showcase.sr_failed", "Suche fehlgeschlagen."), "error");
+      return;
+    }
+    st.searchJob = {
+      id: jobId,
+      status: "queued",
+      progress: 0,
+      message: _t("showcase.sr_preparing", "Bereite Erkennung vor…"),
+      videoId: vid,
+      jersey,
+      result: null,
+      error: null,
+    };
+    updateSearchStatusBox();
+    toast(_t("showcase.t_search_started", "Suche läuft im Hintergrund – Fortschritt siehst du direkt in der Karte."), "success");
+    watchSearch(jobId);
   }
 
   function watchSearch(jobId) {
-    setTimeout(async () => {
+    if (st.searchTimer) clearTimeout(st.searchTimer);
+    st.searchTimer = setTimeout(async () => {
+      if (!st.searchJob || st.searchJob.id !== jobId) return;
       try {
         const j = await api().getJob(jobId);
-        if (["queued", "running"].includes(j.status)) { watchSearch(jobId); return; }
+        st.searchJob = {
+          ...st.searchJob,
+          status: j.status,
+          progress: j.progress,
+          message: j.message,
+          result: j.result || null,
+          error: j.error || null,
+        };
+        if (["queued", "running"].includes(j.status)) {
+          if (st.open && st.step === "scenes") updateSearchStatusBox();
+          watchSearch(jobId);
+          return;
+        }
         if (j.status === "completed") {
           await reloadClips();
           if (st.open && st.step === "scenes") render();
-          toast(_t("showcase.t_search_done", "Suche fertig – neue Szenen stehen rechts in der Liste."), "success");
+          const found = Number(j.result?.stage_b?.clips_created ?? j.result?.clips_created ?? 0);
+          toast(
+            found > 0
+              ? _t("showcase.sr_done_found", "✓ {n} Szene(n) für #{num} gefunden", { n: found, num: st.searchJob.jersey ?? "?" })
+              : _t("showcase.sr_done_none", "Keine Szene für #{num} gefunden", { num: st.searchJob.jersey ?? "?" }),
+            found > 0 ? "success" : ""
+          );
+        } else if (st.open && st.step === "scenes") {
+          updateSearchStatusBox();
         }
-      } catch (_e) { /* ignore */ }
-    }, 4000);
+      } catch (_e) {
+        watchSearch(jobId);
+      }
+    }, 1200);
+  }
+
+  async function adoptFoundClips() {
+    const sb = st.searchJob?.result?.stage_b || st.searchJob?.result || {};
+    const ids = Array.isArray(sb.created_clip_ids) ? sb.created_clip_ids.map(Number).filter(Boolean) : [];
+    if (!ids.length) return;
+    await ensureProject();
+    const maxItems = st.meta?.max_items || 30;
+    const existing = new Set(items().map((i) => Number(i.clip_id)));
+    let added = 0;
+    for (const cid of ids) {
+      try { await api().updateClip(cid, { confirmed: true }); } catch (_e) { /* ignore */ }
+      if (!existing.has(cid) && items().length < maxItems) {
+        st.project.items = [...items(), { clip_id: cid, enabled: true, fx: {} }];
+        existing.add(cid);
+        added += 1;
+      }
+    }
+    await reloadClips();
+    markDirty();
+    toast(_t("showcase.t_adopted", "✓ {n} gefundene Szene(n) ins Video übernommen.", { n: added || ids.length }), "success");
+    render();
   }
 
   function init(options = {}) {

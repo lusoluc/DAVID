@@ -61,6 +61,12 @@ _HANDBUCH_FILES = {
 async def lifespan(_app: FastAPI):
     setup_rotating_logger()
     init_db()
+    try:
+        from backend.prep_queue import reset_stale_running_queue_items
+
+        reset_stale_running_queue_items()
+    except Exception:
+        pass
     yield
 
 

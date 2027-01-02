@@ -936,6 +936,26 @@ Das **Spieler-Showcase** ist ein eigenes, vollflächiges 5-Schritte-Studio spezi
 
 ---
 
+## Kapitel 5C: 3-Säulen-Modell (Projekte, Über-Nacht-Vorbereitung & Spieler-Postfach)
+
+Das **3-Säulen-Modell** auf dem Startbildschirm trennt Vorbereitung, Spieler-Klärung und eigentliche Analyse sauber voneinander – ideal für normale Notebooks und unterbrochene Trainer-Sessions.
+
+### Säule 1: Projekte & Aufgaben (Auto-Resume)
+- Lege Aufgaben mit Namen an (z. B. *Gegner: TV Musterstadt*, *Training Dienstag*, *Eigene Schwächen*) und verknüpfe Vereinsname, Altersklasse (z. B. `C-Jugend`, `B-Jugend`, `1. Herren`) sowie beliebig viele Videos.
+- DAVID merkt sich automatisch das letzte Video, die exakte Wiedergabeposition und deine Notiz zum nächsten Schritt. Mit **▶ Weiter** arbeitest du jederzeit genau dort weiter.
+- Die strukturierte Speicherung von Vereinsname und Altersklasse baut über mehrere Spielzeiten eine echte Gegner- und Spieler-Historie auf (z. B. beim Wechsel von der C-Jugend in die B-Jugend).
+
+### Säule 2: Video-Vorbereitung (Stapel & Über-Nacht)
+- Wähle mehrere Videos auf einmal vom PC oder aus dem Archiv und ordne über das kurze Vorschaubild per 1-Klick **🏠 Eigenes Team**, **🎯 Gegner** und optional **🦓 Schiedsrichter ausblenden** zu.
+- Wähle den Index-Umfang: **Voll-Index (Alle + Gegner, kein Clip-Müll)**, **Nur eigenes Team**, **Bestimmte Trikotnummern** oder **Blitz (~30 s)**.
+- Beim Indizieren werden **keine ungewünschten Clips** erzeugt. Später rufst du über **⚡ Index** im Clip-Bereich in unter 0,2 Sekunden genau die Szenen für `#8`, `#5` oder den Gegner ab.
+- Schiedsrichter, Trainer und statische Zuschauer am Bildrand werden automatisch herausgefiltert. Der Windows Wake-Lock hält den PC während einer Über-Nacht-Warteschlange wach; pausierst du, bleibt der Fortschritt sekundengenau gespeichert.
+
+### Säule 3: Spieler erkennen & zuordnen (Postfach)
+- Offene Trikotnummern aus allen vorbereiteten Videos landen zentral im **Spieler-Postfach** mit 6-Bilder-Bewegungs-GIF und roter Markierung.
+- Tastenkürzel: **1–3** eigener Kader · **N** neuer Spieler · **G** als **Gegner-Spieler behalten** (bleibt mit Vereinsname & Altersklasse im Index!) · **S** als **Schiri / Trainer / Zuschauer** sauber ausblenden.
+- Über den **Fokus-Nr.-Filter** (z. B. `8`) werden auch ähnlich gelesene Ziffern angezeigt; über die Farbbündelung erledigst du ganze Trikotgruppen mit einem Klick.
+
 ## Kapitel 6: Statistik-Funktionen & Schritt-für-Schritt Use Cases (UC-S1 bis UC-S5)
 
 Bauchgefühl ist im Handball wichtig – aber echte Zahlen nach dem Spiel oder über eine ganze Hinrunde sind Gold wert. Oft täuscht die Erinnerung: Zwei Fehlwürfe in den letzten Minuten bleiben hängen, während die starke Wurfquote über 55 Minuten vergessen wird.

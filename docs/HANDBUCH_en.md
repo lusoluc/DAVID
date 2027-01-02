@@ -936,6 +936,26 @@ DAVID 1.0 includes a dedicated, distraction-free workspace for club media teams:
 
 ---
 
+## Chapter 5C: 3-Pillar Workflow (Projects, Overnight Prep & Player Inbox)
+
+The **3-Pillar Workflow** on the start screen separates overnight preparation, player clarification and actual match analysis — built for everyday laptops and interrupted coaching sessions.
+
+### Pillar 1: Projects & Tasks (Auto-Resume)
+- Create named tasks (e.g. *Opponent: TV Musterstadt*, *Tuesday Training*, *Team Weaknesses*) linked to club name, age group (e.g. `U15`, `U17`, `Senior 1`) and any number of videos.
+- DAVID automatically remembers the last video, exact timestamp and your next-step note. Click **▶ Resume** to pick up right where you stopped.
+- Structured club and age-group metadata builds a real longitudinal opponent and player history across seasons.
+
+### Pillar 2: Video Preparation (Batch & Overnight)
+- Select multiple videos at once from your PC or archive and tag **🏠 Own team**, **🎯 Opponent** and optionally **🦓 Hide referee** directly from the quick preview frame.
+- Choose the index scope: **Full index (All + opponent, zero clip clutter)**, **Own team only**, **Specific jersey numbers**, or **Quick (~30 s)**.
+- Indexing creates **zero unwanted clips**. Whenever needed, click **⚡ Index** in the clips panel to recall `#8`, `#5` or opponent scenes in under 0.2 seconds.
+- Referees, coaches and static spectators are filtered automatically. Windows Wake-Lock keeps your PC awake overnight, and pausing stores a resumable checkpoint.
+
+### Pillar 3: Player Inbox (Cross-Video Resolution)
+- Ambiguous jerseys across all indexed videos appear in one central **Player Inbox** with a 6-frame motion GIF and red highlight box.
+- Hotkeys: **1–3** own roster · **N** add new player · **G** **keep opponent player** (preserved in the index with club & age group!) · **S** suppress **referee / coach / spectator**.
+- Use the **Focus # filter** (e.g. `8`) to catch similar OCR reads, and batch-resolve whole jersey color groups in one click.
+
 ## Chapter 6: Statistics Features & Step-by-Step Use Cases (UC-S1 to UC-S5)
 
 Gut feeling matters in handball — but real numbers after a match or across an entire half-season are pure gold. Human memory easily plays tricks: two missed shots in the closing minutes stick in your head while 55 minutes of sharp shooting efficiency fade away.

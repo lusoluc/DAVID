@@ -414,6 +414,71 @@ def _player_row(conn: Any, player_id: int) -> Optional[dict[str, Any]]:
     return dict(row) if row else None
 
 
+_PLACEHOLDER_TEAMS = {
+    "meine mannschaft (vorlage)",
+    "einzelspieler",
+    "individual players",
+    "jogadores individuais",
+}
+
+
+def _is_placeholder_team(name: Any) -> bool:
+    return str(name or "").strip().lower() in _PLACEHOLDER_TEAMS
+
+
+def create_quick_player(jersey_number: int, name: str = "", lang: str = "de") -> dict[str, Any]:
+    """Create a player from just a jersey number (optional name) without forcing any team choice."""
+    try:
+        num = int(jersey_number)
+    except (TypeError, ValueError):
+        raise ValueError("jersey_number")
+    if not (0 <= num <= 99):
+        raise ValueError("jersey_number")
+    clean_name = _txt(name, 60) or i18n_t("backend.showcase.quick_player_name", lang, num=num)
+    now = utc_now_iso()
+    with get_db() as conn:
+        trow = conn.execute(
+            "SELECT id FROM teams WHERE LOWER(TRIM(name)) IN ('einzelspieler', 'individual players', 'jogadores individuais') ORDER BY id ASC LIMIT 1"
+        ).fetchone()
+        if trow:
+            team_id = int(trow["id"])
+        else:
+            cur_t = conn.execute(
+                """
+                INSERT INTO teams (name, club, primary_color, secondary_color, gk_color, learned_hsv_json, created_at)
+                VALUES ('Einzelspieler', '', '#1d4ed8', '#ffffff', '#eab308', '{}', ?)
+                """,
+                (now,),
+            )
+            team_id = int(cur_t.lastrowid)
+        cur_p = conn.execute(
+            """
+            INSERT INTO players (team_id, name, jersey_number, position, handedness, notes, appearance_json, created_at)
+            VALUES (?, ?, ?, 'RM', 'rechts', '', '{}', ?)
+            """,
+            (team_id, clean_name, num, now),
+        )
+        pid = int(cur_p.lastrowid)
+        try:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO player_team_memberships (player_id, team_id, jersey_number, position, role_label, created_at)
+                VALUES (?, ?, ?, 'RM', '', ?)
+                """,
+                (pid, team_id, num, now),
+            )
+        except Exception:
+            pass
+    return {
+        "id": pid,
+        "team_id": team_id,
+        "name": clean_name,
+        "jersey_number": num,
+        "position": "RM",
+        "handedness": "rechts",
+    }
+
+
 def load_profile(player_id: int) -> Optional[dict[str, Any]]:
     with get_db() as conn:
         player = _player_row(conn, player_id)
@@ -421,7 +486,7 @@ def load_profile(player_id: int) -> Optional[dict[str, Any]]:
             return None
         row = conn.execute("SELECT data_json FROM showcase_profiles WHERE player_id = ?", (player_id,)).fetchone()
     data = sanitize_profile(safe_json_loads(row["data_json"], {}) if row else {})
-    if not data["club"]:
+    if not data["club"] and not _is_placeholder_team(player.get("team_name")):
         data["club"] = str(player.get("team_name") or "")
     if not data["positions"] and player.get("position") in POS_CODES:
         data["positions"] = [player["position"]]
@@ -479,7 +544,7 @@ def list_player_clips(player_id: int, lang: str = "de") -> list[dict[str, Any]]:
         rows = conn.execute(
             """
             SELECT c.id, c.video_id, c.start_time, c.end_time, c.title, c.tags_json, c.rating, c.confirmed,
-                   c.source, c.crop_json, v.title AS video_title, v.opponent, v.match_date, v.file_path,
+                   c.source, c.crop_json, c.raw_ocr_text, c.ai_confidence, v.title AS video_title, v.opponent, v.match_date, v.file_path,
                    v.width, v.height, v.duration AS video_duration, v.storage_status, t.name AS team_name
             FROM clips c
             JOIN videos v ON v.id = c.video_id
@@ -496,6 +561,8 @@ def list_player_clips(player_id: int, lang: str = "de") -> list[dict[str, Any]]:
         d["crop"] = safe_json_loads(d.pop("crop_json", ""), None) if d.get("crop_json") else None
         d.pop("crop_json", None)
         d["confirmed"] = bool(d.get("confirmed", 1))
+        d["raw_ocr_text"] = str(d.get("raw_ocr_text") or "")
+        d["ai_confidence"] = round(float(d["ai_confidence"]), 3) if d.get("ai_confidence") is not None else None
         fp = str(d.pop("file_path") or "")
         d["file_exists"] = bool(fp) and Path(fp).is_file()
         d["duration"] = round(max(0.0, float(d["end_time"]) - float(d["start_time"])), 2)
@@ -507,8 +574,12 @@ def list_player_clips(player_id: int, lang: str = "de") -> list[dict[str, Any]]:
 
 
 def auto_pick(clips: list[dict[str, Any]], count: int = 12, max_total: float = 150.0, order: str = "best") -> list[int]:
-    usable = [c for c in clips if c.get("file_exists") and c.get("confirmed") and not c.get("negative")]
-    usable.sort(key=lambda c: (-float(c["score"]), str(c.get("match_date") or ""), float(c["start_time"])))
+    confirmed_usable = [c for c in clips if c.get("file_exists") and c.get("confirmed") and not c.get("negative")]
+    unconfirmed_usable = [c for c in clips if c.get("file_exists") and not c.get("confirmed") and not c.get("negative")]
+    confirmed_usable.sort(key=lambda c: (-float(c["score"]), str(c.get("match_date") or ""), float(c["start_time"])))
+    unconfirmed_usable.sort(key=lambda c: (-float(c["score"]), str(c.get("match_date") or ""), float(c["start_time"])))
+    # Prefer confirmed clips, then fill up with unconfirmed AI-detected clips if needed
+    usable = confirmed_usable + unconfirmed_usable
     picked: list[dict[str, Any]] = []
     total = 0.0
     per_tag: dict[str, int] = {}

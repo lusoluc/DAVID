@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .db import DATA_DIR, TRAINING_SAMPLES_DIR, get_db, safe_json_dumps, safe_json_loads, utc_now_iso
+from .db import DATA_DIR, THUMBNAILS_DIR, TRAINING_SAMPLES_DIR, get_db, safe_json_dumps, safe_json_loads, utc_now_iso
 from .learning import apply_ocr_learning
 from .system_check import check_ram_headroom
 from .video_utils import generate_player_preview_gif, hex_to_hsv_cv
@@ -816,16 +816,271 @@ def _classify_team(
     gk_hsv: tuple[float, float, float],
     learned_field: Optional[tuple[float, float, float]],
     learned_gk: Optional[tuple[float, float, float]],
+    opponent_hsv: Optional[tuple[float, float, float]] = None,
+    referee_hsv: Optional[tuple[float, float, float]] = None,
 ) -> str:
     field_ref = learned_field or primary_hsv
     gk_ref = learned_gk or gk_hsv
-    d_gk = _hsv_distance(hsv_mean, gk_ref)
     d_field = _hsv_distance(hsv_mean, field_ref)
-    if d_gk < 0.24 and d_gk < d_field:
+    d_gk = _hsv_distance(hsv_mean, gk_ref)
+    d_opp = _hsv_distance(hsv_mean, opponent_hsv) if opponent_hsv is not None else 9.0
+    d_ref = _hsv_distance(hsv_mean, referee_hsv) if referee_hsv is not None else 9.0
+
+    if referee_hsv is not None and d_ref < 0.22 and d_ref < d_field and d_ref < d_opp and d_ref < d_gk:
+        return "referee"
+    if opponent_hsv is not None and d_opp < 0.28 and d_opp < d_field and d_opp < d_gk:
+        return "opponent"
+    if d_gk < 0.24 and d_gk < d_field and d_gk < d_opp:
         return "own_gk"
     if d_field < 0.30:
         return "own_field"
     return "opponent"
+
+
+def _point_in_polygon(px: float, py: float, poly: list[tuple[float, float]]) -> bool:
+    """Ray-casting point-in-polygon check on normalized coordinates."""
+    inside = False
+    n = len(poly)
+    if n < 3:
+        return True
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-9) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def _load_expanded_court_polygon(raw_calib: Any, margin: float = 0.12) -> Optional[list[tuple[float, float]]]:
+    """Parse court_calibration_json into an expanded 4-point polygon for ROI filtering."""
+    calib = safe_json_loads(raw_calib, None) if isinstance(raw_calib, str) else raw_calib
+    if not isinstance(calib, dict):
+        return None
+    pts_raw = calib.get("points")
+    if not isinstance(pts_raw, list) or len(pts_raw) != 4:
+        return None
+    pts: list[tuple[float, float]] = []
+    for p in pts_raw:
+        if isinstance(p, dict) and "x" in p and "y" in p:
+            pts.append((float(p["x"]), float(p["y"])))
+        elif isinstance(p, (list, tuple)) and len(p) >= 2:
+            pts.append((float(p[0]), float(p[1])))
+        else:
+            return None
+    cx = sum(p[0] for p in pts) / 4.0
+    cy = sum(p[1] for p in pts) / 4.0
+    return [
+        (
+            max(0.0, min(1.0, cx + (px - cx) * (1.0 + margin))),
+            max(0.0, min(1.0, cy + (py - cy) * (1.0 + margin))),
+        )
+        for px, py in pts
+    ]
+
+
+def _normalize_hex_color(val: Optional[str]) -> Optional[str]:
+    s = str(val or "").strip()
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", s):
+        return s.lower()
+    return None
+
+
+def _bgr_to_hex(bgr: Any) -> str:
+    try:
+        b, g, r = [int(max(0, min(255, round(float(c))))) for c in bgr[:3]]
+        return f"#{r:02x}{g:02x}{b:02x}"
+    except Exception:
+        return "#64748b"
+
+
+def generate_prep_preview(video: dict[str, Any]) -> dict[str, Any]:
+    """Extract a mid-game preview frame and cluster dominant jersey colors for 1-click setup."""
+    import cv2
+    import numpy as np
+
+    video_id = int(video["id"])
+    file_path = str(video.get("file_path") or "")
+    if not file_path or not Path(file_path).exists():
+        raise FileNotFoundError(f"Videodatei nicht gefunden: {file_path}")
+
+    THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
+    out_jpg = THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"
+
+    cap = cv2.VideoCapture(file_path)
+    if not cap.isOpened():
+        raise RuntimeError(f"Video konnte nicht geöffnet werden: {file_path}")
+
+    vid_fps = cap.get(cv2.CAP_PROP_FPS) or float(video.get("fps") or 25.0)
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    duration = float(video.get("duration") or (total_frames / max(1.0, vid_fps) if total_frames > 0 else 0.0))
+
+    if duration > 12.0:
+        candidates = [duration * 0.22, duration * 0.45, duration * 0.10]
+    elif duration > 2.0:
+        candidates = [duration * 0.35, duration * 0.65, 0.5]
+    else:
+        candidates = [0.2, 0.0]
+
+    chosen_frame = None
+    chosen_time = 0.0
+    try:
+        for t_try in candidates:
+            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, t_try) * 1000.0)
+            ok, frm = cap.read()
+            if ok and frm is not None and frm.size > 0:
+                mean_luma = float(np.mean(cv2.cvtColor(frm, cv2.COLOR_BGR2GRAY)))
+                if chosen_frame is None or mean_luma > 25.0:
+                    chosen_frame = frm
+                    chosen_time = round(max(0.0, t_try), 2)
+                if mean_luma > 25.0:
+                    break
+    finally:
+        cap.release()
+
+    if chosen_frame is None:
+        raise RuntimeError("Kein Vorschaubild aus dem Video lesbar.")
+
+    fh, fw = chosen_frame.shape[:2]
+    scale = min(1.0, 960.0 / max(1.0, float(fw)))
+    preview = cv2.resize(chosen_frame, (max(1, int(round(fw * scale))), max(1, int(round(fh * scale))))) if scale < 1.0 else chosen_frame.copy()
+    pfh, pfw = preview.shape[:2]
+
+    caps = get_ai_capabilities()
+    models_dir = DATA_DIR / "models"
+    model_path = models_dir / "yolov8n.pt"
+    yolo_used = False
+    persons_raw: list[dict[str, Any]] = []
+
+    if caps.get("stage_b_ready") and model_path.exists():
+        try:
+            from ultralytics import YOLO
+
+            model = YOLO(str(model_path))
+            results = model.predict(preview, classes=[0], imgsz=480, conf=0.35, device="cpu", verbose=False)
+            yolo_used = True
+            if results and results[0].boxes is not None:
+                for box in results[0].boxes.xyxy.cpu().tolist():
+                    x1, y1, x2, y2 = [max(0, int(v)) for v in box]
+                    x2 = min(pfw, x2)
+                    y2 = min(pfh, y2)
+                    bw, bh = x2 - x1, y2 - y1
+                    if bw < 14 or bh < 32:
+                        continue
+                    # Ignore obvious upper-tribune tiny spectators in setup preview
+                    if (y2 / float(pfh)) < 0.22 and (bh / float(pfh)) < 0.11:
+                        continue
+                    if (bh / float(pfh)) < 0.065:
+                        continue
+                    tx1 = x1 + int(bw * 0.15)
+                    tx2 = max(tx1 + 6, x2 - int(bw * 0.15))
+                    ty1 = y1 + int(bh * 0.15)
+                    ty2 = max(ty1 + 6, y1 + int(bh * 0.60))
+                    torso = preview[ty1:ty2, tx1:tx2]
+                    if torso.size == 0:
+                        continue
+                    hsv = cv2.cvtColor(torso, cv2.COLOR_BGR2HSV)
+                    hsv_med = (
+                        float(np.median(hsv[:, :, 0])),
+                        float(np.median(hsv[:, :, 1])),
+                        float(np.median(hsv[:, :, 2])),
+                    )
+                    bgr_med = np.median(torso.reshape(-1, 3), axis=0)
+                    persons_raw.append({
+                        "box": (x1, y1, x2, y2),
+                        "hsv": hsv_med,
+                        "bgr": bgr_med,
+                        "hex": _bgr_to_hex(bgr_med),
+                    })
+        except Exception as exc:
+            _LOGGER.warning("Prep-Preview YOLO fehlgeschlagen (nutze reines Standbild): %s", exc)
+
+    # Cluster detected players into up to 4 dominant jersey colors
+    clusters: list[dict[str, Any]] = []
+    for p in persons_raw:
+        best_idx = -1
+        best_dist = 0.23
+        for idx, cl in enumerate(clusters):
+            d = _hsv_distance(p["hsv"], cl["center_hsv"])
+            if d < best_dist:
+                best_dist = d
+                best_idx = idx
+        if best_idx >= 0:
+            cl = clusters[best_idx]
+            cl["members"].append(p)
+            n = len(cl["members"])
+            cl["center_hsv"] = (
+                sum(m["hsv"][0] for m in cl["members"]) / n,
+                sum(m["hsv"][1] for m in cl["members"]) / n,
+                sum(m["hsv"][2] for m in cl["members"]) / n,
+            )
+            cl["center_bgr"] = np.median(np.array([m["bgr"] for m in cl["members"]]), axis=0)
+        else:
+            clusters.append({
+                "center_hsv": p["hsv"],
+                "center_bgr": p["bgr"],
+                "members": [p],
+            })
+
+    clusters.sort(key=lambda c: len(c["members"]), reverse=True)
+    top_clusters = clusters[:4]
+    labels_abcd = ["A", "B", "C", "D"]
+    groups_out: list[dict[str, Any]] = []
+
+    for gi, cl in enumerate(top_clusters):
+        gid = labels_abcd[gi]
+        bgr_c = [int(max(0, min(255, round(float(v))))) for v in cl["center_bgr"][:3]]
+        hex_c = _bgr_to_hex(bgr_c)
+        count = len(cl["members"])
+        h_v, s_v, v_v = cl["center_hsv"]
+        # Suggest role: classic bright neon-yellow/single referee or largest two teams
+        if gi == 0:
+            suggested = "own"
+        elif gi == 1:
+            suggested = "opponent"
+        elif (count <= 2 and ((20 <= h_v <= 38 and s_v > 110) or v_v < 55)):
+            suggested = "referee"
+        else:
+            suggested = "opponent" if gi == 2 else "referee"
+
+        groups_out.append({
+            "id": gid,
+            "hex": hex_c,
+            "count": count,
+            "suggested_role": suggested,
+            "sample_boxes": [
+                {
+                    "x": round(m["box"][0] / pfw, 4),
+                    "y": round(m["box"][1] / pfh, 4),
+                    "w": round((m["box"][2] - m["box"][0]) / pfw, 4),
+                    "h": round((m["box"][3] - m["box"][1]) / pfh, 4),
+                }
+                for m in cl["members"][:6]
+            ],
+        })
+
+        # Draw crisp box & group tag on preview image
+        for m in cl["members"]:
+            x1, y1, x2, y2 = m["box"]
+            cv2.rectangle(preview, (x1, y1), (x2, y2), tuple(bgr_c), 2, lineType=cv2.LINE_AA)
+            tag_bg_y1 = max(0, y1 - 18)
+            cv2.rectangle(preview, (x1, tag_bg_y1), (x1 + 22, max(tag_bg_y1 + 16, y1)), tuple(bgr_c), -1)
+            luma = 0.114 * bgr_c[0] + 0.587 * bgr_c[1] + 0.299 * bgr_c[2]
+            txt_col = (15, 15, 18) if luma > 150 else (255, 255, 255)
+            cv2.putText(preview, gid, (x1 + 5, tag_bg_y1 + 13), cv2.FONT_HERSHEY_SIMPLEX, 0.45, txt_col, 1, cv2.LINE_AA)
+
+    cv2.imwrite(str(out_jpg), preview, [int(cv2.IMWRITE_JPEG_QUALITY), 86])
+    return {
+        "video_id": video_id,
+        "preview_url": f"/api/videos/{video_id}/prep-preview-image?t={int(time.time() * 1000)}",
+        "frame_time": chosen_time,
+        "width": pfw,
+        "height": pfh,
+        "yolo_used": yolo_used,
+        "persons_detected": len(persons_raw),
+        "groups": groups_out,
+    }
 
 
 def _init_ocr_reader(ocr_engine: Optional[str]):
@@ -840,24 +1095,73 @@ def _init_ocr_reader(ocr_engine: Optional[str]):
     return (None, None)
 
 
+def _filter_jersey_ocr_text(raw: str) -> Optional[str]:
+    txt = str(raw or "").strip()
+    if not txt:
+        return None
+    if not re.search(r"[0-9OISZB]", txt):
+        return None
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", txt)
+    if not cleaned or len(cleaned) > 3:
+        return None
+    return txt
+
+
 def _run_ocr_on_crop(engine_name: str, reader: Any, crop_bgr: Any) -> list[str]:
     if crop_bgr is None or crop_bgr.size == 0:
         return []
     results: list[str] = []
     try:
         if engine_name == "rapidocr":
-            out, _ = reader(crop_bgr)
-            if out:
-                for item in out:
-                    if len(item) >= 2 and item[1]:
-                        results.append(str(item[1]))
+            def _run_rec_only(img: Any) -> list[str]:
+                found: list[str] = []
+                if img is None or img.size == 0:
+                    return found
+                out, _ = reader(img, use_det=False, use_cls=False, use_rec=True)
+                if out:
+                    for item in out:
+                        if not isinstance(item, (list, tuple)) or len(item) < 2:
+                            continue
+                        # rec_only returns [text, score]; det+rec returns [box, text, score]
+                        if len(item) == 2:
+                            text_val, score_val = str(item[0] or ""), float(item[1] or 0.0)
+                        else:
+                            text_val, score_val = str(item[1] or ""), float(item[2] or 0.0)
+                        if score_val >= 0.58:
+                            kept = _filter_jersey_ocr_text(text_val)
+                            if kept:
+                                found.append(kept)
+                return found
+
+            # 1) rec_only directly catches single-digit jerseys like "8" that det+rec drops
+            results.extend(_run_rec_only(crop_bgr))
+            # 2) Tighter inner torso crop if nothing found yet
+            if not results and crop_bgr.ndim >= 2:
+                ch, cw = crop_bgr.shape[:2]
+                if ch >= 24 and cw >= 20:
+                    y1, y2 = int(ch * 0.12), int(ch * 0.88)
+                    x1, x2 = int(cw * 0.12), int(cw * 0.88)
+                    results.extend(_run_rec_only(crop_bgr[y1:y2, x1:x2]))
+            # 3) Fallback det+rec for jerseys with sponsor text above/below the number
+            if not results:
+                out_det, _ = reader(crop_bgr, use_det=True, use_cls=False, use_rec=True)
+                if out_det:
+                    for item in out_det:
+                        if isinstance(item, (list, tuple)) and len(item) >= 2 and item[1]:
+                            kept = _filter_jersey_ocr_text(str(item[1]))
+                            if kept:
+                                results.append(kept)
         elif engine_name == "easyocr":
             out = reader.readtext(crop_bgr, detail=0, allowlist="0123456789OISZB")
             if out:
-                results.extend(str(x) for x in out if x)
+                for x in out:
+                    if x:
+                        kept = _filter_jersey_ocr_text(str(x))
+                        if kept:
+                            results.append(kept)
     except Exception:
         return []
-    return results
+    return list(dict.fromkeys(results))
 
 
 def _extract_context_crop_bgr(
@@ -1104,6 +1408,18 @@ def run_stage_b_yolo_ocr(
     create_clips: bool = True,
     cpu_profile: str = "balanced",
     yolo_imgsz: Optional[int] = None,
+    target_jersey_number: Optional[int] = None,
+    index_scope: str = "full_index",
+    target_jerseys: Optional[list[int]] = None,
+    own_color_hex: Optional[str] = None,
+    opponent_color_hex: Optional[str] = None,
+    referee_color_hex: Optional[str] = None,
+    exclude_non_players: bool = True,
+    skip_pause_intervals: Optional[list[tuple[float, float]]] = None,
+    resume_from_sec: float = 0.0,
+    checkpoint_callback: Optional[Callable[[float, float, dict[str, Any]], None]] = None,
+    should_pause_callback: Optional[Callable[[], bool]] = None,
+    extra_yield_callback: Optional[Callable[[], float]] = None,
 ) -> dict[str, Any]:
     """CPU-optimized YOLOv8n + ByteTrack + sharpness-gated OCR with self-learning rules."""
     caps = get_ai_capabilities()
@@ -1151,29 +1467,92 @@ def run_stage_b_yolo_ocr(
     video_id = int(video["id"])
     team_id = video.get("team_id")
     file_path = video["file_path"]
+    opp_club = str(video.get("opponent_club") or "").strip()
+    opp_level = str(video.get("opponent_team_level") or "").strip()
+    norm_scope = str(index_scope or "full_index").strip().lower()
+    if norm_scope not in ("full_index", "own_team", "target_players"):
+        norm_scope = "full_index"
 
     # Load team colors & lineup-aware roster whitelist
-    primary_hsv = hex_to_hsv_cv("#1d4ed8")
+    primary_hsv = hex_to_hsv_cv(_normalize_hex_color(own_color_hex) or "#1d4ed8")
     gk_hsv = hex_to_hsv_cv("#eab308")
+    opponent_hsv = hex_to_hsv_cv(_normalize_hex_color(opponent_color_hex)) if _normalize_hex_color(opponent_color_hex) else None
+    referee_hsv = hex_to_hsv_cv(_normalize_hex_color(referee_color_hex)) if _normalize_hex_color(referee_color_hex) else None
     learned_field: Optional[tuple[float, float, float]] = None
     learned_gk: Optional[tuple[float, float, float]] = None
+    court_poly = _load_expanded_court_polygon(video.get("court_calibration_json"), margin=0.12) if exclude_non_players else None
+
+    target_jersey_set: set[int] = set()
+    if target_jerseys:
+        for tj in target_jerseys:
+            try:
+                tj_i = int(tj)
+                if 0 <= tj_i <= 99:
+                    target_jersey_set.add(tj_i)
+            except (TypeError, ValueError):
+                pass
+
+    target_pid_int: Optional[int] = int(target_player_id) if target_player_id not in (None, "", 0, "0") else None
+    effective_target_num: Optional[int] = None
+    if target_jersey_number not in (None, ""):
+        try:
+            tj_val = int(target_jersey_number)
+            if 0 <= tj_val <= 99:
+                effective_target_num = tj_val
+                target_jersey_set.add(tj_val)
+        except (TypeError, ValueError):
+            effective_target_num = None
 
     with get_db() as conn:
         if team_id:
             trow = conn.execute("SELECT * FROM teams WHERE id = ?", (team_id,)).fetchone()
             if trow:
-                primary_hsv = hex_to_hsv_cv(trow["primary_color"])
+                if not _normalize_hex_color(own_color_hex):
+                    primary_hsv = hex_to_hsv_cv(trow["primary_color"])
                 gk_hsv = hex_to_hsv_cv(trow["gk_color"])
                 profile = safe_json_loads(trow["learned_hsv_json"], {})
-                if isinstance(profile.get("field"), list) and len(profile["field"]) == 3:
+                if not _normalize_hex_color(own_color_hex) and isinstance(profile.get("field"), list) and len(profile["field"]) == 3:
                     learned_field = tuple(float(v) for v in profile["field"])
                 if isinstance(profile.get("goalkeeper"), list) and len(profile["goalkeeper"]) == 3:
                     learned_gk = tuple(float(v) for v in profile["goalkeeper"])
         players_by_num, roster_numbers, display_numbers, ambiguous_by_num = _load_video_roster_mapping(
             conn, video_id, team_id
         )
+        # Single-player search: guarantee target player owns their jersey number unambiguously
+        if target_pid_int is not None:
+            tprow = conn.execute(
+                "SELECT id, name, jersey_number, position, handedness, notes FROM players WHERE id = ?",
+                (target_pid_int,),
+            ).fetchone()
+            if effective_target_num is None:
+                if target_pid_int in display_numbers:
+                    effective_target_num = int(display_numbers[target_pid_int])
+                elif tprow and tprow["jersey_number"] is not None:
+                    effective_target_num = int(tprow["jersey_number"])
+            if tprow and effective_target_num is not None and 0 <= effective_target_num <= 99:
+                players_by_num[effective_target_num] = {
+                    "id": target_pid_int,
+                    "name": tprow["name"],
+                    "jersey_number": effective_target_num,
+                    "position": tprow["position"],
+                    "handedness": tprow["handedness"],
+                    "notes": tprow["notes"],
+                    "mapping_source": "target_search",
+                }
+                roster_numbers.add(effective_target_num)
+                display_numbers[target_pid_int] = effective_target_num
+                ambiguous_by_num.pop(effective_target_num, None)
+                target_jersey_set.add(effective_target_num)
+        max_existing_tid = int(
+            conn.execute("SELECT COALESCE(MAX(track_id), 0) FROM player_tracks WHERE video_id = ?", (video_id,)).fetchone()[0] or 0
+        ) if resume_from_sec > 0.05 else 0
 
-    update_job(job_id, progress=5.0, message="Lade YOLOv8n (CPU) und OCR-Engine...")
+    is_target_search = (target_pid_int is not None) or (norm_scope == "target_players" and bool(target_jersey_set))
+    tid_offset = max_existing_tid if resume_from_sec > 0.05 else 0
+    if is_target_search and effective_target_num is not None:
+        update_job(job_id, progress=5.0, message=f"🔍 Lade Erkennung für #{effective_target_num}...")
+    else:
+        update_job(job_id, progress=5.0, message="Lade YOLOv8n (CPU) und OCR-Engine...")
     models_dir = DATA_DIR / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
     model = YOLO(str(models_dir / "yolov8n.pt"))
@@ -1197,16 +1576,36 @@ def run_stage_b_yolo_ocr(
     track_raw_ocr: dict[int, list[str]] = defaultdict(list)
     track_ocr_attempts: dict[int, int] = defaultdict(int)
     track_boost_sum: dict[int, float] = defaultdict(float)
+    track_hex_samples: dict[int, list[str]] = defaultdict(list)
     unknown_candidates: dict[int, dict[str, Any]] = {}
 
-    frame_idx = 0
+    safe_resume_sec = max(0.0, float(resume_from_sec or 0.0))
+    frame_idx = int(round(safe_resume_sec * vid_fps)) if safe_resume_sec > 0.05 else 0
+    if frame_idx > 0 and frame_idx < total_frames:
+        cap.set(cv2.CAP_PROP_POS_MSEC, safe_resume_sec * 1000.0)
     processed = 0
     yolo_imgsz = effective_imgsz
     recognized_nums: set[int] = set()
+    ocr_attempts = 0
+    ocr_reads_total = 0
+    detected_numbers_counts: Counter[int] = Counter()
+    target_track_hits_set: set[int] = set()
+    excluded_non_players = 0
+    excluded_referees = 0
+    paused_requested = False
+    last_t_sec = safe_resume_sec
+    last_checkpoint_t_sec = safe_resume_sec
+    pauses_sorted = sorted(
+        [(float(s), float(e)) for s, e in (skip_pause_intervals or []) if float(e) - float(s) >= 4.0],
+        key=lambda x: x[0],
+    )
 
     try:
         while frame_idx < total_frames:
             if is_job_cancelled(job_id):
+                break
+            if should_pause_callback is not None and should_pause_callback():
+                paused_requested = True
                 break
             # Fast skip: grab() avoids expensive BGR decoding for skipped frames!
             if frame_idx % stride != 0:
@@ -1214,11 +1613,21 @@ def run_stage_b_yolo_ocr(
                     break
                 frame_idx += 1
                 continue
+
+            t_sec = round(frame_idx / vid_fps, 2)
+            last_t_sec = t_sec
+            if pauses_sorted:
+                in_pause = any((ps + 1.0) <= t_sec <= (pe - 1.0) for ps, pe in pauses_sorted)
+                if in_pause:
+                    if not cap.grab():
+                        break
+                    frame_idx += 1
+                    continue
+
             ret, frame = cap.read()
             if not ret:
                 break
 
-            t_sec = round(frame_idx / vid_fps, 2)
             fh, fw = frame.shape[:2]
             results = model.track(
                 frame,
@@ -1236,7 +1645,8 @@ def run_stage_b_yolo_ocr(
                 ids = boxes.id.int().cpu().tolist()
                 xyxys = boxes.xyxy.cpu().tolist()
 
-                for tid, box in zip(ids, xyxys):
+                for tid_raw, box in zip(ids, xyxys):
+                    tid = int(tid_raw) + tid_offset
                     x1, y1, x2, y2 = [max(0, int(v)) for v in box]
                     x2 = min(fw, x2)
                     y2 = min(fh, y2)
@@ -1244,6 +1654,20 @@ def run_stage_b_yolo_ocr(
                     bh = y2 - y1
                     if bw < 16 or bh < 36:
                         continue
+
+                    if exclude_non_players:
+                        foot_cx = ((x1 + x2) * 0.5) / float(max(1, fw))
+                        foot_cy = y2 / float(max(1, fh))
+                        bh_norm = bh / float(max(1, fh))
+                        if court_poly is not None:
+                            if not _point_in_polygon(foot_cx, foot_cy, court_poly):
+                                excluded_non_players += 1
+                                continue
+                        else:
+                            # Reject upper-tribune spectators and tiny background crowd
+                            if (foot_cy < 0.22 and bh_norm < 0.11) or bh_norm < 0.065:
+                                excluded_non_players += 1
+                                continue
 
                     track_points[tid].append(
                         {
@@ -1268,29 +1692,60 @@ def run_stage_b_yolo_ocr(
                     h_mean = float(np.median(hsv[:, :, 0]))
                     s_mean = float(np.median(hsv[:, :, 1]))
                     v_mean = float(np.median(hsv[:, :, 2]))
-                    t_label = _classify_team((h_mean, s_mean, v_mean), primary_hsv, gk_hsv, learned_field, learned_gk)
+                    t_label = _classify_team(
+                        (h_mean, s_mean, v_mean),
+                        primary_hsv,
+                        gk_hsv,
+                        learned_field,
+                        learned_gk,
+                        opponent_hsv=opponent_hsv,
+                        referee_hsv=referee_hsv,
+                    )
                     track_team_votes[tid][t_label] += 1
+                    med_bgr_torso = np.median(torso.reshape(-1, 3), axis=0)
+                    jersey_hex_sample = _bgr_to_hex(med_bgr_torso)
+                    if len(track_hex_samples[tid]) < 8:
+                        track_hex_samples[tid].append(jersey_hex_sample)
                     field_ref = learned_field or primary_hsv
                     team_dist_val = round(float(_hsv_distance((h_mean, s_mean, v_mean), field_ref)), 3)
 
-                    # Sharpness-gated OCR every 4th hit per track (max 6 strong reads)
+                    if t_label == "referee":
+                        excluded_referees += 1
+                        track_ocr_attempts[tid] += 1
+                        continue
+
+                    # Sharpness-gated OCR respecting selected index_scope
+                    min_bw = 18 if is_target_search else 26
+                    min_bh = 42 if is_target_search else 58
+                    min_sharp = 18.0 if is_target_search else 32.0
+                    ocr_mod = 2 if is_target_search else 3
+                    max_votes = 10 if is_target_search else 6
+                    if is_target_search or norm_scope == "full_index":
+                        team_ok = True
+                    elif norm_scope == "own_team":
+                        team_ok = t_label in ("own_field", "own_gk", "unknown")
+                    else:
+                        team_ok = t_label in ("own_field", "own_gk")
                     if (
                         ocr_engine
                         and ocr_reader is not None
-                        and t_label in ("own_field", "own_gk")
-                        and sum(track_ocr_votes[tid].values()) < 6
-                        and track_ocr_attempts[tid] % 3 == 0
+                        and team_ok
+                        and sum(track_ocr_votes[tid].values()) < max_votes
+                        and track_ocr_attempts[tid] % ocr_mod == 0
                     ):
                         gray = cv2.cvtColor(torso, cv2.COLOR_BGR2GRAY)
                         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-                        if sharpness >= 40.0 and bw >= 28 and bh >= 65:
+                        if sharpness >= min_sharp and bw >= min_bw and bh >= min_bh:
+                            ocr_attempts += 1
                             work_gray = gray
-                            if work_gray.shape[0] < 96:
+                            min_crop_h = 112 if is_target_search else 96
+                            if work_gray.shape[0] < min_crop_h:
+                                scale_f = min(3.0, max(2.0, min_crop_h / float(max(1, work_gray.shape[0]))))
                                 work_gray = cv2.resize(
                                     work_gray,
                                     None,
-                                    fx=2.0,
-                                    fy=2.0,
+                                    fx=scale_f,
+                                    fy=scale_f,
                                     interpolation=cv2.INTER_CUBIC,
                                 )
                             enhanced = clahe.apply(work_gray)
@@ -1298,7 +1753,20 @@ def run_stage_b_yolo_ocr(
                             sharpened = cv2.addWeighted(enhanced, 1.45, blurred, -0.45, 0)
                             enhanced_bgr = cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR)
                             texts = _run_ocr_on_crop(ocr_engine, ocr_reader, enhanced_bgr)
+                            if not texts and is_target_search:
+                                raw_work = torso
+                                if raw_work.shape[0] < min_crop_h:
+                                    scale_f = min(3.0, max(2.0, min_crop_h / float(max(1, raw_work.shape[0]))))
+                                    raw_work = cv2.resize(
+                                        raw_work,
+                                        None,
+                                        fx=scale_f,
+                                        fy=scale_f,
+                                        interpolation=cv2.INTER_CUBIC,
+                                    )
+                                texts = _run_ocr_on_crop(ocr_engine, ocr_reader, raw_work)
                             for txt in texts:
+                                ocr_reads_total += 1
                                 if not re.search(r"[0-9OISZB]", txt):
                                     continue
                                 track_raw_ocr[tid].append(txt)
@@ -1307,60 +1775,76 @@ def run_stage_b_yolo_ocr(
                                     track_ocr_votes[tid][matched_num] += 1
                                     track_boost_sum[tid] += boost
                                     recognized_nums.add(int(matched_num))
-                                elif roster_numbers:
-                                    # Detect plausible jersey number not yet in team roster
-                                    digits_only = re.sub(r"\D", "", txt or "")
+                                    detected_numbers_counts[int(matched_num)] += 1
+                                    if effective_target_num is not None and int(matched_num) == effective_target_num:
+                                        target_track_hits_set.add(int(tid))
+                                else:
+                                    digits_clean = re.sub(r"[^0-9OISZB]", "", txt or "").translate(
+                                        str.maketrans({"O": "0", "I": "1", "S": "5", "Z": "2", "B": "8"})
+                                    )
+                                    digits_only = re.sub(r"\D", "", digits_clean)
                                     if 1 <= len(digits_only) <= 2:
-                                        unk_num = int(digits_only)
-                                        if 0 <= unk_num <= 99 and unk_num not in roster_numbers:
-                                            ctx_crop = _extract_context_crop_bgr(
-                                                frame, x1, y1, x2, y2, expand=0.40, size=(180, 240), draw_box=True
-                                            )
-                                            med_bgr = np.median(torso.reshape(-1, 3), axis=0)
-                                            jb, jg, jr = [int(max(0, min(255, round(float(c))))) for c in med_bgr]
-                                            jersey_hex = f"#{jr:02x}{jg:02x}{jb:02x}"
-                                            bbox_norm = {
-                                                "x": round(x1 / fw, 4),
-                                                "y": round(y1 / fh, 4),
-                                                "w": round(bw / fw, 4),
-                                                "h": round(bh / fh, 4),
-                                            }
-                                            entry = unknown_candidates.get(unk_num)
-                                            if entry is None:
-                                                unknown_candidates[unk_num] = {
-                                                    "detected_number": unk_num,
-                                                    "occurrences": 1,
-                                                    "first_seen": t_sec,
-                                                    "last_seen": t_sec,
-                                                    "raw_ocr": [txt],
-                                                    "best_sharpness": sharpness,
-                                                    "best_crop": ctx_crop.copy() if ctx_crop is not None else torso.copy(),
-                                                    "crops": [ctx_crop.copy()] if ctx_crop is not None else [],
-                                                    "last_crop_t": t_sec,
-                                                    "track_ids": {int(tid)},
-                                                    "best_track_id": int(tid),
-                                                    "best_timestamp": t_sec,
-                                                    "best_bbox": bbox_norm,
-                                                    "jersey_color_hex": jersey_hex,
-                                                    "team_color_dist": team_dist_val,
+                                        parsed_num = int(digits_only)
+                                        if 0 <= parsed_num <= 99:
+                                            detected_numbers_counts[parsed_num] += 1
+                                            if parsed_num in target_jersey_set or (effective_target_num is not None and parsed_num == effective_target_num):
+                                                track_ocr_votes[tid][parsed_num] += 1
+                                                recognized_nums.add(parsed_num)
+                                                target_track_hits_set.add(int(tid))
+                                    if (roster_numbers or norm_scope == "full_index") and t_label != "referee":
+                                        # Detect plausible jersey number not yet in team roster
+                                        digits_raw = re.sub(r"\D", "", txt or "")
+                                        if 1 <= len(digits_raw) <= 2:
+                                            unk_num = int(digits_raw)
+                                            if 0 <= unk_num <= 99 and unk_num not in roster_numbers:
+                                                ctx_crop = _extract_context_crop_bgr(
+                                                    frame, x1, y1, x2, y2, expand=0.40, size=(180, 240), draw_box=True
+                                                )
+                                                med_bgr = np.median(torso.reshape(-1, 3), axis=0)
+                                                jb, jg, jr = [int(max(0, min(255, round(float(c))))) for c in med_bgr]
+                                                jersey_hex = f"#{jr:02x}{jg:02x}{jb:02x}"
+                                                bbox_norm = {
+                                                    "x": round(x1 / fw, 4),
+                                                    "y": round(y1 / fh, 4),
+                                                    "w": round(bw / fw, 4),
+                                                    "h": round(bh / fh, 4),
                                                 }
-                                            else:
-                                                entry["occurrences"] += 1
-                                                entry["last_seen"] = max(entry["last_seen"], t_sec)
-                                                entry["track_ids"].add(int(tid))
-                                                if txt not in entry["raw_ocr"] and len(entry["raw_ocr"]) < 8:
-                                                    entry["raw_ocr"].append(txt)
-                                                if ctx_crop is not None and len(entry["crops"]) < 6 and (t_sec - entry["last_crop_t"]) >= 0.15:
-                                                    entry["crops"].append(ctx_crop.copy())
-                                                    entry["last_crop_t"] = t_sec
-                                                if sharpness > entry["best_sharpness"]:
-                                                    entry["best_sharpness"] = sharpness
-                                                    entry["best_crop"] = ctx_crop.copy() if ctx_crop is not None else torso.copy()
-                                                    entry["best_track_id"] = int(tid)
-                                                    entry["best_timestamp"] = t_sec
-                                                    entry["best_bbox"] = bbox_norm
-                                                    entry["jersey_color_hex"] = jersey_hex
-                                                    entry["team_color_dist"] = team_dist_val
+                                                entry = unknown_candidates.get(unk_num)
+                                                if entry is None:
+                                                    unknown_candidates[unk_num] = {
+                                                        "detected_number": unk_num,
+                                                        "occurrences": 1,
+                                                        "first_seen": t_sec,
+                                                        "last_seen": t_sec,
+                                                        "raw_ocr": [txt],
+                                                        "best_sharpness": sharpness,
+                                                        "best_crop": ctx_crop.copy() if ctx_crop is not None else torso.copy(),
+                                                        "crops": [ctx_crop.copy()] if ctx_crop is not None else [],
+                                                        "last_crop_t": t_sec,
+                                                        "track_ids": {int(tid)},
+                                                        "best_track_id": int(tid),
+                                                        "best_timestamp": t_sec,
+                                                        "best_bbox": bbox_norm,
+                                                        "jersey_color_hex": jersey_hex,
+                                                        "team_color_dist": team_dist_val,
+                                                    }
+                                                else:
+                                                    entry["occurrences"] += 1
+                                                    entry["last_seen"] = max(entry["last_seen"], t_sec)
+                                                    entry["track_ids"].add(int(tid))
+                                                    if txt not in entry["raw_ocr"] and len(entry["raw_ocr"]) < 8:
+                                                        entry["raw_ocr"].append(txt)
+                                                    if ctx_crop is not None and len(entry["crops"]) < 6 and (t_sec - entry["last_crop_t"]) >= 0.15:
+                                                        entry["crops"].append(ctx_crop.copy())
+                                                        entry["last_crop_t"] = t_sec
+                                                    if sharpness > entry["best_sharpness"]:
+                                                        entry["best_sharpness"] = sharpness
+                                                        entry["best_crop"] = ctx_crop.copy() if ctx_crop is not None else torso.copy()
+                                                        entry["best_track_id"] = int(tid)
+                                                        entry["best_timestamp"] = t_sec
+                                                        entry["best_bbox"] = bbox_norm
+                                                        entry["jersey_color_hex"] = jersey_hex
+                                                        entry["team_color_dist"] = team_dist_val
                     track_ocr_attempts[tid] += 1
 
             processed += 1
@@ -1369,15 +1853,40 @@ def run_stage_b_yolo_ocr(
                 gc.collect()
             if frame_yield > 0.0:
                 time.sleep(frame_yield)
+            if extra_yield_callback is not None:
+                extra_y = float(extra_yield_callback() or 0.0)
+                if extra_y > 0.0:
+                    time.sleep(min(0.25, extra_y))
             if processed % 5 == 0:
                 pct = min(94.0, 8.0 + (frame_idx / max(1, total_frames)) * 86.0)
                 mm = int(t_sec // 60)
                 ss = int(t_sec % 60)
+                if is_target_search and effective_target_num is not None:
+                    top_nums = [f"#{n}" for n, _c in detected_numbers_counts.most_common(6)]
+                    nums_preview = ", ".join(top_nums) if top_nums else "–"
+                    live_msg = f"🔍 Suche #{effective_target_num}: {mm}:{ss:02d} • {len(track_points)} Spuren • Gelesen: {nums_preview} • Treffer: {len(target_track_hits_set)}"
+                else:
+                    live_msg = f"🔬 Spiel-Index: {mm}:{ss:02d} • {len(track_points)} Spuren, {len(recognized_nums)} Nummern"
                 update_job(
                     job_id,
                     progress=pct,
-                    message=f"🔬 Tiefen-Analyse: {mm}:{ss:02d} • {len(track_points)} Spuren, {len(recognized_nums)} Nummern",
+                    message=live_msg,
                 )
+                if checkpoint_callback is not None and (t_sec - last_checkpoint_t_sec) >= 120.0:
+                    last_checkpoint_t_sec = t_sec
+                    try:
+                        checkpoint_callback(
+                            t_sec,
+                            pct,
+                            {
+                                "tracks_in_memory": len(track_points),
+                                "recognized_numbers": sorted(int(n) for n in recognized_nums),
+                                "excluded_non_players": excluded_non_players,
+                                "excluded_referees": excluded_referees,
+                            },
+                        )
+                    except Exception:
+                        pass
     finally:
         cap.release()
 
@@ -1385,48 +1894,85 @@ def run_stage_b_yolo_ocr(
         update_job(job_id, status="cancelled", message="KI-Analyse abgebrochen.")
         return {"cancelled": True, "tracks": 0, "clips_created": 0}
 
-    # Save tracks, auto-stints & create AI suggestion clips
+    # Save tracks, auto-stints & optional AI suggestion clips
     saved_tracks = 0
     created_clips = 0
+    created_clip_ids: list[int] = []
     stints_created = 0
     now = utc_now_iso()
+    video_dur = float(video.get("duration") or last_t_sec or 0.0)
 
     with get_db() as conn:
-        conn.execute("DELETE FROM player_tracks WHERE video_id = ?", (video_id,))
-        conn.execute("DELETE FROM player_stints WHERE video_id = ? AND source = 'ai_track'", (video_id,))
+        if safe_resume_sec <= 0.05:
+            conn.execute("DELETE FROM player_tracks WHERE video_id = ?", (video_id,))
+            conn.execute("DELETE FROM player_stints WHERE video_id = ? AND source = 'ai_track'", (video_id,))
 
         player_sightings: dict[int, list[tuple[float, float, float, str]]] = defaultdict(list)
         player_presence: dict[int, list[tuple[float, float]]] = defaultdict(list)
+        static_excluded_tids: set[int] = set()
 
         for tid, pts in track_points.items():
             if len(pts) < 3:
                 continue
             team_label = track_team_votes[tid].most_common(1)[0][0] if track_team_votes[tid] else "unknown"
+            if exclude_non_players:
+                if team_label == "referee":
+                    static_excluded_tids.add(int(tid))
+                    continue
+                cxs = [float(p["x"]) + float(p["w"]) * 0.5 for p in pts]
+                cys = [float(p["y"]) + float(p["h"]) * 0.5 for p in pts]
+                dx = max(cxs) - min(cxs)
+                dy = max(cys) - min(cys)
+                med_cx = statistics.median(cxs)
+                med_cy = statistics.median(cys)
+                in_edge_band = (med_cy < 0.24 or med_cy > 0.88 or med_cx < 0.04 or med_cx > 0.96)
+                if dx < 0.025 and dy < 0.025 and in_edge_band:
+                    team_label = "non_player"
+                    excluded_non_players += 1
+                    static_excluded_tids.add(int(tid))
+                    continue
+
             pred_num: Optional[int] = None
             pred_player_id: Optional[int] = None
             confidence = 0.0
             raw_ocr = ", ".join(dict.fromkeys(track_raw_ocr[tid][:5]))
+            hex_votes = Counter(track_hex_samples.get(tid) or [])
+            track_hex = hex_votes.most_common(1)[0][0] if hex_votes else ""
 
             if track_ocr_votes[tid]:
                 top_num, top_cnt = track_ocr_votes[tid].most_common(1)[0]
                 total_v = sum(track_ocr_votes[tid].values())
                 pred_num = int(top_num)
                 confidence = min(0.99, (top_cnt / max(1, total_v)) * 0.72 + min(0.27, track_boost_sum[tid] / max(1, total_v)))
-                if pred_num in players_by_num:
-                    pred_player_id = int(players_by_num[pred_num]["id"])
-                elif pred_num in ambiguous_by_num:
-                    # Do not silently assign an ambiguous jersey number to the wrong player
-                    pred_player_id = None
-                    if "DOPPELT" not in raw_ocr:
-                        raw_ocr = f"{raw_ocr} [DOPPELT #{pred_num}]".strip()
+                if team_label in ("own_field", "own_gk", "unknown") or is_target_search:
+                    if pred_num in players_by_num:
+                        pred_player_id = int(players_by_num[pred_num]["id"])
+                    elif pred_num in ambiguous_by_num:
+                        # Do not silently assign an ambiguous jersey number to the wrong player
+                        pred_player_id = None
+                        if "DOPPELT" not in raw_ocr:
+                            raw_ocr = f"{raw_ocr} [DOPPELT #{pred_num}]".strip()
 
             conn.execute(
                 """
                 INSERT INTO player_tracks
-                    (video_id, track_id, player_id, raw_ocr, predicted_number, confidence, team_label, points_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (video_id, track_id, player_id, raw_ocr, predicted_number, confidence, team_label, points_json,
+                     jersey_color_hex, opponent_club, opponent_team_level)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (video_id, int(tid), pred_player_id, raw_ocr, pred_num, round(confidence, 3), team_label, safe_json_dumps(pts)),
+                (
+                    video_id,
+                    int(tid),
+                    pred_player_id,
+                    raw_ocr,
+                    pred_num,
+                    round(confidence, 3),
+                    team_label,
+                    safe_json_dumps(pts),
+                    track_hex,
+                    opp_club if team_label == "opponent" else "",
+                    opp_level if team_label == "opponent" else "",
+                ),
             )
             saved_tracks += 1
 
@@ -1436,7 +1982,7 @@ def run_stage_b_yolo_ocr(
                 player_presence[pred_player_id].append((p_first, p_last))
 
             if create_clips and pred_player_id is not None:
-                if target_player_id and pred_player_id != int(target_player_id):
+                if target_pid_int is not None and pred_player_id != target_pid_int:
                     continue
                 t_start = max(0.0, float(pts[0]["t"]) - 1.5)
                 t_end = min(float(video.get("duration") or pts[-1]["t"] + 2.0), float(pts[-1]["t"]) + 1.5)
@@ -1479,7 +2025,7 @@ def run_stage_b_yolo_ocr(
                 pname = f"#{eff_num} {prow['name']}" if prow else f"Spieler {pid}"
 
                 for s, e, conf, raw in merged:
-                    conn.execute(
+                    cur_c = conn.execute(
                         """
                         INSERT INTO clips
                             (video_id, start_time, end_time, title, player_id, play_id, tags_json,
@@ -1489,6 +2035,7 @@ def run_stage_b_yolo_ocr(
                         """,
                         (video_id, round(s, 2), round(e, 2), f"KI: {pname}", pid, round(conf, 3), raw, now),
                     )
+                    created_clip_ids.append(int(cur_c.lastrowid))
                     created_clips += 1
 
     # Save unknown/new jersey number candidates for user confirmation in UI
@@ -1505,7 +2052,7 @@ def run_stage_b_yolo_ocr(
     filtered_unknowns: dict[int, dict[str, Any]] = {}
     for unk_num, entry in unknown_candidates.items():
         cand_tids = entry.get("track_ids") or set()
-        if cand_tids and cand_tids.issubset(assigned_track_ids):
+        if cand_tids and cand_tids.issubset(assigned_track_ids | static_excluded_tids):
             continue
         filtered_unknowns[unk_num] = entry
 
@@ -1612,8 +2159,9 @@ def run_stage_b_yolo_ocr(
                             (video_id, team_id, detected_number, raw_ocr, occurrences,
                              first_seen, last_seen, confidence, sample_image_path,
                              preview_gif_path, track_id, jersey_color_hex, team_color_dist,
+                             candidate_role, opponent_club, opponent_team_level,
                              status, resolved_player_id, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
                         """,
                         (
                             video_id,
@@ -1629,14 +2177,43 @@ def run_stage_b_yolo_ocr(
                             best_tid,
                             jersey_hex,
                             team_dist,
+                            "opponent" if (opponent_hsv is not None and bool(track_team_votes.get(entry.get("best_track_id"))) and track_team_votes[entry.get("best_track_id")].most_common(1)[0][0] == "opponent") else "",
+                            opp_club,
+                            opp_level,
                             now,
                         ),
                     )
                     saved_unknowns += 1
 
-    return {
+    reason_hint = ""
+    if created_clips == 0:
+        if saved_tracks == 0:
+            reason_hint = "no_persons_detected"
+        elif ocr_attempts == 0:
+            reason_hint = "players_too_small_or_blurry"
+        elif not detected_numbers_counts:
+            reason_hint = "no_numbers_readable"
+        else:
+            reason_hint = "target_number_not_seen"
+
+    summary_payload = {
+        "target_player_id": target_pid_int,
+        "target_jersey_number": effective_target_num,
+        "index_scope": norm_scope,
+        "paused": paused_requested,
+        "checkpoint_sec": round(last_t_sec, 2),
+        "frames_processed": processed,
         "tracks_saved": saved_tracks,
+        "ocr_attempts": ocr_attempts,
+        "ocr_reads_total": ocr_reads_total,
+        "recognized_numbers": sorted(int(n) for n in recognized_nums),
+        "detected_numbers_counts": {str(k): int(v) for k, v in detected_numbers_counts.most_common(12)},
+        "target_hits": len(target_track_hits_set),
         "clips_created": created_clips,
+        "created_clip_ids": created_clip_ids,
+        "excluded_non_players": excluded_non_players,
+        "excluded_referees": excluded_referees,
+        "reason_hint": reason_hint,
         "stints_created": stints_created,
         "unknown_candidates_saved": saved_unknowns,
         "ambiguous_numbers": {str(k): [p["name"] for p in v] for k, v in ambiguous_by_num.items()},
@@ -1645,6 +2222,35 @@ def run_stage_b_yolo_ocr(
         "cpu_threads": threads,
         "yolo_imgsz": effective_imgsz,
     }
+
+    with get_db() as conn:
+        if paused_requested:
+            conn.execute(
+                """
+                UPDATE videos
+                SET analysis_status = 'partial', analysis_progress_sec = ?, analysis_scope = ?, index_summary_json = ?
+                WHERE id = ?
+                """,
+                (round(last_t_sec, 2), norm_scope, safe_json_dumps(summary_payload), video_id),
+            )
+        else:
+            conn.execute(
+                """
+                UPDATE videos
+                SET analysis_status = 'indexed', analysis_progress_sec = ?, analysis_scope = ?, index_summary_json = ?
+                WHERE id = ?
+                """,
+                (round(max(video_dur, last_t_sec), 2), norm_scope, safe_json_dumps(summary_payload), video_id),
+            )
+
+    if checkpoint_callback is not None:
+        try:
+            pct_final = min(99.0, 8.0 + (frame_idx / max(1, total_frames)) * 86.0) if paused_requested else 100.0
+            checkpoint_callback(round(last_t_sec, 2), pct_final, summary_payload)
+        except Exception:
+            pass
+
+    return summary_payload
 
 
 def start_analysis_job(
@@ -1659,6 +2265,7 @@ def start_analysis_job(
     two_phase: bool = True,
     quick_stage_a: bool = True,
     yolo_imgsz: Optional[int] = None,
+    target_jersey_number: Optional[int] = None,
 ) -> dict[str, Any]:
     """Start single-phase or two-phase (fast Stage A -> immediate work, deep Stage B in background) analysis."""
     norm_profile = normalize_cpu_profile(cpu_profile)
@@ -1721,6 +2328,7 @@ def start_analysis_job(
                     create_clips=create_clips,
                     cpu_profile=norm_profile,
                     yolo_imgsz=yolo_imgsz,
+                    target_jersey_number=target_jersey_number,
                 )
                 if res_b.get("cancelled"):
                     return
@@ -1790,11 +2398,22 @@ def start_analysis_job(
                     create_clips=create_clips,
                     cpu_profile=norm_profile,
                     yolo_imgsz=yolo_imgsz,
+                    target_jersey_number=target_jersey_number,
                 )
                 combined["stage_b"] = res_b
                 if res_b.get("cancelled"):
                     return
-            update_job(job_id, progress=100.0, status="completed", message="Analyse abgeschlossen.", result=combined)
+            done_msg = "Analyse abgeschlossen."
+            if "stage_b" in combined:
+                sb = combined["stage_b"]
+                c_cnt = int(sb.get("clips_created", 0))
+                t_cnt = int(sb.get("tracks_saved", 0))
+                t_num = sb.get("target_jersey_number")
+                if t_num is not None:
+                    done_msg = f"Suche #{t_num} fertig: {c_cnt} Szenen gefunden ({t_cnt} Spuren geprüft)."
+                else:
+                    done_msg = f"Tiefen-Analyse fertig: {c_cnt} Spieler-Clips & {t_cnt} Spuren bereit!"
+            update_job(job_id, progress=100.0, status="completed", message=done_msg, result=combined)
         except Exception as exc:
             update_job(job_id, status="failed", error=str(exc), message=f"Fehler: {exc}")
         finally:

@@ -155,6 +155,17 @@ window.DavidHelp = (() => {
       { action: "open_teams", target: "#tabPlayers" },
       { action: "open_season", target: "#seasonModalContent" },
     ] },
+    { id: "p1", cat: "coach", badgeCls: "amber", image: null, action: "open_welcome", steps: [
+      { action: "open_welcome", target: "#threePillarsHub, #btnPillarNewProject" },
+      { action: "open_welcome", target: "#pillarProjectsList" },
+    ] },
+    { id: "p2", cat: "coach", badgeCls: "amber", image: null, action: "open_welcome", steps: [
+      { action: "open_welcome", target: "#btnPillarOpenPrep" },
+      { action: "open_welcome", target: "#btnOpenIndexExtract" },
+    ] },
+    { id: "p3", cat: "coach", badgeCls: "amber", image: null, action: "open_welcome", steps: [
+      { action: "open_welcome", target: "#btnPillarOpenInbox" },
+    ] },
     { id: "sc1", cat: "showcase", badgeCls: "amber", image: null, action: "open_showcase", steps: [
       { action: "open_showcase", target: "#scPlayerSelect, .sc-stepper" },
       { action: "open_showcase_scenes", target: "[data-act='auto-pick'], #scSelList" },
@@ -462,6 +473,21 @@ window.DavidHelp = (() => {
           "Öffne <kbd>👥 Team &amp; Kader</kbd> und ordne den Spieler über das Team-Symbol weiteren Mannschaften zu.",
           "Klicke im Eltern-Modus auf <kbd>🌍 Saison über alle Teams</kbd> (oder in der Saison-Statistik auf den Spieler-Namen).",
         ], tip: "Auch wenn der Spieler in der Auswahl eine andere Trikotnummer trägt, bleiben alle Szenen sauber verbunden!", actionLabel: "Cross-Team-Statistik öffnen" },
+        p1: { badge: "📂 Säule 1: Projekte", title: "Projekte mit Namen & Auto-Resume nutzen", time: "ca. 1 Min.", goal: "Unterbrochene Gegner- oder Trainingsanalysen jederzeit exakt dort fortsetzen, wo du aufgehört hast.", steps: [
+          "Klicke auf dem Startbildschirm in <strong>Säule 1</strong> auf <kbd>+ Projekt</kbd> (z. B. „Gegner: TV Musterstadt“).",
+          "Wähle Typ, Vereinsname, Altersklasse (z. B. C-Jugend / B-Jugend) und verknüpfe ein oder mehrere Videos.",
+          "DAVID speichert automatisch das letzte Video, die exakte Wiedergabeposition und deine Notiz. Mit <kbd>▶ Weiter</kbd> bist du sofort wieder drin.",
+        ], tip: "Alle im Projekt gesetzten oder per Index abgerufenen Clips erscheinen automatisch unter „📂 Projekt-Clips“.", actionLabel: "Zum Startbildschirm" },
+        p2: { badge: "📥 Säule 2: Vorbereitung", title: "Mehrere Videos über Nacht indizieren (ohne Clip-Müll)", time: "ca. 2 Min.", goal: "Normale Notebooks nachts arbeiten lassen und später #8, #5 oder Gegner in unter 0,2 Sekunden abrufen.", steps: [
+          "Öffne die <strong>Werkbank</strong> (Startbildschirm Säule 2 oder <kbd>⚡ Analyse ▾ → 📥 Video-Vorbereitung</kbd>).",
+          "Wähle <kbd>⚡ Mehrere Videos vom PC</kbd>, markiere im Vorschaubild per 1-Klick Eigenes Team, Gegner &amp; optional Schiri und wähle den Umfang (z. B. Voll-Index).",
+          "Klicke <kbd>🌙 Über-Nacht starten</kbd>. Später holst du dir im Clip-Bereich über <kbd>⚡ Index</kbd> sofort genau die gewünschten Szenen.",
+        ], tip: "Mit „PC wachhalten“ schläft Windows nicht ein; beim Pausieren bleibt der Fortschritt sekundengenau gespeichert.", actionLabel: "Werkbank öffnen" },
+        p3: { badge: "👤 Säule 3: Postfach", title: "Unklare Spieler zentral klären (Gegner behalten, Schiris ausblenden)", time: "ca. 2 Min.", goal: "Alle offenen Trikotnummern aus mehreren Videos mit wenigen Tastendrücken sauber zuordnen.", steps: [
+          "Öffne das <strong>Spieler-Postfach</strong> auf dem Startbildschirm oder über <kbd>⚡ Analyse ▾ → 👤 Spieler-Postfach</kbd>.",
+          "Filtere optional nach Video, Trikotnummer (z. B. 8 inkl. ähnlicher Ziffern) oder bündle ganze Trikotfarben mit einem Klick.",
+          "Nutze die Tasten: <kbd>1–3</kbd> eigener Kader · <kbd>N</kbd> neuer Spieler · <kbd>G</kbd> Gegner behalten · <kbd>S</kbd> Schiri/Trainer/Zuschauer ausblenden.",
+        ], tip: "Mit G markierte Gegner werden nicht gelöscht, sondern bleiben für künftiges Gegner-Scouting im Index erhalten.", actionLabel: "Postfach öffnen" },
         sc1: { badge: "🎬 Spieler-Showcase", title: "1. Bewerbungsvideo in 10 Minuten (Schnellweg mit Vorlage)", time: "ca. 10 Min.", goal: "Ohne Vorkenntnisse ein fertiges Scouting-Video für einen einzelnen Spieler erstellen.", steps: [
           "Öffne das Studio über den Startbildschirm (<strong>🎬 Spieler-Showcase</strong>) oder <kbd>👥 Team ▾ → ⭐ Spieler-Showcase</kbd>. Alle anderen Menüs werden ausgeblendet.",
           "Wähle den Spieler (oder <kbd>+ Neuer Spieler</kbd>) und fülle kurz den <strong>Steckbrief</strong> aus (Foto optional – sonst nutzt DAVID ein Standbild).",
@@ -766,6 +792,21 @@ window.DavidHelp = (() => {
           "Open <kbd>👥 Team &amp; Roster</kbd> and link the player to additional teams via the team icon.",
           "Click <kbd>🌍 Season across all teams</kbd> in Parents mode (or click the player name in Season Statistics).",
         ], tip: "Even with a different jersey number in the selection team, all scenes stay linked!", actionLabel: "Open Cross-Team Stats" },
+        p1: { badge: "📂 Pillar 1: Projects", title: "Use named projects with auto-resume", time: "approx. 1 min", goal: "Pick up interrupted opponent scouting or training prep right where you left off.", steps: [
+          "In <strong>Pillar 1</strong> on the start screen click <kbd>+ Project</kbd> (e.g. 'Opponent: TV Musterstadt').",
+          "Choose task type, club name, age group (e.g. U15 / U17) and attach one or more videos.",
+          "DAVID automatically saves the last video, exact timestamp and your note. Click <kbd>▶ Resume</kbd> to jump right back in.",
+        ], tip: "Clips tagged or recalled from the index inside a project are automatically grouped under 'Project clips'.", actionLabel: "Go to Start Screen" },
+        p2: { badge: "📥 Pillar 2: Prep", title: "Batch-index multiple videos overnight (zero clip clutter)", time: "approx. 2 min", goal: "Let an everyday laptop index matches overnight and recall #8, #5 or opponent scenes in under 0.2 s.", steps: [
+          "Open the <strong>Workbench</strong> (start screen Pillar 2 or <kbd>⚡ Analysis ▾ → 📥 Video Preparation</kbd>).",
+          "Click <kbd>⚡ Select multiple videos</kbd>, mark Own team, Opponent &amp; optional Referee on the preview frame, and choose the scope (e.g. Full index).",
+          "Click <kbd>🌙 Start overnight</kbd>. Later use <kbd>⚡ Index</kbd> in the clips panel to recall exactly the scenes you need.",
+        ], tip: "Keep PC awake prevents Windows sleep; pausing stores a resumable checkpoint.", actionLabel: "Open Workbench" },
+        p3: { badge: "👤 Pillar 3: Inbox", title: "Resolve ambiguous players centrally (keep opponents, hide referees)", time: "approx. 2 min", goal: "Quickly resolve open jersey numbers across all videos with simple hotkeys.", steps: [
+          "Open the <strong>Player Inbox</strong> from the start screen or <kbd>⚡ Analysis ▾ → 👤 Player Inbox</kbd>.",
+          "Optionally filter by video, focus jersey number (incl. similar reads) or batch-resolve jersey color groups.",
+          "Use hotkeys: <kbd>1–3</kbd> own roster · <kbd>N</kbd> new player · <kbd>G</kbd> keep opponent · <kbd>S</kbd> hide referee/coach/spectator.",
+        ], tip: "Opponents marked with G stay preserved in the index for future Opponent Scouting.", actionLabel: "Open Inbox" },
         sc1: { badge: "🎬 Player Showcase", title: "1. Application video in 10 minutes (quick start with template)", time: "approx. 10 min", goal: "Create a finished scouting video for a single player with zero prior experience.", steps: [
           "Open the studio from the welcome screen (<strong>🎬 Player Showcase</strong>) or <kbd>👥 Team ▾ → ⭐ Player Showcase</kbd>. All other menus are hidden.",
           "Choose the player (or <kbd>+ New player</kbd>) and fill in the short <strong>player profile</strong> (photo optional – DAVID uses a still frame otherwise).",
@@ -1070,6 +1111,21 @@ window.DavidHelp = (() => {
           "Abre <kbd>👥 Equipa e Plantel</kbd> e associa o jogador a outras equipas pelo ícone de equipa.",
           "Clica em <kbd>🌍 Época em todas as equipas</kbd> no modo Pais (ou no nome do jogador nas estatísticas).",
         ], tip: "Mesmo com número de camisola diferente na seleção, todos os lances ficam ligados!", actionLabel: "Abrir Stats Multi-Equipa" },
+        p1: { badge: "📂 Pilar 1: Projetos", title: "Usar projetos com nome e retoma automática", time: "aprox. 1 min", goal: "Retomar análises interrompidas exatamente no ponto onde paraste.", steps: [
+          "No <strong>Pilar 1</strong> do ecrã inicial clica em <kbd>+ Projeto</kbd> (ex.: 'Adversário: Clube X').",
+          "Escolhe tipo, nome do clube, escalão e associa um ou mais vídeos.",
+          "O DAVID guarda automaticamente o último vídeo, o minuto exato e a tua nota. Com <kbd>▶ Continuar</kbd> voltas logo ao trabalho.",
+        ], tip: "Todos os clips criados ou chamados pelo índice ficam agrupados em 'Clips do projeto'.", actionLabel: "Ir para o ecrã inicial" },
+        p2: { badge: "📥 Pilar 2: Preparação", title: "Indexar vários vídeos durante a noite (sem clips a mais)", time: "aprox. 2 min", goal: "Deixar o portátil trabalhar de noite e obter lances da camisola #8, #5 ou adversário em menos de 0,2 s.", steps: [
+          "Abre a <strong>Bancada</strong> (Pilar 2 do ecrã inicial ou <kbd>⚡ Análise ▾ → 📥 Preparação de Vídeos</kbd>).",
+          "Escolhe <kbd>⚡ Vários vídeos do PC</kbd>, marca Própria equipa, Adversário e árbitro na pré-visualização e seleciona o âmbito (ex.: Índice completo).",
+          "Clica em <kbd>🌙 Iniciar pela noite</kbd>. Mais tarde usa <kbd>⚡ Index</kbd> no painel de clips para obter apenas o que precisas.",
+        ], tip: "Com 'Manter PC ligado' o Windows não adormece; ao pausar o progresso fica guardado.", actionLabel: "Abrir Bancada" },
+        p3: { badge: "👤 Pilar 3: Caixa", title: "Esclarecer jogadores duvidosos (guardar adversários, ocultar árbitros)", time: "aprox. 2 min", goal: "Resolver camisolas em aberto de vários vídeos com atalhos simples.", steps: [
+          "Abre a <strong>Caixa de Jogadores</strong> no ecrã inicial ou em <kbd>⚡ Análise ▾ → 👤 Caixa de Jogadores</kbd>.",
+          "Filtra por vídeo, número de camisola ou resolve grupos inteiros pela cor.",
+          "Usa as teclas: <kbd>1–3</kbd> própria equipa · <kbd>N</kbd> novo jogador · <kbd>G</kbd> guardar adversário · <kbd>S</kbd> ocultar árbitro/treinador/público.",
+        ], tip: "Os adversários marcados com G permanecem no índice para scouting futuro.", actionLabel: "Abrir Caixa" },
         sc1: { badge: "🎬 Showcase do jogador", title: "1. Vídeo de candidatura em 10 minutos (atalho com modelo)", time: "aprox. 10 min", goal: "Criar um vídeo de scouting pronto para um só jogador, sem conhecimentos prévios.", steps: [
           "Abre o estúdio no ecrã inicial (<strong>🎬 Showcase do jogador</strong>) ou em <kbd>👥 Equipa ▾ → ⭐ Showcase do jogador</kbd>. Os restantes menus ficam ocultos.",
           "Escolhe o jogador (ou <kbd>+ Novo jogador</kbd>) e preenche brevemente a <strong>ficha do jogador</strong> (fotografia opcional – caso contrário o DAVID usa uma imagem do melhor lance).",
@@ -1374,6 +1430,21 @@ window.DavidHelp = (() => {
           "Abra <kbd>👥 Equipe e Elenco</kbd> e vincule o jogador a outras equipes pelo ícone de equipe.",
           "Clique em <kbd>🌍 Temporada em todas as equipes</kbd> no modo Pais (ou no nome do jogador nas estatísticas).",
         ], tip: "Mesmo com número de camisa diferente na seleção, todos os lances ficam conectados!", actionLabel: "Abrir Stats Multi-Equipe" },
+        p1: { badge: "📂 Pilar 1: Projetos", title: "Usar projetos com nome e retomada automática", time: "aprox. 1 min", goal: "Retomar análises interrompidas exatamente onde você parou.", steps: [
+          "No <strong>Pilar 1</strong> da tela inicial clique em <kbd>+ Projeto</kbd> (ex.: 'Adversário: Clube X').",
+          "Escolha tipo, nome do clube, categoria e associe um ou mais vídeos.",
+          "O DAVID salva automaticamente o último vídeo, o minuto exato e sua nota. Com <kbd>▶ Continuar</kbd> você volta direto ao trabalho.",
+        ], tip: "Todos os clipes criados ou chamados pelo índice ficam agrupados em 'Clipes do projeto'.", actionLabel: "Ir para a tela inicial" },
+        p2: { badge: "📥 Pilar 2: Preparação", title: "Indexar vários vídeos durante a noite (sem excesso de clipes)", time: "aprox. 2 min", goal: "Deixar o notebook trabalhar à noite e puxar lances da camisa #8, #5 ou adversário em menos de 0,2 s.", steps: [
+          "Abra a <strong>Bancada</strong> (Pilar 2 da tela inicial ou <kbd>⚡ Análise ▾ → 📥 Preparação de Vídeos</kbd>).",
+          "Escolha <kbd>⚡ Vários vídeos do PC</kbd>, marque Própria equipe, Adversário e árbitro na prévia e selecione o escopo (ex.: Índice completo).",
+          "Clique em <kbd>🌙 Iniciar pela noite</kbd>. Depois use <kbd>⚡ Index</kbd> no painel de clipes para buscar apenas o que precisa.",
+        ], tip: "Com 'Manter PC ligado' o Windows não hiberna; ao pausar o progresso fica salvo.", actionLabel: "Abrir Bancada" },
+        p3: { badge: "👤 Pilar 3: Caixa", title: "Esclarecer jogadores duvidosos (manter adversários, ocultar árbitros)", time: "aprox. 2 min", goal: "Resolver camisas em aberto de vários vídeos com atalhos simples.", steps: [
+          "Abra a <strong>Caixa de Jogadores</strong> na tela inicial ou em <kbd>⚡ Análise ▾ → 👤 Caixa de Jogadores</kbd>.",
+          "Filtre por vídeo, número da camisa ou resolva grupos inteiros pela cor.",
+          "Use as teclas: <kbd>1–3</kbd> própria equipe · <kbd>N</kbd> novo jogador · <kbd>G</kbd> manter adversário · <kbd>S</kbd> ocultar árbitro/técnico/torcida.",
+        ], tip: "Os adversários marcados com G permanecem no índice para scouting futuro.", actionLabel: "Abrir Caixa" },
         sc1: { badge: "🎬 Showcase do jogador", title: "1. Vídeo de apresentação em 10 minutos (atalho com modelo)", time: "aprox. 10 min", goal: "Criar um vídeo de scouting pronto para um só jogador, sem precisar de experiência.", steps: [
           "Abra o estúdio na tela inicial (<strong>🎬 Showcase do jogador</strong>) ou em <kbd>👥 Time ▾ → ⭐ Showcase do jogador</kbd>. Os demais menus ficam ocultos.",
           "Escolha o jogador (ou <kbd>+ Novo jogador</kbd>) e preencha rapidamente a <strong>ficha do jogador</strong> (foto opcional – senão o DAVID usa uma imagem do melhor lance).",

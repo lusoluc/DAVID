@@ -25,6 +25,10 @@ window.DavidWelcome = (() => {
   let toast = () => {};
   let isBusy = false;
   let rolesCollapsed = false;
+  let directStartExpanded = false;
+  let pillarFilter = "active"; // "active" | "all"
+  let pillarProjectsCache = [];
+  let onOpenProject = async () => {};
   let playersReqId = 0;
   let videosReqId = 0;
   let lastAutoDateInfo = null; // { videoId, source }
@@ -656,8 +660,41 @@ window.DavidWelcome = (() => {
     onOpenArchive = opts.onOpenArchive || onOpenArchive;
     onOpenSettings = opts.onOpenSettings || onOpenSettings;
     onOpenMobileUpload = opts.onOpenMobileUpload || onOpenMobileUpload;
+    onOpenProject = opts.onOpenProject || onOpenProject;
     getState = opts.getState || getState;
     toast = opts.toast || toast;
+
+    document.getElementById("btnPillarNewProject")?.addEventListener("click", () => {
+      window.DavidProjects?.openNewProjectModal?.("opponent");
+    });
+    document.getElementById("btnPillarOpenPrep")?.addEventListener("click", () => {
+      window.DavidPrepWorkbench?.open?.();
+    });
+    document.getElementById("btnPillarResumePrep")?.addEventListener("click", async () => {
+      await window.DavidAPI.startPrepQueue(true);
+      await refreshPillars();
+      window.DavidPrepWorkbench?.open?.();
+    });
+    document.getElementById("btnPillarOpenInbox")?.addEventListener("click", () => {
+      window.DavidPlayerInbox?.open?.();
+    });
+    document.getElementById("btnToggleDirectStart")?.addEventListener("click", () => {
+      directStartExpanded = !directStartExpanded;
+      syncDirectStartUI();
+    });
+    document.getElementById("btnPillarFilterActive")?.addEventListener("click", () => {
+      pillarFilter = "active";
+      renderPillarProjects(pillarProjectsCache);
+    });
+    document.getElementById("btnPillarFilterAll")?.addEventListener("click", () => {
+      pillarFilter = "all";
+      renderPillarProjects(pillarProjectsCache);
+    });
+    document.getElementById("btnWelcomeShowcaseDirect")?.addEventListener("click", () => {
+      const pid = state.focusPlayerId || undefined;
+      hide();
+      window.DavidShowcase?.open?.({ playerId: pid });
+    });
 
     const toggleRoles = () => {
       rolesCollapsed = !rolesCollapsed;
@@ -1010,6 +1047,156 @@ window.DavidWelcome = (() => {
     });
   }
 
+  function syncDirectStartUI() {
+    const sec = document.getElementById("welcomeDirectStartSection");
+    const btn = document.getElementById("btnToggleDirectStart");
+    const caret = document.getElementById("directStartCaret");
+    const startBtn = document.getElementById("btnStartWorkspace");
+    if (sec) sec.classList.toggle("hidden", !directStartExpanded);
+    if (startBtn) startBtn.classList.toggle("hidden", !directStartExpanded);
+    if (btn) btn.setAttribute("aria-expanded", String(directStartExpanded));
+    if (caret) caret.textContent = directStartExpanded ? "▴" : "▾";
+  }
+
+  function renderPillarProjects(projList = []) {
+    pillarProjectsCache = Array.isArray(projList) ? projList : [];
+    const btnAct = document.getElementById("btnPillarFilterActive");
+    const btnAll = document.getElementById("btnPillarFilterAll");
+    if (btnAct) btnAct.classList.toggle("active", pillarFilter === "active");
+    if (btnAll) btnAll.classList.toggle("active", pillarFilter === "all");
+
+    const box = document.getElementById("pillarProjectsList");
+    if (!box) return;
+    if (!pillarProjectsCache.length) {
+      box.innerHTML = `
+        <div class="pillar-empty">
+          <div class="small muted">${esc(_t("pillars.p1_empty", "Noch keine Projekte angelegt. Starte eine Aufgabe mit Namen – so findest du später jederzeit sofort zurück:"))}</div>
+          <div class="row-wrap" style="gap:6px;margin-top:8px">
+            <button type="button" class="sm" data-quick-proj="opponent">🎯 Gegner analysieren</button>
+            <button type="button" class="sm" data-quick-proj="training">🏋️ Training vorbereiten</button>
+            <button type="button" class="sm" data-quick-proj="team_weakness">🔍 Eigene Schwächen</button>
+            <button type="button" class="sm showcase-welcome-btn" data-quick-showcase="1">⭐ Spieler-Showcase</button>
+          </div>
+        </div>
+      `;
+      box.querySelectorAll("[data-quick-proj]").forEach((btn) => {
+        btn.addEventListener("click", () => window.DavidProjects?.openNewProjectModal?.(btn.dataset.quickProj));
+      });
+      box.querySelectorAll("[data-quick-showcase]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hide();
+          window.DavidShowcase?.open?.({ playerId: state.focusPlayerId || undefined });
+        });
+      });
+      return;
+    }
+
+    const activeOnly = pillarProjectsCache.filter((p) => p.status !== "done");
+    const shown = pillarFilter === "active" && activeOnly.length > 0 ? activeOnly : pillarProjectsCache;
+
+    box.innerHTML = shown
+      .map((p) => {
+        const subMeta = [p.opponent_club, p.opponent_team_level].filter(Boolean).join(" · ");
+        const tsTxt = p.last_timestamp > 0 ? ` · ab ${window.DavidProjects.formatClock(p.last_timestamp)}` : "";
+        const countsTxt = `${p.video_count || 0} Vid · ${p.clip_count || 0} Clips${tsTxt}`;
+        const noteHtml = p.next_step_note ? `<div class="pillar-proj-note">${esc(p.next_step_note)}</div>` : "";
+        const unkHtml = p.open_unknowns > 0 ? `<span class="pillar-status-pill is-gold">👤 ${p.open_unknowns}</span>` : "";
+        return `
+          <div class="pillar-proj-row" data-open-proj="${p.id}">
+            <div class="col" style="min-width:0;flex:1;gap:2px">
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <strong class="pillar-proj-name">${esc(p.name)}</strong>
+                ${window.DavidProjects.statusBadge(p.status)}
+                ${unkHtml}
+              </div>
+              <div class="small muted">${esc(window.DavidProjects.kindLabel(p.kind))}${subMeta ? ` · ${esc(subMeta)}` : ""} · ${esc(countsTxt)}</div>
+              ${noteHtml}
+            </div>
+            <button type="button" class="primary sm" data-resume-proj="${p.id}">▶ ${_t("pillars.resume_btn", "Weiter")}</button>
+          </div>
+        `;
+      })
+      .join("");
+
+    box.querySelectorAll("[data-resume-proj]").forEach((btn) => {
+      btn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        const pid = Number(btn.dataset.resumeProj);
+        const found = projList.find((x) => Number(x.id) === pid);
+        if (found) await onOpenProject(found);
+      });
+    });
+    box.querySelectorAll("[data-open-proj]").forEach((row) => {
+      row.addEventListener("click", async () => {
+        const pid = Number(row.dataset.openProj);
+        const found = projList.find((x) => Number(x.id) === pid);
+        if (found) await onOpenProject(found);
+      });
+    });
+  }
+
+  function renderPillarPrep(qStatus, totalVideos = null) {
+    const sumEl = document.getElementById("pillarPrepSummary");
+    const countsEl = document.getElementById("pillarPrepCounts");
+    const resumeBtn = document.getElementById("btnPillarResumePrep");
+    const startHereEl = document.getElementById("pillarPrepStartHere");
+    const openPrepBtn = document.getElementById("btnPillarOpenPrep");
+    if (!sumEl) return;
+    const s = qStatus?.summary || {};
+    const running = Number(s.running || 0) + Number(s.queued || 0);
+    const paused = Number(s.paused || 0);
+    const indexed = Number(s.indexed_videos || 0);
+    const vidTotal = totalVideos !== null ? Number(totalVideos) : allVideos.length;
+    const isFreshFirstStart = vidTotal === 0 && running === 0 && paused === 0 && indexed === 0;
+    if (startHereEl) startHereEl.classList.toggle("hidden", !isFreshFirstStart);
+    if (openPrepBtn) openPrepBtn.classList.toggle("primary", isFreshFirstStart);
+    if (running > 0) {
+      sumEl.textContent = `⏳ ${_t("prep.running_short", "Vorbereitung läuft im Hintergrund")} (${running})`;
+    } else if (paused > 0) {
+      const pItem = (qStatus?.items || []).find((x) => x.status === "paused");
+      const atTxt = pItem ? ` (${window.DavidProjects?.formatClock?.(pItem.checkpoint_sec) || ""})` : "";
+      sumEl.textContent = `🟡 ${paused} Video(s) pausiert${atTxt} – jederzeit fortsetzbar.`;
+    } else if (indexed > 0) {
+      sumEl.textContent = `🟢 ${indexed} Video(s) vorbereitet & sofort abrufbar.`;
+    } else {
+      sumEl.textContent = _t("pillars.p2_desc", "Mehrere Videos nachts in Ruhe vorbereiten – kein Clip-Müll, später sofort abrufbar.");
+    }
+    if (countsEl) {
+      countsEl.textContent = indexed > 0 ? `${indexed} Index ✓` : "";
+    }
+    if (resumeBtn) {
+      resumeBtn.classList.toggle("hidden", paused === 0 || running > 0);
+    }
+  }
+
+  function renderPillarInbox(totalPending) {
+    const badgeRow = document.getElementById("pillarInboxBadgeRow");
+    const menuBadge = document.getElementById("menuInboxBadge");
+    const n = Number(totalPending || 0);
+    if (menuBadge) menuBadge.textContent = n > 0 ? `${n} offen` : "0 offen";
+    if (!badgeRow) return;
+    if (n > 0) {
+      badgeRow.innerHTML = `<span class="pillar-status-pill is-gold">🟠 ${n} ${_t("inbox.open_label", "offen")}</span>`;
+    } else {
+      badgeRow.innerHTML = `<span class="pillar-status-pill is-green">✅ ${_t("inbox.all_done", "Alle Spieler geklärt!")}</span>`;
+    }
+  }
+
+  async function refreshPillars() {
+    try {
+      const [projs, qSt, inb, vids] = await Promise.all([
+        window.DavidProjects?.refresh ? window.DavidProjects.refresh() : Promise.resolve([]),
+        window.DavidPrepWorkbench?.refreshStatus ? window.DavidPrepWorkbench.refreshStatus() : Promise.resolve(null),
+        window.DavidPlayerInbox?.refreshBadge ? window.DavidPlayerInbox.refreshBadge() : Promise.resolve({ total_pending: 0 }),
+        window.DavidAPI.listVideos().catch(() => allVideos),
+      ]);
+      if (Array.isArray(vids)) allVideos = vids;
+      renderPillarProjects(projs || []);
+      renderPillarPrep(qSt, Array.isArray(vids) ? vids.length : allVideos.length);
+      renderPillarInbox(inb?.total_pending || 0);
+    } catch (_e) {}
+  }
+
   async function show(initialPrefs = null, canClose = false) {
     if (initialPrefs) {
       if (initialPrefs.mode) state.mode = initialPrefs.mode;
@@ -1021,9 +1208,10 @@ window.DavidWelcome = (() => {
     const s = getSettingsObj();
     rolesCollapsed = Boolean(s?.setup?.setup_completed);
     syncRolesCollapsedUI();
+    syncDirectStartUI();
     document.getElementById("btnCloseWelcome")?.classList.toggle("hidden", !canClose);
     document.getElementById("welcomeOverlay")?.classList.remove("hidden");
-    await refreshData();
+    await Promise.all([refreshData(), refreshPillars()]);
   }
 
   function mapBackendRoleToUiMode(role) {
@@ -1067,9 +1255,10 @@ window.DavidWelcome = (() => {
     renderVideos();
     syncOpponentHint();
     updateDateLabelHint();
+    refreshPillars();
     const active = videos.find((v) => v.id === state.videoId);
     renderQualityUI(active);
   }
 
-  return { init, show, hide, refreshData, applyDefaultsFromSettings, refreshLang };
+  return { init, show, hide, refreshData, refreshPillars, renderPillarPrep, renderPillarInbox, applyDefaultsFromSettings, refreshLang };
 })();

@@ -936,6 +936,26 @@ O **Showcase do jogador** é um estúdio próprio em ecrã inteiro com 5 passos,
 
 ---
 
+## Capítulo 5C: Modelo de 3 Pilares (Projetos, Preparação Noturna e Caixa de Jogadores)
+
+O **Modelo de 3 Pilares** no ecrã inicial separa a preparação de vídeos, o esclarecimento de jogadores e a análise tática — pensado para portáteis comuns e sessões interrompidas.
+
+### Pilar 1: Projetos e Tarefas (Retoma Automática)
+- Cria tarefas com nome (ex.: *Adversário: Clube X*, *Treino Terça*, *Pontos Fracos*) ligadas ao clube, escalão e vários vídeos.
+- O DAVID guarda automaticamente o último vídeo, o minuto exato e a nota do próximo passo. Com **▶ Continuar**, retomas imediatamente onde paraste.
+- O registo estruturado de clube e escalão cria um histórico real de adversários e jogadores ao longo das épocas.
+
+### Pilar 2: Preparação de Vídeos (Lote e Noite)
+- Seleciona vários vídeos do PC ou arquivo e marca com 1 clique na pré-visualização: **🏠 Própria equipa**, **🎯 Adversário** e **🦓 Ocultar árbitro**.
+- Escolhe o âmbito: **Índice completo (Todos + adversário, sem clips desnecessários)**, **Só própria equipa**, **Números específicos** ou **Rápido (~30 s)**.
+- A indexação cria **zero clips desnecessários**. Mais tarde, usa **⚡ Index** para obter lances da camisola `#8`, `#5` ou do adversário em menos de 0,2 s.
+- Árbitros, treinadores e público parado são filtrados automaticamente. O PC mantém-se ligado durante a noite e as pausas ficam guardadas.
+
+### Pilar 3: Caixa de Jogadores (Entre Vídeos)
+- Camisolas duvidosas de todos os vídeos aparecem numa única caixa com GIF de 6 imagens e caixa vermelha.
+- Atalhos: **1–3** própria equipa · **N** novo jogador · **G** **guardar adversário** (mantido no índice!) · **S** ocultar **árbitro / treinador / público**.
+- O filtro de número (ex.: `8`) mostra leituras parecidas e a ação por cor resolve grupos inteiros num clique.
+
 ## Capítulo 6: Funções de Estatística e Casos de Uso Passo a Passo (UC-S1 a UC-S5)
 
 A intuição conta muito no andebol – mas números reais depois do jogo ou ao longo de uma volta inteira valem ouro. A memória engana frequentemente: dois remates falhados nos minutos finais ficam na cabeça, enquanto uma excelente eficácia de remate durante 55 minutos passa despercebida.

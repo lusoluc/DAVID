@@ -33,6 +33,7 @@
     tagSuggestions: [],
     playScopeMode: "auto",
     lastPlaySuggestWindow: null,
+    onlyProjectClips: false,
     settings: null,
     settingsMeta: null,
   };
@@ -669,8 +670,13 @@
     const ft = document.getElementById("filterTagSelect")?.value || "";
     const fr = document.getElementById("filterRatingSelect")?.value || "";
     const fs = document.getElementById("filterSourceSelect")?.value || "";
+    const activeProj = window.DavidProjects?.getActiveProject?.();
+    const projClipIds = activeProj && state.onlyProjectClips && Array.isArray(activeProj.clip_ids)
+      ? new Set(activeProj.clip_ids.map(Number))
+      : null;
 
     return state.clips.filter((c) => {
+      if (projClipIds && !projClipIds.has(Number(c.id))) return false;
       if (state.mode === "player_focus" && state.focusPlayerId && !state.showAllOverride && !fp) {
         if (c.player_id !== state.focusPlayerId) return false;
       }
@@ -1496,6 +1502,7 @@
         rating,
         mode: state.mode,
       });
+      if (created?.id) await window.DavidProjects?.attachClip?.(created.id);
       state.clips.push(created);
       state.lastTaggedClipId = created.id;
       selectClip(created, false);
@@ -1534,6 +1541,7 @@
         tags: ["szene"],
         mode: state.mode,
       });
+      if (created?.id) await window.DavidProjects?.attachClip?.(created.id);
       state.inPoint = null;
       state.outPoint = null;
       document.getElementById("inOutStatus").textContent = "In: — | Out: —";
@@ -2998,10 +3006,36 @@
       }
     });
 
+    const openProjectFlow = async (proj) => {
+      const full = await window.DavidProjects.setActiveProject(proj.id);
+      state.onlyProjectClips = Boolean((full?.clip_ids || []).length > 0);
+      syncProjectFilterBar();
+      const vidId = full?.last_video_id || (full?.video_ids || [])[0];
+      if (!vidId) {
+        toast("Dieses Projekt hat noch kein Video – bitte im Schnellstart oder in der Werkbank ein Video hinzufügen.");
+        return;
+      }
+      const ok = await enterWorkspace({
+        mode: full.mode || "full",
+        topic: full.topic || "spielzuege",
+        teamId: full.team_id || state.teamId,
+        focusPlayerId: full.focus_player_id || null,
+        videoId: vidId,
+      });
+      if (ok !== false) {
+        window.DavidWelcome?.hide?.();
+        if (full.last_timestamp > 1) {
+          setTimeout(() => window.DavidPlayer?.seek?.(Number(full.last_timestamp)), 350);
+        }
+        toast(`📂 ${full.name}${full.last_timestamp > 1 ? ` (ab ${window.DavidProjects.formatClock(full.last_timestamp)})` : ""}`, "success");
+      }
+    };
+
     window.DavidWelcome.init({
       toast,
       getState: () => state,
       onStart: enterWorkspace,
+      onOpenProject: openProjectFlow,
       onOpenTeamManager: (tid) => window.DavidModals.openTeamManager(tid),
       onOpenArchive: () => window.DavidArchive?.open(),
       onOpenSettings: (tab) => openSettings(tab),
@@ -3332,6 +3366,164 @@
       });
     }
 
+    const syncProjectFilterBar = () => {
+      const bar = document.getElementById("projectClipFilterBar");
+      const activeProj = window.DavidProjects?.getActiveProject?.();
+      if (!bar) return;
+      bar.classList.toggle("hidden", !activeProj);
+      document.getElementById("btnFilterProjectClipsOnly")?.classList.toggle("active", Boolean(state.onlyProjectClips));
+      document.getElementById("btnFilterAllVideoClips")?.classList.toggle("active", !state.onlyProjectClips);
+    };
+
+    if (window.DavidProjects && typeof window.DavidProjects.init === "function") {
+      window.DavidProjects.init({
+        getState: () => state,
+        toast,
+        onOpenProject: openProjectFlow,
+        onSwitchProjectVideo: async (proj, videoId) => {
+          if (!proj || !videoId) return;
+          await window.DavidAPI.updateProject(proj.id, { last_video_id: Number(videoId), last_timestamp: 0 }).catch(() => {});
+          await window.DavidProjects.setActiveProject(proj.id);
+          const ok = await enterWorkspace({
+            mode: proj.mode || state.mode || "full",
+            topic: proj.topic || state.topic || "spielzuege",
+            teamId: proj.team_id || state.teamId,
+            focusPlayerId: proj.focus_player_id || null,
+            videoId: Number(videoId),
+          });
+          if (ok !== false) {
+            toast(`🎬 Video im Projekt gewechselt.`, "success");
+          }
+        },
+        onProjectChanged: () => {
+          syncProjectFilterBar();
+          renderClipsList();
+        },
+      });
+    }
+    if (window.DavidPrepWorkbench && typeof window.DavidPrepWorkbench.init === "function") {
+      window.DavidPrepWorkbench.init({
+        getState: () => state,
+        toast,
+        onQueueUpdated: (st) => {
+          window.DavidWelcome?.renderPillarPrep?.(st);
+        },
+      });
+    }
+    if (window.DavidPlayerInbox && typeof window.DavidPlayerInbox.init === "function") {
+      window.DavidPlayerInbox.init({
+        toast,
+        onChanged: (cnt) => {
+          window.DavidWelcome?.renderPillarInbox?.(cnt);
+        },
+        onJumpToVideo: async (videoId, ts) => {
+          const ok = await enterWorkspace({
+            mode: state.mode || "full",
+            topic: state.topic || "spielzuege",
+            teamId: state.teamId,
+            videoId,
+          });
+          if (ok !== false) {
+            window.DavidWelcome?.hide?.();
+            if (ts > 0) setTimeout(() => window.DavidPlayer?.seek?.(Number(ts)), 350);
+          }
+        },
+      });
+    }
+
+    document.getElementById("btnFilterProjectClipsOnly")?.addEventListener("click", () => {
+      state.onlyProjectClips = true;
+      syncProjectFilterBar();
+      renderClipsList();
+    });
+    document.getElementById("btnFilterAllVideoClips")?.addEventListener("click", () => {
+      state.onlyProjectClips = false;
+      syncProjectFilterBar();
+      renderClipsList();
+    });
+    document.getElementById("btnOpenPrepWorkbench")?.addEventListener("click", () => {
+      closeTopbarMenus();
+      window.DavidPrepWorkbench?.open?.();
+    });
+    document.getElementById("btnOpenPlayerInbox")?.addEventListener("click", () => {
+      closeTopbarMenus();
+      window.DavidPlayerInbox?.open?.({ videoId: state.video?.id || undefined });
+    });
+
+    // Instant (<0.2s) Index Extraction Popover
+    document.getElementById("btnOpenIndexExtract")?.addEventListener("click", () => {
+      const pop = document.getElementById("indexExtractPopover");
+      if (!pop) return;
+      pop.classList.toggle("hidden");
+      if (!pop.classList.contains("hidden")) {
+        document.getElementById("indexExtractJerseyInput")?.focus();
+      }
+    });
+    document.getElementById("btnCloseIndexExtract")?.addEventListener("click", () => {
+      document.getElementById("indexExtractPopover")?.classList.add("hidden");
+    });
+    const runIndexExtract = async (payload) => {
+      if (!state.video) {
+        toast("Bitte zuerst ein Video öffnen.", "error");
+        return;
+      }
+      const statusEl = document.getElementById("indexExtractStatus");
+      const activeProj = window.DavidProjects?.getActiveProject?.();
+      try {
+        const res = await window.DavidAPI.extractClipsFromIndex(state.video.id, {
+          ...payload,
+          ...(activeProj ? { project_id: activeProj.id } : {}),
+        });
+        if (statusEl) {
+          statusEl.textContent = `⚡ ${res.extracted_count} neu, ${res.reused_count} vorhanden (${res.duration_ms} ms)`;
+        }
+        if (activeProj && (res.clip_ids || []).length) {
+          await window.DavidProjects.setActiveProject(activeProj.id);
+        }
+        await refreshVideoData();
+        renderClipsList();
+        if (res.matching_tracks === 0) {
+          toast("Keine passenden Spuren im Index gefunden. Prüfe die Video-Vorbereitung.", "error");
+        } else {
+          toast(`⚡ ${res.extracted_count} Szenen sofort aus dem Index abgerufen (${res.duration_ms} ms)!`, "success");
+        }
+      } catch (err) {
+        toast(err.message || "Index-Abruf fehlgeschlagen.", "error");
+      }
+    };
+    document.getElementById("btnDoExtractJersey")?.addEventListener("click", () => {
+      const raw = document.getElementById("indexExtractJerseyInput")?.value.trim();
+      if (!raw) {
+        toast("Bitte Trikotnummer eingeben (z. B. 8).", "error");
+        return;
+      }
+      runIndexExtract({ jersey_number: Number(raw) });
+    });
+    document.getElementById("btnDoExtractOpponent")?.addEventListener("click", () => {
+      runIndexExtract({ team_label: "opponent" });
+    });
+
+    // Playback throttle heartbeat + active project timestamp auto-resume
+    const vEl = document.getElementById("videoEl");
+    if (vEl) {
+      let lastHb = 0;
+      vEl.addEventListener("timeupdate", () => {
+        const now = Date.now();
+        if (!vEl.paused && now - lastHb > 4000) {
+          lastHb = now;
+          window.DavidAPI.sendPlaybackHeartbeat().catch(() => {});
+          if (state.video && window.DavidProjects?.getActiveProject?.()) {
+            window.DavidProjects.scheduleResumeSave(state.video.id, vEl.currentTime || 0);
+          }
+        }
+      });
+      vEl.addEventListener("pause", () => {
+        if (state.video && window.DavidProjects?.getActiveProject?.()) {
+          window.DavidProjects.scheduleResumeSave(state.video.id, vEl.currentTime || 0);
+        }
+      });
+    }
+
     if (window.DavidSettings && typeof window.DavidSettings.init === "function") {
       window.DavidSettings.init({
         getState: () => state,
@@ -3451,21 +3643,48 @@
     const initialTopic = prefs.last_topic || defSettings.default_topic || "spielzuege";
     const initialTeamId = prefs.last_team_id || defSettings.default_team_id || null;
 
-    if (!forceWelcome && !state.settingsMeta?.needs_wizard && autoOpenLast && prefs.last_video_id) {
-      try {
-        const res = await enterWorkspace({
-          mode: initialMode,
-          topic: initialTopic,
-          teamId: initialTeamId,
-          focusPlayerId: prefs.last_focus_player_id || null,
-          videoId: prefs.last_video_id,
-        });
-        if (res !== false) {
-          window.DavidWelcome.hide();
-          return;
+    if (!forceWelcome && !state.settingsMeta?.needs_wizard && autoOpenLast && (prefs.last_project_id || prefs.last_video_id)) {
+      if (prefs.last_project_id && window.DavidProjects?.setActiveProject) {
+        try {
+          const fullProj = await window.DavidProjects.setActiveProject(Number(prefs.last_project_id));
+          const pVidId = fullProj?.last_video_id || (fullProj?.video_ids || [])[0];
+          if (pVidId) {
+            state.onlyProjectClips = Boolean((fullProj?.clip_ids || []).length > 0);
+            const res = await enterWorkspace({
+              mode: fullProj.mode || initialMode,
+              topic: fullProj.topic || initialTopic,
+              teamId: fullProj.team_id || initialTeamId,
+              focusPlayerId: fullProj.focus_player_id || prefs.last_focus_player_id || null,
+              videoId: Number(pVidId),
+            });
+            if (res !== false) {
+              window.DavidWelcome.hide();
+              if (Number(fullProj.last_timestamp || 0) > 1) {
+                setTimeout(() => window.DavidPlayer?.seek?.(Number(fullProj.last_timestamp)), 350);
+              }
+              return;
+            }
+          }
+        } catch (_e) {
+          window.DavidProjects?.clearActiveProject?.();
         }
-      } catch (_e) {
-        // Fallback to Welcome screen below
+      }
+      if (prefs.last_video_id) {
+        try {
+          const res = await enterWorkspace({
+            mode: initialMode,
+            topic: initialTopic,
+            teamId: initialTeamId,
+            focusPlayerId: prefs.last_focus_player_id || null,
+            videoId: prefs.last_video_id,
+          });
+          if (res !== false) {
+            window.DavidWelcome.hide();
+            return;
+          }
+        } catch (_e) {
+          // Fallback to Welcome screen below
+        }
       }
     }
 

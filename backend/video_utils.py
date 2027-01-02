@@ -812,6 +812,43 @@ def open_native_file_dialog() -> dict[str, Any]:
     return result
 
 
+def open_native_files_dialog() -> dict[str, Any]:
+    """Open a native Windows multi-file picker for batch video preparation."""
+    result: dict[str, Any] = {"ok": True, "paths": [], "cancelled": False, "available": True, "error": None}
+
+    def _run() -> None:
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+
+            root = tk.Tk()
+            root.withdraw()
+            try:
+                root.attributes("-topmost", True)
+            except Exception:
+                pass
+            selected = filedialog.askopenfilenames(
+                title="Ein oder mehrere Handball-Spielvideos auswählen",
+                filetypes=[
+                    ("Videodateien", "*.mp4 *.mov *.mkv *.avi *.webm *.m4v"),
+                    ("Alle Dateien", "*.*"),
+                ],
+            )
+            root.destroy()
+            paths = [str(p) for p in (selected or ()) if str(p).strip()]
+            result["paths"] = paths
+            result["cancelled"] = len(paths) == 0
+        except Exception as exc:
+            result["ok"] = False
+            result["available"] = False
+            result["error"] = str(exc)
+
+    thread = threading.Thread(target=_run, daemon=True)
+    thread.start()
+    thread.join(timeout=180.0)
+    return result
+
+
 def open_native_folder_dialog() -> dict[str, Any]:
     """Open a native Windows folder picker for selecting the video archive folder."""
     result: dict[str, Any] = {"path": None, "available": True, "error": None}

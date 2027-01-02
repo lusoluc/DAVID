@@ -19,11 +19,18 @@ from starlette.background import BackgroundTask
 from .analyzer import (
     cancel_job,
     find_active_job,
+    generate_prep_preview,
     get_ai_capabilities,
     get_job,
     list_jobs,
     start_analysis_job,
     start_stage_b_install_job,
+)
+from . import projects as _proj
+from .prep_queue import (
+    extract_clips_from_index,
+    prep_queue_manager,
+    record_playback_heartbeat,
 )
 from .db import (
     BACKUPS_DIR,
@@ -131,6 +138,7 @@ from .video_utils import (
     generate_player_preview_gif,
     generate_thumbnail,
     open_native_file_dialog,
+    open_native_files_dialog,
     open_native_folder_dialog,
     probe_video,
     stream_video_range,
@@ -206,6 +214,13 @@ def _hydrate_video(row: Any) -> dict[str, Any]:
     d = dict(row)
     d["has_audio"] = bool(d.get("has_audio", 0))
     d["opponent_notes"] = str(d.get("opponent_notes") or "")
+    d["opponent_club"] = str(d.get("opponent_club") or "")
+    d["opponent_team_level"] = str(d.get("opponent_team_level") or "")
+    d["season_label"] = str(d.get("season_label") or "")
+    d["analysis_status"] = str(d.get("analysis_status") or "none")
+    d["analysis_progress_sec"] = float(d.get("analysis_progress_sec") or 0.0)
+    d["analysis_scope"] = str(d.get("analysis_scope") or "")
+    d["index_summary"] = safe_json_loads(d.pop("index_summary_json", "{}"), {})
     d["last_config"] = safe_json_loads(d.pop("last_config_json", "{}"), {})
     d["labels"] = _normalize_labels(d.pop("labels_json", "[]"))
     d["camera_angle"] = normalize_camera_angle(d.get("camera_angle"))
@@ -1819,6 +1834,9 @@ def _create_video_record(
     camera_angle: Optional[str] = None,
     fallback_mtime: Optional[float] = None,
     original_filename: Optional[str] = None,
+    opponent_club: str = "",
+    opponent_team_level: str = "",
+    season_label: str = "",
 ) -> dict[str, Any]:
     meta = probe_video(file_path, fallback_mtime=fallback_mtime, original_filename=original_filename)
     video_title = (title or "").strip() or file_path.stem
@@ -1846,13 +1864,18 @@ def _create_video_record(
     with get_db() as conn:
         if team_id is not None and not conn.execute("SELECT id FROM teams WHERE id = ?", (team_id,)).fetchone():
             team_id = None
+        eff_club = str(opponent_club or "").strip()
+        eff_level = str(opponent_team_level or "").strip()
+        eff_opp = str(opponent or "").strip()
+        if eff_club and not eff_opp:
+            eff_opp = f"{eff_club} ({eff_level})" if eff_level else eff_club
         cur = conn.execute(
             """
             INSERT INTO videos
                 (team_id, title, file_path, duration, width, height, fps, has_audio,
-                 kickoff_h1, kickoff_h2, opponent, opponent_notes, match_date,
-                 last_mode, last_config_json, labels_json, camera_angle, storage_status, archive_path, file_size_bytes, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, 'full', '{}', ?, ?, ?, ?, ?, ?)
+                 kickoff_h1, kickoff_h2, opponent, opponent_notes, opponent_club, opponent_team_level, season_label,
+                 match_date, last_mode, last_config_json, labels_json, camera_angle, storage_status, archive_path, file_size_bytes, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, 'full', '{}', ?, ?, ?, ?, ?, ?)
             """,
             (
                 team_id,
@@ -1863,8 +1886,11 @@ def _create_video_record(
                 meta["height"],
                 meta["fps"],
                 1 if meta["has_audio"] else 0,
-                opponent,
+                eff_opp,
                 opponent_notes,
+                eff_club,
+                eff_level,
+                str(season_label or "").strip(),
                 final_match_date,
                 safe_json_dumps(norm_labels),
                 norm_angle,
@@ -1930,6 +1956,9 @@ def api_link_video(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
             match_date=str(payload.get("match_date") or ""),
             labels=labels,
             camera_angle=camera_angle,
+            opponent_club=str(payload.get("opponent_club") or ""),
+            opponent_team_level=str(payload.get("opponent_team_level") or ""),
+            season_label=str(payload.get("season_label") or ""),
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -2079,12 +2108,20 @@ def api_update_video(video_id: int, payload: dict[str, Any] = Body(...)) -> dict
         else:
             cal_json = str(existing["court_calibration_json"] if "court_calibration_json" in existing.keys() else "")
 
+        n_club = str(payload.get("opponent_club", existing["opponent_club"] if "opponent_club" in existing.keys() else "") or "").strip()
+        n_level = str(payload.get("opponent_team_level", existing["opponent_team_level"] if "opponent_team_level" in existing.keys() else "") or "").strip()
+        n_season = str(payload.get("season_label", existing["season_label"] if "season_label" in existing.keys() else "") or "").strip()
+        n_opp = str(payload.get("opponent", existing["opponent"]) or "").strip()
+        if ("opponent_club" in payload or "opponent_team_level" in payload) and "opponent" not in payload and n_club:
+            n_opp = f"{n_club} ({n_level})" if n_level else n_club
+
         conn.execute(
             """
             UPDATE videos
             SET team_id = ?, title = ?, file_path = ?, duration = ?, width = ?, height = ?, fps = ?, has_audio = ?,
-                kickoff_h1 = ?, kickoff_h2 = ?, opponent = ?, opponent_notes = ?, match_date = ?,
-                last_mode = ?, last_config_json = ?, labels_json = ?, camera_angle = ?, court_calibration_json = ?
+                kickoff_h1 = ?, kickoff_h2 = ?, opponent = ?, opponent_notes = ?, opponent_club = ?, opponent_team_level = ?,
+                season_label = ?, match_date = ?, last_mode = ?, last_config_json = ?, labels_json = ?,
+                camera_angle = ?, court_calibration_json = ?
             WHERE id = ?
             """,
             (
@@ -2098,8 +2135,11 @@ def api_update_video(video_id: int, payload: dict[str, Any] = Body(...)) -> dict
                 has_audio,
                 _safe_float(payload.get("kickoff_h1", existing["kickoff_h1"]), 0.0, "kickoff_h1"),
                 _safe_float(payload.get("kickoff_h2", existing["kickoff_h2"]), 0.0, "kickoff_h2"),
-                str(payload.get("opponent", existing["opponent"])),
+                n_opp,
                 str(payload.get("opponent_notes", existing["opponent_notes"] or "")),
+                n_club,
+                n_level,
+                n_season,
                 str(payload.get("match_date", existing["match_date"])),
                 str(payload.get("last_mode", existing["last_mode"])),
                 cfg_json,
@@ -3007,6 +3047,15 @@ def api_start_analyze(video_id: int, payload: dict[str, Any] = Body(default={}))
     quick_stage_a = bool(data["quick_stage_a"]) if "quick_stage_a" in data else bool(ai_cfg.get("quick_stage_a", False))
     create_clips = bool(data["create_clips"]) if "create_clips" in data else bool(ai_cfg.get("create_clips", True))
 
+    raw_target_jersey = data.get("target_jersey_number")
+    target_jersey_number: Optional[int] = None
+    if raw_target_jersey not in (None, ""):
+        tj_int = _safe_int(raw_target_jersey, None, "target_jersey_number")
+        if tj_int is not None:
+            if not (0 <= tj_int <= 99):
+                raise HTTPException(status_code=400, detail="target_jersey_number muss zwischen 0 und 99 liegen.")
+            target_jersey_number = tj_int
+
     started = start_analysis_job(
         video=video,
         run_stage_a=run_stage_a,
@@ -3019,6 +3068,7 @@ def api_start_analyze(video_id: int, payload: dict[str, Any] = Body(default={}))
         two_phase=two_phase,
         quick_stage_a=quick_stage_a,
         yolo_imgsz=yolo_imgsz,
+        target_jersey_number=target_jersey_number,
     )
     return started
 
@@ -3467,10 +3517,10 @@ def api_bulk_resolve_unknown_players(video_id: int, payload: dict[str, Any] = Bo
 @router.post("/unknown-players/{candidate_id}/resolve")
 def api_resolve_unknown_player(candidate_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     action = str(payload.get("action") or "").strip().lower()
-    if action not in ("add_to_roster", "assign_existing", "ignore"):
+    if action not in ("add_to_roster", "assign_existing", "ignore", "mark_opponent", "mark_non_player"):
         raise HTTPException(
             status_code=400,
-            detail="Ungültige Aktion. Erlaubt: 'add_to_roster', 'assign_existing', 'ignore'.",
+            detail="Ungültige Aktion. Erlaubt: 'add_to_roster', 'assign_existing', 'mark_opponent', 'mark_non_player', 'ignore'.",
         )
 
     now = utc_now_iso()
@@ -3572,6 +3622,90 @@ def api_resolve_unknown_player(candidate_id: int, payload: dict[str, Any] = Body
                 "UPDATE unknown_player_candidates SET status = 'ignored', resolved_player_id = NULL WHERE id = ?",
                 (candidate_id,),
             )
+
+        elif action == "mark_opponent":
+            opp_club = str(payload.get("opponent_club") or (video.get("opponent_club") if video else "") or (video.get("opponent") if video else "") or "").strip()
+            opp_level = str(payload.get("opponent_team_level") or (video.get("opponent_team_level") if video else "") or "").strip()
+            conn.execute(
+                """
+                UPDATE unknown_player_candidates
+                SET status = 'mapped', candidate_role = 'opponent', resolved_player_id = NULL,
+                    opponent_club = ?, opponent_team_level = ?
+                WHERE id = ?
+                """,
+                (opp_club, opp_level, candidate_id),
+            )
+            if cand["track_id"] is not None:
+                cur_t = conn.execute(
+                    """
+                    UPDATE player_tracks
+                    SET team_label = 'opponent', player_id = NULL,
+                        predicted_number = COALESCE(predicted_number, ?),
+                        opponent_club = ?, opponent_team_level = ?
+                    WHERE video_id = ? AND track_id = ?
+                    """,
+                    (detected_num, opp_club, opp_level, cand["video_id"], int(cand["track_id"])),
+                )
+                tracks_updated += int(cur_t.rowcount or 0)
+            if detected_num is not None:
+                cur_t2 = conn.execute(
+                    """
+                    UPDATE player_tracks
+                    SET team_label = 'opponent', player_id = NULL,
+                        opponent_club = ?, opponent_team_level = ?
+                    WHERE video_id = ? AND predicted_number = ? AND team_label NOT IN ('referee', 'non_player')
+                    """,
+                    (opp_club, opp_level, cand["video_id"], detected_num),
+                )
+                tracks_updated += int(cur_t2.rowcount or 0)
+
+        elif action == "mark_non_player":
+            conn.execute(
+                """
+                UPDATE unknown_player_candidates
+                SET status = 'ignored', candidate_role = 'non_player', resolved_player_id = NULL
+                WHERE id = ?
+                """,
+                (candidate_id,),
+            )
+            if cand["track_id"] is not None:
+                cur_t = conn.execute(
+                    """
+                    UPDATE player_tracks
+                    SET team_label = 'non_player', player_id = NULL
+                    WHERE video_id = ? AND track_id = ?
+                    """,
+                    (cand["video_id"], int(cand["track_id"])),
+                )
+                tracks_updated += int(cur_t.rowcount or 0)
+            elif detected_num is not None:
+                cur_t2 = conn.execute(
+                    """
+                    UPDATE player_tracks
+                    SET team_label = 'non_player', player_id = NULL
+                    WHERE video_id = ? AND predicted_number = ? AND player_id IS NULL
+                    """,
+                    (cand["video_id"], detected_num),
+                )
+                tracks_updated += int(cur_t2.rowcount or 0)
+            # Clean up preview files if unreferenced
+            for p_col in ("preview_gif_path", "sample_image_path"):
+                fp_str = str(cand[p_col] or "").strip() if p_col in cand.keys() else ""
+                if fp_str:
+                    fp = Path(fp_str)
+                    if fp.exists() and fp.is_file():
+                        ref_cnt = int(
+                            conn.execute(
+                                f"SELECT COUNT(*) FROM unknown_player_candidates WHERE {p_col} = ? AND id != ?",
+                                (fp_str, candidate_id),
+                            ).fetchone()[0]
+                            or 0
+                        )
+                        if ref_cnt == 0:
+                            try:
+                                fp.unlink()
+                            except OSError:
+                                pass
 
         elif action == "add_to_roster":
             if not team_id:
@@ -4935,6 +5069,18 @@ def api_showcase_meta() -> dict[str, Any]:
     return {"meta": _sc.meta_payload(), "templates": _sc.templates_payload()}
 
 
+@router.post("/showcase/quick-player")
+def api_showcase_quick_player(request: Request, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    raw_num = (payload or {}).get("jersey_number")
+    jersey = _safe_int(raw_num, None, "jersey_number")
+    if jersey is None or not (0 <= jersey <= 99):
+        raise HTTPException(status_code=400, detail="Bitte eine Trikotnummer zwischen 0 und 99 eingeben.")
+    try:
+        return _sc.create_quick_player(jersey, str((payload or {}).get("name") or ""), _sc_lang(request))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Bitte eine Trikotnummer zwischen 0 und 99 eingeben.")
+
+
 @router.get("/showcase/profiles/{player_id}")
 def api_showcase_get_profile(player_id: int, request: Request) -> dict[str, Any]:
     data = _sc.load_profile(player_id)
@@ -5098,3 +5244,302 @@ def api_showcase_get_asset(name: str):
     if not p:
         raise HTTPException(status_code=404, detail="Bild nicht gefunden.")
     return FileResponse(str(p), media_type="image/png" if p.suffix == ".png" else "image/jpeg")
+
+
+# ---------------------------------------------------------------------------
+# 3-Säulen-Modell: Projects, Multi-Video Overnight Queue & Global Player Inbox
+# ---------------------------------------------------------------------------
+
+@router.post("/system/pick-native-files")
+def api_pick_native_files() -> dict[str, Any]:
+    return open_native_files_dialog()
+
+
+@router.get("/projects")
+def api_list_projects(include_done: bool = Query(True)) -> list[dict[str, Any]]:
+    return _proj.list_projects(include_done=include_done)
+
+
+@router.post("/projects")
+def api_create_project(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    try:
+        return _proj.create_project(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/projects/{project_id}")
+def api_get_project(project_id: int) -> dict[str, Any]:
+    out = _proj.get_project(project_id)
+    if not out:
+        raise HTTPException(status_code=404, detail="Projekt nicht gefunden.")
+    return out
+
+
+@router.put("/projects/{project_id}")
+def api_update_project(project_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    out = _proj.update_project(project_id, payload)
+    if not out:
+        raise HTTPException(status_code=404, detail="Projekt nicht gefunden.")
+    return out
+
+
+@router.delete("/projects/{project_id}")
+def api_delete_project(project_id: int) -> dict[str, Any]:
+    ok = _proj.delete_project(project_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Projekt nicht gefunden.")
+    return {"ok": True}
+
+
+@router.post("/projects/{project_id}/clips")
+def api_attach_project_clip(project_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    clip_id = _safe_int(payload.get("clip_id"), None, "clip_id")
+    if not clip_id:
+        raise HTTPException(status_code=400, detail="clip_id ist erforderlich.")
+    ok = _proj.attach_clip_to_project(project_id, int(clip_id))
+    if not ok:
+        raise HTTPException(status_code=404, detail="Projekt oder Clip nicht gefunden.")
+    return {"ok": True, "project_id": project_id, "clip_id": int(clip_id)}
+
+
+@router.delete("/projects/{project_id}/clips/{clip_id}")
+def api_detach_project_clip(project_id: int, clip_id: int) -> dict[str, Any]:
+    _proj.detach_clip_from_project(project_id, clip_id)
+    return {"ok": True}
+
+
+@router.get("/clubs/history")
+def api_club_history(club: str = Query("")) -> list[dict[str, Any]]:
+    return _proj.get_club_history(club)
+
+
+@router.get("/players/{player_id}/history")
+def api_player_history(player_id: int) -> dict[str, Any]:
+    out = _proj.get_player_history(player_id)
+    if not out:
+        raise HTTPException(status_code=404, detail="Spieler nicht gefunden.")
+    return out
+
+
+@router.get("/videos/{video_id}/prep-preview")
+def api_video_prep_preview(video_id: int) -> dict[str, Any]:
+    video = _get_video_or_404(video_id)
+    try:
+        return generate_prep_preview(video)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Vorschau fehlgeschlagen: {exc}")
+
+
+@router.get("/videos/{video_id}/prep-preview-image")
+def api_video_prep_preview_image(video_id: int):
+    img_path = THUMBNAILS_DIR / f"prep_preview_v{video_id}.jpg"
+    if not img_path.exists():
+        video = _get_video_or_404(video_id)
+        try:
+            generate_prep_preview(video)
+        except Exception as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+    return FileResponse(str(img_path), media_type="image/jpeg")
+
+
+@router.post("/videos/{video_id}/extract-clips")
+def api_video_extract_clips(video_id: int, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    try:
+        return extract_clips_from_index(video_id, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/prep/queue")
+def api_prep_queue_status() -> dict[str, Any]:
+    return prep_queue_manager.get_status()
+
+
+@router.post("/prep/queue")
+def api_prep_queue_enqueue(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    raw_items = payload.get("items")
+    if not isinstance(raw_items, list) or not raw_items:
+        raise HTTPException(status_code=400, detail="Mindestens ein Video für die Warteschlange angeben.")
+    wake_lock = bool(payload.get("wake_lock", True))
+    auto_start = bool(payload.get("auto_start", True))
+    return prep_queue_manager.enqueue_videos(raw_items, wake_lock=wake_lock, auto_start=auto_start)
+
+
+@router.post("/prep/queue/start")
+def api_prep_queue_start(payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    wake_lock = bool((payload or {}).get("wake_lock", True))
+    return prep_queue_manager.start_queue(wake_lock=wake_lock)
+
+
+@router.post("/prep/queue/pause")
+def api_prep_queue_pause() -> dict[str, Any]:
+    return prep_queue_manager.pause_queue()
+
+
+@router.post("/prep/queue/{queue_id}/pause")
+def api_prep_queue_pause_item(queue_id: int) -> dict[str, Any]:
+    return prep_queue_manager.pause_item(queue_id)
+
+
+@router.post("/prep/queue/{queue_id}/resume")
+def api_prep_queue_resume_item(queue_id: int, payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    wake_lock = bool((payload or {}).get("wake_lock", True))
+    return prep_queue_manager.resume_item(queue_id, wake_lock=wake_lock)
+
+
+@router.delete("/prep/queue/{queue_id}")
+def api_prep_queue_delete_item(queue_id: int) -> dict[str, Any]:
+    return prep_queue_manager.remove_item(queue_id)
+
+
+@router.post("/prep/playback-heartbeat")
+def api_prep_playback_heartbeat() -> dict[str, Any]:
+    record_playback_heartbeat()
+    return {"ok": True}
+
+
+_FUZZY_DIGIT_GROUPS = [
+    {"8", "3", "6", "0", "9", "B"},
+    {"1", "7", "4", "I"},
+    {"5", "6", "S"},
+    {"2", "7", "Z"},
+    {"0", "O", "8"},
+]
+
+
+def _fuzzy_numbers_for(target_num: int) -> set[int]:
+    t_str = str(int(target_num))
+    sim_chars: list[set[str]] = []
+    for ch in t_str:
+        opts = {ch}
+        for grp in _FUZZY_DIGIT_GROUPS:
+            if ch in grp:
+                opts |= {g for g in grp if g.isdigit()}
+        sim_chars.append(opts)
+    out = {int(target_num)}
+    if len(sim_chars) == 1:
+        for c in sim_chars[0]:
+            out.add(int(c))
+    elif len(sim_chars) == 2:
+        for c1 in sim_chars[0]:
+            for c2 in sim_chars[1]:
+                out.add(int(c1 + c2))
+    return out
+
+
+@router.get("/inbox/unknown-players")
+def api_inbox_unknown_players(
+    status: str = Query("pending"),
+    video_id: Optional[int] = Query(None),
+    target_number: Optional[str] = Query(None),
+    include_fuzzy: bool = Query(True),
+) -> dict[str, Any]:
+    """Cross-video player recognition inbox with color clustering & fuzzy focus-number filter."""
+    eff_status = str(status or "pending").strip().lower()
+    want_fuzzy_nums: Optional[set[int]] = None
+    if target_number not in (None, ""):
+        clean_num = re.sub(r"\D", "", str(target_number))
+        if clean_num:
+            tn = int(clean_num)
+            want_fuzzy_nums = _fuzzy_numbers_for(tn) if include_fuzzy else {tn}
+
+    with get_db() as conn:
+        sql = """
+            SELECT u.*, v.title AS video_title, v.match_date, v.opponent, v.opponent_club,
+                   v.opponent_team_level, v.team_id AS video_team_id,
+                   p.name AS resolved_player_name, p.jersey_number AS resolved_player_number
+            FROM unknown_player_candidates u
+            JOIN videos v ON v.id = u.video_id
+            LEFT JOIN players p ON p.id = u.resolved_player_id
+            WHERE 1=1
+        """
+        params: list[Any] = []
+        if eff_status != "all":
+            sql += " AND u.status = ?"
+            params.append(eff_status)
+        if video_id is not None and video_id > 0:
+            sql += " AND u.video_id = ?"
+            params.append(int(video_id))
+        sql += " ORDER BY CASE WHEN u.status = 'pending' THEN 0 ELSE 1 END, u.occurrences DESC, u.confidence DESC, u.id DESC"
+        rows = conn.execute(sql, tuple(params)).fetchall()
+
+        total_pending = int(
+            conn.execute("SELECT COUNT(*) FROM unknown_player_candidates WHERE status = 'pending'").fetchone()[0] or 0
+        )
+        per_vid_rows = conn.execute(
+            """
+            SELECT u.video_id, v.title AS video_title, v.opponent_club, v.opponent_team_level, COUNT(*) AS cnt
+            FROM unknown_player_candidates u
+            JOIN videos v ON v.id = u.video_id
+            WHERE u.status = 'pending'
+            GROUP BY u.video_id
+            ORDER BY cnt DESC, v.id DESC
+            """
+        ).fetchall()
+
+        players_cache: dict[int, list[dict[str, Any]]] = {}
+        items: list[dict[str, Any]] = []
+        color_buckets: dict[str, dict[str, Any]] = {}
+
+        for r in rows:
+            vid = int(r["video_id"])
+            if want_fuzzy_nums is not None:
+                dn = r["detected_number"]
+                if dn is None or int(dn) not in want_fuzzy_nums:
+                    raw_low = str(r["raw_ocr"] or "").upper()
+                    if not any(str(fn) in raw_low for fn in want_fuzzy_nums):
+                        continue
+
+            tid_key = int(r["team_id"] or r["video_team_id"] or 0)
+            if tid_key not in players_cache:
+                players_cache[tid_key] = _load_team_players_for_suggestions(conn, tid_key or None, vid)
+            hydrated = _hydrate_unknown_candidate(r, team_players=players_cache[tid_key])
+            hydrated["video_title"] = str(r["video_title"] or "")
+            hydrated["match_date"] = str(r["match_date"] or "")
+            hydrated["opponent_club"] = str(r["opponent_club"] or r["opponent"] or "")
+            hydrated["opponent_team_level"] = str(r["opponent_team_level"] or "")
+            hydrated["candidate_role"] = str(r["candidate_role"] or "") if "candidate_role" in r.keys() else ""
+            items.append(hydrated)
+
+            jhex = str(hydrated.get("jersey_color_hex") or "").strip().lower()
+            if jhex and hydrated.get("status") == "pending":
+                bucket = color_buckets.setdefault(jhex, {"hex": jhex, "count": 0, "candidate_ids": []})
+                bucket["count"] += 1
+                bucket["candidate_ids"].append(int(hydrated["id"]))
+
+    color_clusters = sorted(color_buckets.values(), key=lambda x: x["count"], reverse=True)[:6]
+    return {
+        "total_pending": total_pending,
+        "video_counts": [dict(pv) for pv in per_vid_rows],
+        "color_clusters": color_clusters,
+        "items": items,
+    }
+
+
+@router.post("/inbox/unknown-players/bulk-resolve")
+def api_inbox_bulk_resolve(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    raw_ids = payload.get("candidate_ids") or []
+    action = str(payload.get("action") or "").strip().lower()
+    if action not in ("ignore", "mark_opponent", "mark_non_player"):
+        raise HTTPException(status_code=400, detail="Erlaubte Bulk-Aktionen: 'mark_opponent', 'mark_non_player', 'ignore'.")
+    resolved_count = 0
+    for cid_raw in raw_ids if isinstance(raw_ids, list) else []:
+        try:
+            cid = int(cid_raw)
+        except (TypeError, ValueError):
+            continue
+        try:
+            api_resolve_unknown_player(cid, {
+                "action": action,
+                "opponent_club": payload.get("opponent_club", ""),
+                "opponent_team_level": payload.get("opponent_team_level", ""),
+            })
+            resolved_count += 1
+        except HTTPException:
+            continue
+    return {"ok": True, "resolved_count": resolved_count}

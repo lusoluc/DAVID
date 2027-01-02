@@ -467,7 +467,76 @@ CREATE TABLE IF NOT EXISTS prepared_clip_cache (
     FOREIGN KEY (clip_id) REFERENCES clips(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    kind TEXT DEFAULT 'custom',
+    status TEXT DEFAULT 'open',
+    team_id INTEGER,
+    opponent_club TEXT DEFAULT '',
+    opponent_team_level TEXT DEFAULT '',
+    focus_player_id INTEGER,
+    mode TEXT DEFAULT 'full',
+    topic TEXT DEFAULT 'spielzuege',
+    last_video_id INTEGER,
+    last_timestamp REAL DEFAULT 0.0,
+    next_step_note TEXT DEFAULT '',
+    ui_state_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE SET NULL,
+    FOREIGN KEY (focus_player_id) REFERENCES players(id) ON DELETE SET NULL,
+    FOREIGN KEY (last_video_id) REFERENCES videos(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS project_videos (
+    project_id INTEGER NOT NULL,
+    video_id INTEGER NOT NULL,
+    sort_order INTEGER DEFAULT 0,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, video_id),
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS project_clips (
+    project_id INTEGER NOT NULL,
+    clip_id INTEGER NOT NULL,
+    sort_order INTEGER DEFAULT 0,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, clip_id),
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    FOREIGN KEY (clip_id) REFERENCES clips(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS analysis_queue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    video_id INTEGER NOT NULL,
+    scope TEXT DEFAULT 'full_index',
+    target_player_ids_json TEXT DEFAULT '[]',
+    target_jerseys_json TEXT DEFAULT '[]',
+    own_color_hex TEXT DEFAULT '',
+    opponent_color_hex TEXT DEFAULT '',
+    referee_color_hex TEXT DEFAULT '',
+    skip_pauses INTEGER DEFAULT 1,
+    exclude_non_players INTEGER DEFAULT 1,
+    cpu_profile TEXT DEFAULT 'balanced',
+    status TEXT DEFAULT 'queued',
+    progress_pct REAL DEFAULT 0.0,
+    checkpoint_sec REAL DEFAULT 0.0,
+    summary_json TEXT DEFAULT '{}',
+    error TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_clips_video ON clips(video_id);
+CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status, updated_at);
+CREATE INDEX IF NOT EXISTS idx_project_videos_video ON project_videos(video_id);
+CREATE INDEX IF NOT EXISTS idx_project_clips_clip ON project_clips(clip_id);
+CREATE INDEX IF NOT EXISTS idx_analysis_queue_status ON analysis_queue(status, id);
+CREATE INDEX IF NOT EXISTS idx_analysis_queue_video ON analysis_queue(video_id);
 CREATE INDEX IF NOT EXISTS idx_drawings_video ON drawings(video_id);
 CREATE INDEX IF NOT EXISTS idx_drawings_clip ON drawings(clip_id);
 CREATE INDEX IF NOT EXISTS idx_markers_video ON markers(video_id);
@@ -744,6 +813,21 @@ def init_db() -> None:
         _ensure_column(conn, "unknown_player_candidates", "track_id", "INTEGER")
         _ensure_column(conn, "unknown_player_candidates", "jersey_color_hex", "TEXT DEFAULT ''")
         _ensure_column(conn, "unknown_player_candidates", "team_color_dist", "REAL DEFAULT 0.0")
+        _ensure_column(conn, "unknown_player_candidates", "candidate_role", "TEXT DEFAULT ''")
+        _ensure_column(conn, "unknown_player_candidates", "opponent_club", "TEXT DEFAULT ''")
+        _ensure_column(conn, "unknown_player_candidates", "opponent_team_level", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "opponent_club", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "opponent_team_level", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "season_label", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "analysis_status", "TEXT DEFAULT 'none'")
+        _ensure_column(conn, "videos", "analysis_progress_sec", "REAL DEFAULT 0.0")
+        _ensure_column(conn, "videos", "analysis_scope", "TEXT DEFAULT ''")
+        _ensure_column(conn, "videos", "index_summary_json", "TEXT DEFAULT '{}'")
+        _ensure_column(conn, "player_team_memberships", "age_group", "TEXT DEFAULT ''")
+        _ensure_column(conn, "player_team_memberships", "season_label", "TEXT DEFAULT ''")
+        _ensure_column(conn, "player_tracks", "jersey_color_hex", "TEXT DEFAULT ''")
+        _ensure_column(conn, "player_tracks", "opponent_club", "TEXT DEFAULT ''")
+        _ensure_column(conn, "player_tracks", "opponent_team_level", "TEXT DEFAULT ''")
 
         for tag_key, pre_roll, post_roll in DEFAULT_TIMINGS:
             conn.execute(

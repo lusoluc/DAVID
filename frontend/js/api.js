@@ -457,6 +457,8 @@ window.DavidAPI = (() => {
 
     // Player Showcase / Scouting-Reel Studio
     showcaseMeta: () => request("/api/showcase/meta"),
+    showcaseQuickPlayer: (data) =>
+      request("/api/showcase/quick-player", { method: "POST", body: JSON.stringify(data || {}) }),
     showcaseGetProfile: (playerId) => request(`/api/showcase/profiles/${encodeURIComponent(playerId)}`),
     showcaseSaveProfile: (playerId, data) =>
       request(`/api/showcase/profiles/${encodeURIComponent(playerId)}`, { method: "PUT", body: JSON.stringify(data || {}), allowRepeat: true }),
@@ -472,5 +474,44 @@ window.DavidAPI = (() => {
       request(`/api/showcase/projects/${encodeURIComponent(id)}/auto-pick`, { method: "POST", body: JSON.stringify(data || {}), allowRepeat: true, timeoutMs: 30000 }),
     showcaseExport: (id, data = {}) =>
       request(`/api/showcase/projects/${encodeURIComponent(id)}/export`, { method: "POST", body: JSON.stringify(data || {}) }),
+
+    // 3-Säulen-Modell: Projects, Prep Queue, Pre-Analysis Preview, Index Extraction & Global Inbox
+    pickNativeFiles: () => request("/api/system/pick-native-files", { method: "POST", timeoutMs: 185000 }),
+    listProjects: (includeDone = true) => request(`/api/projects?include_done=${includeDone ? "true" : "false"}`),
+    getProject: (id) => request(`/api/projects/${encodeURIComponent(id)}`),
+    createProject: (data) => request("/api/projects", { method: "POST", body: JSON.stringify(data || {}) }),
+    updateProject: (id, data) => request(`/api/projects/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data || {}), allowRepeat: true }),
+    deleteProject: (id) => request(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    attachProjectClip: (projectId, clipId) =>
+      request(`/api/projects/${encodeURIComponent(projectId)}/clips`, { method: "POST", body: JSON.stringify({ clip_id: clipId }) }),
+    detachProjectClip: (projectId, clipId) =>
+      request(`/api/projects/${encodeURIComponent(projectId)}/clips/${encodeURIComponent(clipId)}`, { method: "DELETE" }),
+    getClubHistory: (club = "") => request(`/api/clubs/history${club ? `?club=${encodeURIComponent(club)}` : ""}`),
+    getPlayerHistory: (playerId) => request(`/api/players/${encodeURIComponent(playerId)}/history`),
+
+    getPrepPreview: (videoId) => request(`/api/videos/${encodeURIComponent(videoId)}/prep-preview`, { timeoutMs: 45000 }),
+    extractClipsFromIndex: (videoId, data) =>
+      request(`/api/videos/${encodeURIComponent(videoId)}/extract-clips`, { method: "POST", body: JSON.stringify(data || {}), allowRepeat: true }),
+    getPrepQueue: () => request("/api/prep/queue"),
+    enqueuePrepVideos: (data) => request("/api/prep/queue", { method: "POST", body: JSON.stringify(data || {}) }),
+    startPrepQueue: (wakeLock = true) => request("/api/prep/queue/start", { method: "POST", body: JSON.stringify({ wake_lock: wakeLock }) }),
+    pausePrepQueue: () => request("/api/prep/queue/pause", { method: "POST" }),
+    pausePrepItem: (queueId) => request(`/api/prep/queue/${encodeURIComponent(queueId)}/pause`, { method: "POST" }),
+    resumePrepItem: (queueId, wakeLock = true) =>
+      request(`/api/prep/queue/${encodeURIComponent(queueId)}/resume`, { method: "POST", body: JSON.stringify({ wake_lock: wakeLock }) }),
+    deletePrepItem: (queueId) => request(`/api/prep/queue/${encodeURIComponent(queueId)}`, { method: "DELETE" }),
+    sendPlaybackHeartbeat: () => request("/api/prep/playback-heartbeat", { method: "POST", allowRepeat: true, timeoutMs: 5000 }),
+
+    listInboxUnknownPlayers: (params = {}) => {
+      const qs = new URLSearchParams();
+      if (params.status) qs.set("status", params.status);
+      if (params.video_id) qs.set("video_id", String(params.video_id));
+      if (params.target_number !== undefined && params.target_number !== "") qs.set("target_number", String(params.target_number));
+      if (params.include_fuzzy !== undefined) qs.set("include_fuzzy", params.include_fuzzy ? "true" : "false");
+      const q = qs.toString();
+      return request(`/api/inbox/unknown-players${q ? `?${q}` : ""}`);
+    },
+    bulkResolveInboxUnknownPlayers: (data) =>
+      request("/api/inbox/unknown-players/bulk-resolve", { method: "POST", body: JSON.stringify(data || {}) }),
   };
 })();

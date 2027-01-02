@@ -936,6 +936,26 @@ O **Showcase do jogador** é um estúdio próprio em tela cheia com 5 etapas, fe
 
 ---
 
+## Capítulo 5C: Modelo de 3 Pilares (Projetos, Preparação Noturna e Caixa de Jogadores)
+
+O **Modelo de 3 Pilares** na tela inicial separa a preparação de vídeos, o esclarecimento de jogadores e a análise tática — pensado para notebooks comuns e sessões interrompidas.
+
+### Pilar 1: Projetos e Tarefas (Retomada Automática)
+- Crie tarefas com nome (ex.: *Adversário: Clube X*, *Treino Terça*, *Pontos Fracos*) ligadas ao clube, categoria e vários vídeos.
+- O DAVID salva automaticamente o último vídeo, o minuto exato e a nota do próximo passo. Com **▶ Continuar**, você retoma exatamente onde parou.
+- O registro estruturado de clube e categoria constrói um histórico real de adversários e jogadores ao longo das temporadas.
+
+### Pilar 2: Preparação de Vídeos (Lote e Noite)
+- Selecione vários vídeos do PC ou arquivo e marque com 1 clique na prévia: **🏠 Própria equipe**, **🎯 Adversário** e **🦓 Ocultar árbitro**.
+- Escolha o escopo: **Índice completo (Todos + adversário, sem bagunça de clipes)**, **Só própria equipe**, **Números específicos** ou **Rápido (~30 s)**.
+- A indexação cria **zero clipes desnecessários**. Depois, use **⚡ Index** para puxar lances da camisa `#8`, `#5` ou do adversário em menos de 0,2 s.
+- Árbitros, técnicos e torcida parada são filtrados automaticamente. O PC fica acordado durante a noite e as pausas ficam salvas.
+
+### Pilar 3: Caixa de Jogadores (Entre Vídeos)
+- Camisas duvidosas de todos os vídeos aparecem em uma única caixa com GIF de 6 imagens e caixa vermelha.
+- Atalhos: **1–3** própria equipe · **N** novo jogador · **G** **manter adversário** (mantido no índice!) · **S** ocultar **árbitro / técnico / torcida**.
+- O filtro de número (ex.: `8`) mostra leituras parecidas e o botão por cor resolve grupos inteiros com um clique.
+
 ## Capítulo 6: Funções de Estatística e Casos de Uso Passo a Passo (UC-S1 a UC-S5)
 
 Feeling de quadra é importante no handebol – mas números reais depois do jogo ou ao longo de um turno inteiro valem ouro. A memória muitas vezes engana: dois arremessos errados nos minutos finais ficam marcados na cabeça, enquanto um ótimo aproveitamento de arremesso por 55 minutos acaba esquecido.
