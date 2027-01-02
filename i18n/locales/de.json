@@ -466,7 +466,7 @@
     "quick_add_title": "+ Neuen Spieler in den Kader aufnehmen",
     "save_and_assign": "Speichern & zuordnen",
     "memberships_title": "🔗 Teams & Trikotnummern des Spielers",
-    "tab_club_archive": "🏆 Vereins-Archiv (DE / PT)"
+    "tab_club_archive": "🏆 Vereins-Archiv (15 Länder)"
   },
   "lineup": {
     "title": "👕 Spieltags-Aufstellung & Trikotnummern",
@@ -1335,7 +1335,7 @@
     "league_custom": "Eigene",
     "league_all": "Alle",
     "league_no_match": "Kein passender Verein gefunden.",
-    "league_drawer_title": "🏆 Jugend-Liga-Archiv (DE Regionalliga Nord · PT FAP, 2026/2027)",
+    "league_drawer_title": "🏆 Internationales Liga-Archiv (15 Länder, 2026/2027)",
     "assign_to_opp": "→ Gegner / Team B",
     "assign_to_home": "→ Team A (Fremdspiel)",
     "assign_to_new_team": "→ Neues eigenes Team",
@@ -1488,5 +1488,13 @@
   "video": {
     "duplicate_reused": "♻ Dieses Video ist bereits im Archiv – direkt ausgewählt (kein Duplikat).",
     "duplicate_upload_reused": "♻ Identisches Video bereits im Archiv – Upload verworfen & bestehendes Video geöffnet."
+  },
+  "club_archive": {
+    "tab_title": "🏆 Vereins-Archiv (15 Länder)",
+    "import_folder_btn": "📁 Logo-Ordner importieren",
+    "upload_logo_tip": "Eigenes Logo (PNG/JPG/SVG) hochladen",
+    "fetch_logo_tip": "Logo lokal von Wikipedia/Wikimedia laden (optional)",
+    "reset_logo_tip": "Auf Vereinsfarben-Wappen zurücksetzen",
+    "local_only_hint": "Hochgeladene und geladene Logos bleiben nur lokal auf deinem PC."
   }
 }

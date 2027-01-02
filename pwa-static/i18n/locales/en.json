@@ -466,7 +466,7 @@
     "quick_add_title": "+ Add new player to roster",
     "save_and_assign": "Save & assign",
     "memberships_title": "🔗 Player teams & jersey numbers",
-    "tab_club_archive": "🏆 Club Archive (DE / PT)"
+    "tab_club_archive": "🏆 Club Archive (15 Countries)"
   },
   "lineup": {
     "title": "👕 Match-Day Lineup & Jersey Numbers",
@@ -1335,7 +1335,7 @@
     "league_custom": "Custom",
     "league_all": "All",
     "league_no_match": "No matching club found.",
-    "league_drawer_title": "🏆 Youth League Archive (DE Regionalliga Nord · PT FAP, 2026/2027)",
+    "league_drawer_title": "🏆 International League Archive (15 countries, 2026/2027)",
     "assign_to_opp": "→ Opponent / Team B",
     "assign_to_home": "→ Team A (Neutral match)",
     "assign_to_new_team": "→ New own team",
@@ -1488,5 +1488,13 @@
   "video": {
     "duplicate_reused": "♻ This video is already in the archive — selected directly (no duplicate).",
     "duplicate_upload_reused": "♻ Identical video already in archive — upload discarded & existing video opened."
+  },
+  "club_archive": {
+    "tab_title": "🏆 Club Archive (15 Countries)",
+    "import_folder_btn": "📁 Import logo folder",
+    "upload_logo_tip": "Upload custom logo (PNG/JPG/SVG)",
+    "fetch_logo_tip": "Fetch logo locally from Wikipedia/Wikimedia (optional)",
+    "reset_logo_tip": "Reset to club-color shield crest",
+    "local_only_hint": "Uploaded and fetched logos stay strictly local on your PC."
   }
 }

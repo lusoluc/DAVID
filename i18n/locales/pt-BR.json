@@ -466,7 +466,7 @@
     "quick_add_title": "+ Adicionar jogador ao elenco",
     "save_and_assign": "Salvar e vincular",
     "memberships_title": "🔗 Equipes e números do jogador",
-    "tab_club_archive": "🏆 Arquivo de Clubes (DE / PT)"
+    "tab_club_archive": "🏆 Arquivo de Clubes (15 Países)"
   },
   "lineup": {
     "title": "👕 Escalação e Números do Jogo",
@@ -1335,7 +1335,7 @@
     "league_custom": "Próprios",
     "league_all": "Todos",
     "league_no_match": "Nenhum clube correspondente encontrado.",
-    "league_drawer_title": "🏆 Arquivo de Categorias de Base (PT FAP · DE Regionalliga Nord, 2026/2027)",
+    "league_drawer_title": "🏆 Arquivo Internacional de Ligas (15 países, 2026/2027)",
     "assign_to_opp": "→ Adversário / Time B",
     "assign_to_home": "→ Time A (Jogo neutro)",
     "assign_to_new_team": "→ Novo time próprio",
@@ -1488,5 +1488,13 @@
   "video": {
     "duplicate_reused": "♻ Este vídeo já está no arquivo — selecionado diretamente (sem duplicata).",
     "duplicate_upload_reused": "♻ Vídeo idêntico já no arquivo — upload descartado e vídeo existente aberto."
+  },
+  "club_archive": {
+    "tab_title": "🏆 Arquivo de Clubes (15 Países)",
+    "import_folder_btn": "📁 Importar pasta de logos",
+    "upload_logo_tip": "Enviar logo próprio (PNG/JPG/SVG)",
+    "fetch_logo_tip": "Baixar logo localmente da Wikipedia/Wikimedia (opcional)",
+    "reset_logo_tip": "Restaurar escudo com cores do clube",
+    "local_only_hint": "Logos enviados e baixados ficam salvos apenas localmente no seu PC."
   }
 }

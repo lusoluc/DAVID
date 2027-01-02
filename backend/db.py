@@ -1081,6 +1081,9 @@ def init_db() -> None:
         _ensure_column(conn, "projects", "home_team_level", "TEXT DEFAULT ''")
         _ensure_column(conn, "projects", "is_neutral_scouting", "INTEGER DEFAULT 0")
         _ensure_column(conn, "club_directory", "country", "TEXT DEFAULT 'DE'")
+        _ensure_column(conn, "club_directory", "primary_color", "TEXT DEFAULT ''")
+        _ensure_column(conn, "club_directory", "secondary_color", "TEXT DEFAULT ''")
+        _ensure_column(conn, "club_directory", "logo_path", "TEXT DEFAULT ''")
         conn.execute("UPDATE club_directory SET country = 'DE' WHERE TRIM(COALESCE(country, '')) = '' AND is_builtin = 1")
 
         for club_name, team_label, league, age_group, region, season in BUILTIN_CLUB_DIRECTORY:
@@ -1101,6 +1104,17 @@ def init_db() -> None:
                 """,
                 (club_name, team_label, league, age_group, region, season, country, now),
             )
+
+        from .international_clubs import INTERNATIONAL_CLUB_DIRECTORY
+
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO club_directory
+                (club_name, team_label, league, age_group, region, season, country, primary_color, secondary_color, is_builtin, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            """,
+            [(*row, now) for row in INTERNATIONAL_CLUB_DIRECTORY],
+        )
 
         for tag_key, pre_roll, post_roll in DEFAULT_TIMINGS:
             conn.execute(

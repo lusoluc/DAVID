@@ -539,16 +539,17 @@ window.DavidPrepWorkbench = (() => {
   function defaultCountryFromLang() {
     const lang = String(window.DavidI18n?.getLang?.() || "de").toLowerCase();
     if (lang === "pt-pt") return "PT";
+    if (lang === "pt-br") return "BR";
     if (lang === "de") return "DE";
     return "all";
   }
 
   function shortLeagueLabel(lg) {
     const s = String(lg || "");
-    if (s.includes("mA")) return "RL Nord mA";
-    if (s.includes("mB")) return "RL Nord mB";
-    if (s.includes("wA")) return "RL Nord wA";
-    if (s.includes("wB")) return "RL Nord wB";
+    if (s.includes("Regionalliga Nord mA")) return "RL Nord mA";
+    if (s.includes("Regionalliga Nord mB")) return "RL Nord mB";
+    if (s.includes("Regionalliga Nord wA")) return "RL Nord wA";
+    if (s.includes("Regionalliga Nord wB")) return "RL Nord wB";
     if (s.includes("JBLH")) return "JBLH / Nord";
     if (s.includes("Sub-20 Masc")) return "FAP Sub-20 M";
     if (s.includes("Sub-18 Masc")) return "FAP Sub-18 M (PO.06)";
@@ -566,8 +567,13 @@ window.DavidPrepWorkbench = (() => {
     if (activeCountryFilter === null) activeCountryFilter = defaultCountryFromLang();
 
     const allItems = Array.isArray(clubDirectory?.items) ? clubDirectory.items : [];
-    const deCnt = allItems.filter((x) => (x.country || "DE") === "DE").length;
-    const ptCnt = allItems.filter((x) => x.country === "PT").length;
+    const countryMeta = Array.isArray(clubDirectory?.country_meta) && clubDirectory.country_meta.length
+      ? clubDirectory.country_meta
+      : [
+          { code: "DE", flag: "🇩🇪", name: "Deutschland", count: allItems.filter((x) => (x.country || "DE") === "DE").length },
+          { code: "PT", flag: "🇵🇹", name: "Portugal", count: allItems.filter((x) => x.country === "PT").length },
+        ];
+    const flagMap = Object.fromEntries(countryMeta.map((c) => [c.code, c.flag]));
 
     const countryItems = allItems.filter((it) => {
       if (activeCountryFilter === "all") return true;
@@ -584,7 +590,7 @@ window.DavidPrepWorkbench = (() => {
     const filtered = countryItems.filter((it) => {
       if (activeLeagueFilter !== "all" && it.league !== activeLeagueFilter) return false;
       if (q) {
-        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""}`.toLowerCase();
+        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""} ${it.country || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -595,10 +601,13 @@ window.DavidPrepWorkbench = (() => {
     const targetLabel = hasDraft ? draftItems[targetIdx]?.video?.title || `Video ${targetIdx + 1}` : "";
 
     const countryPills = `
-      <div class="prep-mode-pills">
-        <button type="button" class="sm ${activeCountryFilter === "DE" ? "active" : ""}" data-la-country="DE">${esc(_t("prep.country_de", "🇩🇪 Deutschland"))} (${deCnt})</button>
-        <button type="button" class="sm ${activeCountryFilter === "PT" ? "active" : ""}" data-la-country="PT">${esc(_t("prep.country_pt", "🇵🇹 Portugal (FAP)"))} (${ptCnt})</button>
+      <div class="country-pills-strip">
         <button type="button" class="sm ${activeCountryFilter === "all" ? "active" : ""}" data-la-country="all">${esc(_t("prep.country_all", "🌍 Alle"))} (${allItems.length})</button>
+        ${countryMeta
+          .map(
+            (c) => `<button type="button" class="sm ${activeCountryFilter === c.code ? "active" : ""}" data-la-country="${esc(c.code)}" title="${esc(c.name)}">${esc(c.code)} (${c.count})</button>`
+          )
+          .join("")}
       </div>
     `;
 
@@ -610,18 +619,20 @@ window.DavidPrepWorkbench = (() => {
       }),
     ].join("");
 
-    const clubChips = filtered.length
-      ? filtered
+    const shownChips = filtered.slice(0, 90);
+    const clubChips = shownChips.length
+      ? shownChips
           .map(
             (it) => {
-              const flag = it.country === "PT" ? "🇵🇹 " : it.country === "DE" ? "🇩🇪 " : "";
-              const subMeta = it.country === "PT" && it.team_label && it.team_label.startsWith("Zona")
-                ? `${it.age_group || ""} · ${it.team_label}`
-                : (it.age_group || shortLeagueLabel(it.league));
+              const logoUrl = it.logo_url || `/api/clubs/directory/${it.id}/logo`;
+              const subMeta = `${it.country || ""} · ${it.age_group || shortLeagueLabel(it.league)}`;
               return `
                 <button type="button" class="prep-league-chip" data-la-club="${esc(it.club_name)}" data-la-age="${esc(it.age_group || "")}" data-la-label="${esc(it.team_label || "")}">
-                  <strong>${flag}${esc(it.club_name)}</strong>
-                  <span class="small muted">${esc(subMeta)}</span>
+                  <img class="club-crest-xs" src="${esc(logoUrl)}" loading="lazy" alt="">
+                  <div class="prep-league-chip-text">
+                    <strong>${esc(it.club_name)}</strong>
+                    <span class="small muted">${esc(subMeta)}</span>
+                  </div>
                 </button>
               `;
             }
@@ -636,8 +647,7 @@ window.DavidPrepWorkbench = (() => {
     drawer.innerHTML = `
       <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
         <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <strong class="small">${esc(_t("prep.league_drawer_title", "🏆 Jugend-Liga-Archiv (DE Regionalliga Nord · PT FAP, 2026/2027)"))}</strong>
-          ${countryPills}
+          <strong class="small">${esc(_t("prep.league_drawer_title", "🏆 Internationales Liga-Archiv (15 Länder, 2026/2027)"))}</strong>
           <select id="laAssignTargetSel" style="width:auto">
             <option value="opponent" ${leagueAssignTarget === "opponent" ? "selected" : ""}>${esc(_t("prep.assign_to_opp", "→ Gegner / Team B"))}</option>
             <option value="home" ${leagueAssignTarget === "home" ? "selected" : ""}>${esc(_t("prep.assign_to_home", "→ Team A (Fremdspiel)"))}</option>
@@ -647,6 +657,7 @@ window.DavidPrepWorkbench = (() => {
         </div>
         <button type="button" class="ghost sm" id="btnCloseLeagueDrawer">✕</button>
       </div>
+      ${countryPills}
       <div class="row" style="gap:6px;flex-wrap:wrap">
         ${leagueChips}
         <input id="laSearchInput" type="text" value="${esc(leagueSearchQuery)}" placeholder="${esc(_t("prep.league_search_ph", "Verein suchen…"))}" style="width:170px;margin-left:auto">

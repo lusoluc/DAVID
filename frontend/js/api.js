@@ -500,6 +500,26 @@ window.DavidAPI = (() => {
       request("/api/clubs/directory", { method: "POST", body: JSON.stringify(data || {}) }),
     deleteClubDirectoryEntry: (id) =>
       request(`/api/clubs/directory/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    uploadClubLogo: async (entryId, file) => {
+      const fn = encodeURIComponent(file?.name || "logo.png");
+      const res = await fetch(`/api/clubs/directory/${encodeURIComponent(entryId)}/logo/upload?filename=${fn}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream", ...langHeaders() },
+        body: file,
+      });
+      if (!res.ok) {
+        let errObj = null;
+        try { errObj = await res.json(); } catch (_e) {}
+        throw buildErrorFromResponse(res, errObj, `HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+    fetchClubLogo: (entryId) =>
+      request(`/api/clubs/directory/${encodeURIComponent(entryId)}/logo/fetch`, { method: "POST", timeoutMs: 25000, allowRepeat: true }),
+    deleteClubLogo: (entryId) =>
+      request(`/api/clubs/directory/${encodeURIComponent(entryId)}/logo`, { method: "DELETE" }),
+    importClubLogosFolder: (data = {}) =>
+      request("/api/clubs/directory/import-logos-folder", { method: "POST", body: JSON.stringify(data || {}), timeoutMs: 120000 }),
     getPlayerHistory: (playerId) => request(`/api/players/${encodeURIComponent(playerId)}/history`),
 
     getPrepPreview: (videoId, opts = {}) => {

@@ -27,6 +27,17 @@ from .analyzer import (
     start_stage_b_install_job,
 )
 from . import projects as _proj
+from .international_clubs import (
+    COUNTRY_META,
+    COUNTRY_META_MAP,
+    MIME_BY_EXT,
+    delete_custom_club_logo,
+    fetch_club_logo_locally,
+    generate_club_crest_svg,
+    get_club_logos_dir,
+    import_logos_from_folder,
+    save_custom_club_logo,
+)
 from .video_fingerprint import (
     ANALYSIS_ENGINE_CHANGELOG,
     ANALYSIS_ENGINE_VERSION,
@@ -5513,6 +5524,10 @@ def api_club_directory(
             d = dict(r)
             d["is_builtin"] = bool(d.get("is_builtin", 0))
             d["country"] = ctry
+            lp = str(d.get("logo_path") or "").strip()
+            has_logo = bool(lp)
+            d["has_custom_logo"] = has_logo
+            d["logo_url"] = f"/api/clubs/directory/{d['id']}/logo?v={'c' + lp if has_logo else 'svg'}"
             items.append(d)
 
         for trow in conn.execute("SELECT club FROM teams WHERE TRIM(COALESCE(club, '')) != ''").fetchall():
@@ -5539,7 +5554,7 @@ def api_club_directory(
         if lg not in ordered_leagues:
             ordered_leagues.append(lg)
 
-    country_order = ["DE", "PT", "CUSTOM"]
+    country_order = [cm["code"] for cm in COUNTRY_META]
     countries = [
         {"code": c, "count": country_counts[c]}
         for c in country_order
@@ -5549,8 +5564,19 @@ def api_club_directory(
         if c not in country_order:
             countries.append({"code": c, "count": cnt})
 
+    country_meta_out = [
+        {
+            "code": c["code"],
+            "flag": COUNTRY_META_MAP.get(c["code"], {}).get("flag", "🌍"),
+            "name": COUNTRY_META_MAP.get(c["code"], {}).get("name", c["code"]),
+            "count": c["count"],
+        }
+        for c in countries
+    ]
+
     return {
         "countries": countries,
+        "country_meta": country_meta_out,
         "leagues": ordered_leagues,
         "items": items,
         "unique_clubs": sorted(unique_map.values(), key=lambda x: x.lower()),
@@ -5582,10 +5608,94 @@ def api_create_club_directory_entry(payload: dict[str, Any] = Body(...)) -> dict
 @router.delete("/clubs/directory/{entry_id}")
 def api_delete_club_directory_entry(entry_id: int) -> dict[str, Any]:
     with get_db() as conn:
+        delete_custom_club_logo(conn, int(entry_id))
         cur = conn.execute("DELETE FROM club_directory WHERE id = ?", (int(entry_id),))
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail="Vereinseintrag nicht gefunden.")
     return {"ok": True}
+
+
+@router.get("/clubs/directory/{entry_id}/logo")
+def api_get_club_logo(entry_id: int) -> Response:
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT club_name, country, primary_color, secondary_color, logo_path FROM club_directory WHERE id = ?",
+            (int(entry_id),),
+        ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Vereinseintrag nicht gefunden.")
+    lp = str(row["logo_path"] or "").strip()
+    if lp:
+        local_file = get_club_logos_dir() / Path(lp).name
+        if local_file.exists() and local_file.is_file():
+            mime = MIME_BY_EXT.get(local_file.suffix.lower(), "application/octet-stream")
+            return FileResponse(
+                str(local_file),
+                media_type=mime,
+                headers={"Cache-Control": "public, max-age=3600"},
+            )
+    svg = generate_club_crest_svg(
+        str(row["club_name"] or ""),
+        str(row["primary_color"] or ""),
+        str(row["secondary_color"] or ""),
+        str(row["country"] or ""),
+    )
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@router.post("/clubs/directory/{entry_id}/logo/upload")
+async def api_upload_club_logo(
+    entry_id: int,
+    request: Request,
+    filename: str = Query("logo.png"),
+) -> dict[str, Any]:
+    raw = await request.body()
+    try:
+        with get_db() as conn:
+            return save_custom_club_logo(conn, int(entry_id), raw, filename)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/clubs/directory/{entry_id}/logo/fetch")
+def api_fetch_club_logo(entry_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        res = fetch_club_logo_locally(conn, int(entry_id))
+    return res
+
+
+@router.delete("/clubs/directory/{entry_id}/logo")
+def api_delete_club_logo(entry_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        ok = delete_custom_club_logo(conn, int(entry_id))
+    if not ok:
+        raise HTTPException(status_code=404, detail="Vereinseintrag nicht gefunden.")
+    return {"ok": True, "logo_url": f"/api/clubs/directory/{int(entry_id)}/logo?v=svg"}
+
+
+@router.post("/clubs/directory/import-logos-folder")
+def api_import_club_logos_folder(payload: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+    folder_str = str(payload.get("folder_path") or "").strip().strip('"')
+    if payload.get("pick_folder") and not folder_str:
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            folder_str = filedialog.askdirectory(title="Ordner mit Vereinslogos (PNG / JPG / SVG) wählen") or ""
+            root.destroy()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Ordner-Auswahl nicht verfügbar: {exc}")
+    if not folder_str:
+        return {"ok": True, "cancelled": True, "imported": 0, "matched": [], "unmatched": []}
+    with get_db() as conn:
+        return import_logos_from_folder(conn, Path(folder_str))
 
 
 @router.get("/players/{player_id}/history")

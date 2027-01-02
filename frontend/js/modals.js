@@ -524,12 +524,14 @@ window.DavidModals = (() => {
     }
   }
 
+  let clubDirShowLimit = 120;
+
   async function renderClubArchivePane() {
     const pane = document.getElementById("paneClubArchive");
     if (!pane) return;
     if (clubDirCountryFilter === null) {
       const lang = String(window.DavidI18n?.getLang?.() || "de").toLowerCase();
-      clubDirCountryFilter = lang === "pt-pt" ? "PT" : lang === "de" ? "DE" : "all";
+      clubDirCountryFilter = lang === "pt-pt" ? "PT" : lang === "pt-br" ? "BR" : lang === "de" ? "DE" : "all";
     }
     try {
       const res = await window.DavidAPI.listClubDirectory();
@@ -537,8 +539,13 @@ window.DavidModals = (() => {
     } catch (_e) {}
 
     const allItems = Array.isArray(clubDirCache.items) ? clubDirCache.items : [];
-    const deCnt = allItems.filter((x) => (x.country || "DE") === "DE").length;
-    const ptCnt = allItems.filter((x) => x.country === "PT").length;
+    const countryMeta = Array.isArray(clubDirCache.country_meta) && clubDirCache.country_meta.length
+      ? clubDirCache.country_meta
+      : [
+          { code: "DE", flag: "🇩🇪", name: "Deutschland", count: allItems.filter((x) => (x.country || "DE") === "DE").length },
+          { code: "PT", flag: "🇵🇹", name: "Portugal", count: allItems.filter((x) => x.country === "PT").length },
+        ];
+    const flagMap = Object.fromEntries(countryMeta.map((c) => [c.code, c.flag]));
 
     const countryItems = allItems.filter((it) => {
       if (clubDirCountryFilter === "all") return true;
@@ -555,7 +562,7 @@ window.DavidModals = (() => {
     const filtered = countryItems.filter((it) => {
       if (clubDirLeagueFilter !== "all" && it.league !== clubDirLeagueFilter) return false;
       if (q) {
-        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""}`.toLowerCase();
+        const hay = `${it.club_name} ${it.team_label || ""} ${it.league || ""} ${it.age_group || ""} ${it.region || ""} ${it.country || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -563,10 +570,10 @@ window.DavidModals = (() => {
 
     const shortLg = (lg) => {
       const s = String(lg || "");
-      if (s.includes("mA")) return "RL Nord mA";
-      if (s.includes("mB")) return "RL Nord mB";
-      if (s.includes("wA")) return "RL Nord wA";
-      if (s.includes("wB")) return "RL Nord wB";
+      if (s.includes("Regionalliga Nord mA")) return "RL Nord mA";
+      if (s.includes("Regionalliga Nord mB")) return "RL Nord mB";
+      if (s.includes("Regionalliga Nord wA")) return "RL Nord wA";
+      if (s.includes("Regionalliga Nord wB")) return "RL Nord wB";
       if (s.includes("JBLH")) return "JBLH / Nord";
       if (s.includes("Sub-20 Masc")) return "FAP Sub-20 M";
       if (s.includes("Sub-18 Masc")) return "FAP Sub-18 M (PO.06)";
@@ -578,12 +585,20 @@ window.DavidModals = (() => {
     };
 
     const countryPills = `
-      <div class="prep-mode-pills">
-        <button type="button" class="sm ${clubDirCountryFilter === "DE" ? "active" : ""}" data-ca-country="DE">🇩🇪 Deutschland (${deCnt})</button>
-        <button type="button" class="sm ${clubDirCountryFilter === "PT" ? "active" : ""}" data-ca-country="PT">🇵🇹 Portugal (FAP) (${ptCnt})</button>
+      <div class="country-pills-strip">
         <button type="button" class="sm ${clubDirCountryFilter === "all" ? "active" : ""}" data-ca-country="all">🌍 Alle (${allItems.length})</button>
+        ${countryMeta
+          .map(
+            (c) => `<button type="button" class="sm ${clubDirCountryFilter === c.code ? "active" : ""}" data-ca-country="${esc(c.code)}" title="${esc(c.name)}">${esc(c.code)} (${c.count})</button>`
+          )
+          .join("")}
       </div>
     `;
+
+    const countrySelectOpts = countryMeta
+      .filter((c) => c.code !== "CUSTOM")
+      .map((c) => `<option value="${esc(c.code)}" ${clubDirCountryFilter === c.code ? "selected" : ""}>${esc(c.code)} – ${esc(c.name)}</option>`)
+      .join("") + `<option value="CUSTOM">🌍 Andere</option>`;
 
     const chips = [
       `<button type="button" class="sm ${clubDirLeagueFilter === "all" ? "primary" : ""}" data-ca-league="all">Alle (${countryItems.length})</button>`,
@@ -593,20 +608,35 @@ window.DavidModals = (() => {
       }),
     ].join("");
 
-    const rowsHtml = filtered.length
-      ? filtered
+    const visibleRows = filtered.slice(0, clubDirShowLimit);
+    const remainingCount = Math.max(0, filtered.length - visibleRows.length);
+
+    const rowsHtml = visibleRows.length
+      ? visibleRows
           .map(
             (it) => {
-              const flag = it.country === "PT" ? "🇵🇹 " : it.country === "DE" ? "🇩🇪 " : "";
-              const zona = it.region ? ` · ${esc(it.region)}` : "";
+              const logoUrl = it.logo_url || `/api/clubs/directory/${it.id}/logo`;
               return `
                 <tr>
-                  <td><strong>${flag}${esc(it.club_name)}</strong>${it.is_builtin ? "" : ` <span class="small muted">(Eigen)</span>`}</td>
+                  <td>
+                    <div class="row" style="gap:8px;align-items:center">
+                      <img class="club-crest-sm" src="${esc(logoUrl)}" loading="lazy" alt="${esc(it.club_name)}">
+                      <div style="min-width:0">
+                        <strong>${esc(it.club_name)}</strong> <span class="small muted">${esc(it.country || "")}</span>${it.is_builtin ? "" : ` <span class="small muted">(Eigen)</span>`}
+                        ${it.has_custom_logo ? ` <span class="small" style="color:#86efac" title="Eigenes lokales Logo">●</span>` : ""}
+                      </div>
+                    </div>
+                  </td>
                   <td>${esc(it.age_group || it.team_label || "—")}</td>
-                  <td class="small muted">${esc(shortLg(it.league))} · ${esc(it.season || "2026/2027")}${it.country === "PT" && it.team_label && it.team_label.startsWith("Zona") ? ` · ${esc(it.team_label)}` : ""}</td>
+                  <td class="small muted">${esc(shortLg(it.league))} · ${esc(it.season || "2026/2027")}</td>
                   <td style="text-align:right;white-space:nowrap">
-                    <button type="button" class="sm" data-ca-add-own="${it.id}" data-ca-club="${esc(it.club_name)}" data-ca-age="${esc(it.age_group || "")}" title="Als eigenes Team mit eigenem Kader übernehmen${zona}">+ Eigenes Team</button>
-                    ${!it.is_builtin ? `<button type="button" class="sm danger" data-ca-del="${it.id}" title="Aus Archiv entfernen">✕</button>` : ""}
+                    <div class="club-logo-actions">
+                      <button type="button" class="ghost sm" data-ca-upload-logo="${it.id}" title="Eigenes Logo (PNG/JPG/SVG) hochladen">📤</button>
+                      <button type="button" class="ghost sm" data-ca-fetch-logo="${it.id}" title="Logo lokal von Wikipedia/Wikimedia laden (optional)">🌐</button>
+                      ${it.has_custom_logo ? `<button type="button" class="ghost sm" data-ca-reset-logo="${it.id}" title="Auf Vereinsfarben-Wappen zurücksetzen">↺</button>` : ""}
+                      <button type="button" class="sm" data-ca-add-own="${it.id}" data-ca-club="${esc(it.club_name)}" data-ca-age="${esc(it.age_group || "")}" title="Als eigenes Team mit eigenem Kader übernehmen">+ Team</button>
+                      ${!it.is_builtin ? `<button type="button" class="sm danger" data-ca-del="${it.id}" title="Aus Archiv entfernen">✕</button>` : ""}
+                    </div>
                   </td>
                 </tr>
               `;
@@ -615,29 +645,34 @@ window.DavidModals = (() => {
           .join("")
       : `<tr><td colspan="4" class="muted">Keine passenden Vereine gefunden.</td></tr>`;
 
+    const showMoreHtml = remainingCount > 0
+      ? `<div style="text-align:center;padding:8px"><button id="btnCaShowMore" type="button" class="sm">Weitere ${remainingCount} Vereine anzeigen</button></div>`
+      : "";
+
     pane.innerHTML = `
-      <div class="small muted">Hinterlegtes Liga-Archiv (Saison 2026/2027): <strong>🇩🇪 Regionalliga Nord (A- &amp; B-Jugend)</strong> &amp; <strong>🇵🇹 Portugal FAP Formação (Sub-20, Sub-18 PO.06/PO.12, Sub-16 PO.08/PO.13, Sub-14 / Ilhas)</strong>.</div>
-      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-        ${countryPills}
-        <input id="caSearch" type="text" value="${esc(clubDirSearch)}" placeholder="Suchen…" style="width:170px;margin-left:auto">
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="small muted" style="flex:1;min-width:240px">
+          Internationales Archiv (<strong>15 Länder</strong>, <strong>${allItems.length} Teams</strong>, Saison 2026/2027). Rechtssichere Farben-Wappen inklusive – hochgeladene/geladene Logos (PNG/JPG/SVG) bleiben <strong>nur lokal auf deinem PC</strong>.
+        </div>
+        <button id="btnCaImportLogosFolder" type="button" class="sm" title="Ordner mit PNG/JPG/SVG-Vereinslogos automatisch zuordnen &amp; lokal importieren">📁 Logo-Ordner importieren</button>
       </div>
+      ${countryPills}
       <div class="row" style="gap:6px;flex-wrap:wrap">
-        <input id="caNewClub" type="text" placeholder="Neuer Verein (z. B. TV Musterstadt)" style="flex:1;min-width:150px">
-        <input id="caNewAge" type="text" list="prepLevelDatalist" placeholder="Altersklasse (z. B. mB-Jugend / Sub-18 Masc.)" style="width:175px">
-        <input id="caNewLeague" type="text" placeholder="Liga (optional)" style="width:130px">
-        <select id="caNewCountry" style="width:auto">
-          <option value="DE">🇩🇪 DE</option>
-          <option value="PT">🇵🇹 PT</option>
-          <option value="CUSTOM">🌍 Andere</option>
-        </select>
-        <button id="btnCaAddEntry" type="button" class="primary sm">+ Ins Archiv</button>
+        <input id="caSearch" type="text" value="${esc(clubDirSearch)}" placeholder="Verein oder Liga suchen…" style="width:210px">
+        <input id="caNewClub" type="text" placeholder="Neuer Verein" style="flex:1;min-width:130px">
+        <input id="caNewAge" type="text" list="prepLevelDatalist" placeholder="Altersklasse" style="width:125px">
+        <input id="caNewLeague" type="text" placeholder="Liga (opt.)" style="width:110px">
+        <select id="caNewCountry" style="width:auto">${countrySelectOpts}</select>
+        <button id="btnCaAddEntry" type="button" class="primary sm">+ Archiv</button>
       </div>
-      <div class="row" style="gap:5px;flex-wrap:wrap">${chips}</div>
-      <div style="max-height:350px;overflow-y:auto">
+      <input id="caLogoFileInput" type="file" accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/svg+xml,image/webp" class="hidden">
+      <div class="row" style="gap:5px;flex-wrap:wrap;max-height:76px;overflow-y:auto">${chips}</div>
+      <div style="max-height:330px;overflow-y:auto">
         <table class="data-table">
-          <thead><tr><th>Verein</th><th>Altersklasse</th><th>Liga / Saison</th><th style="text-align:right">Aktion</th></tr></thead>
+          <thead><tr><th>Verein</th><th>Klasse</th><th>Liga / Saison</th><th style="text-align:right">Logo &amp; Aktion</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
+        ${showMoreHtml}
       </div>
     `;
 
@@ -645,17 +680,24 @@ window.DavidModals = (() => {
       b.addEventListener("click", () => {
         clubDirCountryFilter = b.dataset.caCountry || "all";
         clubDirLeagueFilter = "all";
+        clubDirShowLimit = 120;
         renderClubArchivePane();
       });
     });
     pane.querySelectorAll("[data-ca-league]").forEach((b) => {
       b.addEventListener("click", () => {
         clubDirLeagueFilter = b.dataset.caLeague || "all";
+        clubDirShowLimit = 120;
         renderClubArchivePane();
       });
     });
+    pane.querySelector("#btnCaShowMore")?.addEventListener("click", () => {
+      clubDirShowLimit += 200;
+      renderClubArchivePane();
+    });
     pane.querySelector("#caSearch")?.addEventListener("input", (ev) => {
       clubDirSearch = ev.target.value;
+      clubDirShowLimit = 120;
       const caret = ev.target.selectionStart || clubDirSearch.length;
       renderClubArchivePane();
       const inp = document.getElementById("caSearch");
@@ -663,6 +705,81 @@ window.DavidModals = (() => {
         inp.focus();
         try { inp.setSelectionRange(caret, caret); } catch (_e) {}
       }
+    });
+    pane.querySelector("#btnCaImportLogosFolder")?.addEventListener("click", async () => {
+      const btn = document.getElementById("btnCaImportLogosFolder");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await window.DavidAPI.importClubLogosFolder({ pick_folder: true });
+        if (res?.cancelled) return;
+        if (!res?.ok) {
+          ctx.toast(res?.error || "Import fehlgeschlagen.", "error");
+          return;
+        }
+        ctx.toast(`📁 ${res.imported || 0} Vereinslogo(s) lokal zugeordnet (${(res.unmatched || []).length} nicht zugeordnet).`, "success");
+        renderClubArchivePane();
+      } catch (err) {
+        ctx.toast(err.message || "Ordner-Import fehlgeschlagen.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    let pendingLogoEntryId = null;
+    const fileInput = pane.querySelector("#caLogoFileInput");
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file || !pendingLogoEntryId) return;
+      try {
+        await window.DavidAPI.uploadClubLogo(pendingLogoEntryId, file);
+        ctx.toast(`✓ Logo gespeichert (${file.name}).`, "success");
+        renderClubArchivePane();
+      } catch (err) {
+        ctx.toast(err.message || "Logo-Upload fehlgeschlagen.", "error");
+      } finally {
+        fileInput.value = "";
+        pendingLogoEntryId = null;
+      }
+    });
+
+    pane.querySelectorAll("[data-ca-upload-logo]").forEach((b) => {
+      b.addEventListener("click", () => {
+        pendingLogoEntryId = Number(b.dataset.caUploadLogo);
+        fileInput?.click();
+      });
+    });
+    pane.querySelectorAll("[data-ca-fetch-logo]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const id = Number(b.dataset.caFetchLogo);
+        b.disabled = true;
+        b.textContent = "⏳";
+        try {
+          const res = await window.DavidAPI.fetchClubLogo(id);
+          if (res?.ok) {
+            ctx.toast(`🌐 ${res.message || "Logo lokal geladen."}`, "success");
+            renderClubArchivePane();
+          } else {
+            ctx.toast(res?.error || "Kein freies Logo gefunden.", "error");
+            b.disabled = false;
+            b.textContent = "🌐";
+          }
+        } catch (err) {
+          ctx.toast(err.message || "Logo konnte nicht geladen werden.", "error");
+          b.disabled = false;
+          b.textContent = "🌐";
+        }
+      });
+    });
+    pane.querySelectorAll("[data-ca-reset-logo]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        try {
+          await window.DavidAPI.deleteClubLogo(Number(b.dataset.caResetLogo));
+          ctx.toast("↺ Zurück auf Vereinsfarben-Wappen.", "success");
+          renderClubArchivePane();
+        } catch (err) {
+          ctx.toast(err.message || "Zurücksetzen fehlgeschlagen.", "error");
+        }
+      });
     });
     pane.querySelector("#btnCaAddEntry")?.addEventListener("click", async () => {
       const club_name = document.getElementById("caNewClub")?.value.trim() || "";

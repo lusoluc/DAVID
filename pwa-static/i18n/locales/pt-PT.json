@@ -466,7 +466,7 @@
     "quick_add_title": "+ Adicionar jogador ao plantel",
     "save_and_assign": "Guardar e associar",
     "memberships_title": "🔗 Equipas e números do jogador",
-    "tab_club_archive": "🏆 Arquivo de Clubes (DE / PT)"
+    "tab_club_archive": "🏆 Arquivo de Clubes (15 Países)"
   },
   "lineup": {
     "title": "👕 Convocatória e Números do Jogo",
@@ -1335,7 +1335,7 @@
     "league_custom": "Próprios",
     "league_all": "Todos",
     "league_no_match": "Nenhum clube correspondente encontrado.",
-    "league_drawer_title": "🏆 Arquivo de Formação (PT FAP Andebol · DE Regionalliga Nord, 2026/2027)",
+    "league_drawer_title": "🏆 Arquivo Internacional de Ligas (15 países, 2026/2027)",
     "assign_to_opp": "→ Adversário / Equipa B",
     "assign_to_home": "→ Equipa A (Jogo neutro)",
     "assign_to_new_team": "→ Nova equipa própria",
@@ -1488,5 +1488,13 @@
   "video": {
     "duplicate_reused": "♻ Este vídeo já existe no arquivo — selecionado diretamente (sem duplicado).",
     "duplicate_upload_reused": "♻ Vídeo idêntico já no arquivo — envio descartado e vídeo existente aberto."
+  },
+  "club_archive": {
+    "tab_title": "🏆 Arquivo de Clubes (15 Países)",
+    "import_folder_btn": "📁 Importar pasta de logótipos",
+    "upload_logo_tip": "Carregar logótipo próprio (PNG/JPG/SVG)",
+    "fetch_logo_tip": "Obter logótipo localmente na Wikipedia/Wikimedia (opcional)",
+    "reset_logo_tip": "Repor brasão com cores do clube",
+    "local_only_hint": "Os logótipos carregados e obtidos ficam apenas localmente no teu PC."
   }
 }
